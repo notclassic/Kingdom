@@ -482,8 +482,42 @@ function paramsDe(o, extra){
   }, extra || {});
 }
 
-/* ===================== JSONP (evita CORS) ===================== */
+/* ===================== LLAMADAS AL PUENTE =====================
+   05-12-2026: primero se llama con fetch y SIN cookies de Google. Con más de una
+   cuenta de Google abierta en el navegador, Google redirige la llamada con cookies
+   a /macros/u/1/ y responde "No se puede abrir el archivo": el panel quedaba en
+   "No se pudo conectar con el puente". Sin cookies eso no pasa.
+   Solo si fetch no logra salir (red o bloqueo) se intenta como antes, con <script>. */
 function jsonp(params){
+  return puenteFetch(params).catch(err=>{
+    if(err && err.name==='TypeError') return jsonpScript(params);   // fetch no pudo salir
+    throw err;
+  });
+}
+function puenteFetch(params){
+  const all = Object.assign({}, params, { token:TOKEN });
+  const qs = Object.keys(all).map(k=> encodeURIComponent(k)+'='+encodeURIComponent(all[k])).join('&');
+  const ctrl = (typeof AbortController!=='undefined') ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(()=>ctrl.abort(), 90000) : null;
+  const opciones = { credentials:'omit', cache:'no-store' };
+  if(ctrl) opciones.signal = ctrl.signal;
+  return fetch(BRIDGE_URL + '?' + qs, opciones)
+    .then(res=>{
+      if(!res.ok) throw new Error('El puente respondió ' + res.status + '.');
+      return res.text();
+    })
+    .then(txt=>{
+      try{ return JSON.parse(txt); }
+      catch(e){ throw new Error('El puente no devolvió datos válidos.'); }
+    })
+    .catch(err=>{
+      if(err && err.name==='AbortError') throw new Error('timeout');
+      throw err;
+    })
+    .finally(()=>{ if(timer) clearTimeout(timer); });
+}
+/* JSONP (el método anterior): queda como respaldo. */
+function jsonpScript(params){
   return new Promise((resolve, reject)=>{
     const cb = 'cb_' + Math.random().toString(36).slice(2);
     const s = document.createElement('script');

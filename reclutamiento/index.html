@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#14161c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recruitment">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Recruitment</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem('kingdom_recruitment_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<style>
+/* Recruitment · app. Una columna para decidir rápido en el teléfono; en pantalla grande,
+   menú a la izquierda, lista al centro y el detalle del aviso a la derecha. */
+:root{
+  --bg:#f4f5f7; --surface:#ffffff; --ink:#14161c; --ink2:#4b5260; --muted:#7f8593;
+  --line:#e2e4ea; --line2:#eef0f4; --pri:#14161c; --pri-ink:#ffffff;
+  --ok:#0f7a45; --ok-bg:#e4f4ea; --warn:#8a5a00; --warn-bg:#fff3d1; --bad:#b93425; --bad-bg:#fdecea;
+  --li:#175cd3; --in:#6d28d9; --tr:#0f8a4d; --lb:#b02aa0; --ct:#0e7490; --ot:#5b6270;
+  --sans:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:"Space Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:14px; --nav:60px; --rail:212px; --det:460px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1115; --surface:#171a21; --ink:#e8eaf0; --ink2:#b4bac8; --muted:#868d9c;
+    --line:#272b35; --line2:#1e222b; --pri:#e8eaf0; --pri-ink:#14161c;
+    --ok:#4cc98a; --ok-bg:#12281d; --warn:#e2b45a; --warn-bg:#2b2412; --bad:#f08576; --bad-bg:#2e1714;
+    --li:#4d8ff0; --in:#9b6bff; --tr:#3ec47a; --lb:#d75fc7; --ct:#35b5d1; --ot:#8b93a3;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1115; --surface:#171a21; --ink:#e8eaf0; --ink2:#b4bac8; --muted:#868d9c;
+  --line:#272b35; --line2:#1e222b; --pri:#e8eaf0; --pri-ink:#14161c;
+  --ok:#4cc98a; --ok-bg:#12281d; --warn:#e2b45a; --warn-bg:#2b2412; --bad:#f08576; --bad-bg:#2e1714;
+  --li:#4d8ff0; --in:#9b6bff; --tr:#3ec47a; --lb:#d75fc7; --ct:#35b5d1; --ot:#8b93a3;
+  color-scheme:dark;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html{-webkit-text-size-adjust:100%;}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.45;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;}
+[hidden]{display:none !important;}
+a{color:inherit;}
+h1,h2,h3,p{margin:0;}
+button,select,input,textarea{font-family:inherit; font-size:inherit; color:inherit;}
+:focus-visible{outline:2px solid var(--ink); outline-offset:2px;}
+
+/* ---------- Barra superior ---------- */
+.top{position:sticky; top:0; z-index:20; background:var(--surface); border-bottom:1px solid var(--line);
+  padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));}
+.top-in{max-width:860px; margin:0 auto; display:grid; grid-template-columns:auto 1fr auto; gap:10px 12px; align-items:center;}
+.tie{display:inline-flex; width:40px; height:44px; align-items:center; justify-content:center; background:none; border:0; padding:0; cursor:pointer; color:var(--ink);}
+.brand h1{font-size:1.18rem; font-weight:600; letter-spacing:-.035em; line-height:1.1;}
+.brand .sub{font-family:var(--mono); font-size:.6rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-top:4px;}
+.brand .sub.mal{color:var(--bad);}
+.icon{min-width:44px; min-height:44px; border-radius:11px; border:1px solid var(--line); background:var(--surface); color:var(--ink2);
+  font-size:1.05rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; text-decoration:none;}
+.icon.gira span{display:inline-block; animation:spin 1s linear infinite;}
+.buscar{grid-column:1 / -1; width:100%; min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:12px;
+  background:var(--bg); outline:none;}
+.buscar:focus{border-color:var(--ink);}
+.buscar::placeholder{color:var(--muted);}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ---------- Navegación ---------- */
+.nav{position:fixed; left:0; right:0; bottom:0; z-index:25; display:grid; grid-template-columns:repeat(4,1fr);
+  background:var(--surface); border-top:1px solid var(--line); padding:0 4px env(safe-area-inset-bottom);}
+.nav button{position:relative; min-height:var(--nav); border:0; background:none; cursor:pointer; color:var(--muted); font-size:.78rem; font-weight:500;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; letter-spacing:-.01em;}
+.nav button b{font-family:var(--mono); font-size:.72rem; font-weight:700; color:var(--ink2); min-height:1em;}
+.nav button.on{color:var(--ink); font-weight:600;}
+.nav button.on b{color:var(--ink);}
+.nav button.on::before{content:""; position:absolute; top:0; left:50%; width:28px; height:3px; margin-left:-14px; border-radius:0 0 3px 3px; background:var(--ink);}
+.nav .extra{display:none;}
+
+#main{max-width:860px; margin:0 auto; padding:14px max(16px,env(safe-area-inset-right)) calc(var(--nav) + 28px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));}
+
+/* ---------- Filtros y encabezados ---------- */
+.bar{display:flex; gap:8px; margin-bottom:10px;}
+.bar select{flex:1 1 0; min-width:0; min-height:42px; padding:0 10px; border:1px solid var(--line); border-radius:11px;
+  background:var(--surface); font-size:.84rem; font-weight:500; color:var(--ink2); text-overflow:ellipsis;}
+.resumen{font-size:.84rem; color:var(--muted); margin:0 2px 14px;}
+.resumen b{color:var(--ink2); font-weight:600;}
+.sec{display:flex; align-items:baseline; gap:8px; margin:20px 2px 4px;}
+.sec h2{font-family:var(--mono); font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; font-weight:700;}
+.sec .n{font-family:var(--mono); font-size:.7rem; color:var(--muted);}
+.sec-hint{font-size:.82rem; color:var(--muted); margin:0 2px 10px;}
+.pills{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px;}
+.pill{min-height:36px; padding:0 12px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--ink2);
+  font-size:.82rem; font-weight:500; cursor:pointer; display:inline-flex; align-items:center; gap:6px;}
+.pill b{font-family:var(--mono); font-size:.7rem; font-weight:400; color:var(--muted);}
+.pill.on{background:var(--pri); border-color:var(--pri); color:var(--pri-ink);}
+.pill.on b{color:var(--pri-ink); opacity:.75;}
+
+/* ---------- Tarjetas ---------- */
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:14px 14px 12px; margin-bottom:10px; cursor:pointer;}
+.card.sel{border-color:var(--ink); box-shadow:0 0 0 1px var(--ink);}
+.card.quieta{cursor:default;}
+.c-head{display:flex; gap:10px; align-items:flex-start; justify-content:space-between;}
+.card h3{font-size:1.02rem; font-weight:600; letter-spacing:-.02em; line-height:1.28; text-wrap:balance; overflow-wrap:anywhere;}
+.card h3 a{text-decoration:none;}
+.card h3 a::after{content:" ↗"; font-size:.78em; color:var(--muted); font-weight:400;}
+.c-emp{font-size:.9rem; color:var(--ink2); margin-top:3px; overflow-wrap:anywhere;}
+.c-res{font-size:.86rem; color:var(--ink2); margin-top:8px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+.chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;}
+.chip{font-family:var(--mono); font-size:.62rem; letter-spacing:.06em; text-transform:uppercase; padding:4px 8px; border-radius:7px;
+  background:var(--line2); color:var(--ink2); white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis;}
+.chip.src{color:#fff; font-weight:700;}
+.chip.li{background:var(--li);} .chip.in{background:var(--in);} .chip.tr{background:var(--tr);}
+.chip.lb{background:var(--lb);} .chip.ct{background:var(--ct);} .chip.ot{background:var(--ot);}
+:root[data-theme="dark"] .chip.src{color:#0f1115;}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .chip.src{color:#0f1115;} }
+.chip.ok{background:var(--ok-bg); color:var(--ok);}
+.chip.warn{background:var(--warn-bg); color:var(--warn);}
+.chip.bad{background:var(--bad-bg); color:var(--bad);}
+.chip.plain{background:none; padding-left:0; color:var(--muted);}
+.ia{font-family:var(--mono); font-size:.68rem; font-weight:700; padding:4px 7px; border-radius:7px; white-space:nowrap; flex:0 0 auto;
+  background:var(--line2); color:var(--ink2);}
+.ia.alto{background:var(--ok-bg); color:var(--ok);} .ia.medio{background:var(--warn-bg); color:var(--warn);}
+.c-act{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px;}
+.btn{min-height:44px; padding:0 12px; border-radius:11px; border:1px solid var(--line); background:var(--surface); color:var(--ink2);
+  font-size:.88rem; font-weight:600; letter-spacing:-.01em; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
+  gap:6px; text-decoration:none; text-align:center; line-height:1.15;}
+.btn:active{background:var(--bg);}
+.btn.pri{background:var(--pri); border-color:var(--pri); color:var(--pri-ink);}
+.btn.chica{min-height:36px; font-size:.8rem; padding:0 10px;}
+.btn:disabled{opacity:.5; cursor:default;}
+select.btn{appearance:auto;}
+
+/* Sugeridas para ocultar */
+.sug{border:1px dashed var(--line); border-radius:var(--r); padding:4px 12px 12px; margin-top:22px;}
+.sug > summary{cursor:pointer; list-style:none; padding:12px 2px; display:flex; align-items:baseline; gap:8px;}
+.sug > summary::-webkit-details-marker{display:none;}
+.sug > summary h2{font-family:var(--mono); font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; font-weight:700;}
+.sug > summary::after{content:"ver"; margin-left:auto; font-size:.8rem; color:var(--muted);}
+.sug[open] > summary::after{content:"cerrar";}
+.sug .lote{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px;}
+
+/* ---------- Estados ---------- */
+.state{text-align:center; padding:44px 18px; color:var(--muted); font-size:.92rem; background:var(--surface); border:1px solid var(--line); border-radius:var(--r);}
+.state b{display:block; color:var(--ink); font-size:1rem; margin-bottom:6px; font-weight:600;}
+.state .btn{margin-top:14px;}
+.spinner{width:22px; height:22px; border:2px solid var(--line); border-top-color:var(--ink); border-radius:50%; animation:spin .8s linear infinite; margin:0 auto 12px;}
+.aviso{font-size:.84rem; color:var(--warn); background:var(--warn-bg); border-radius:10px; padding:9px 12px; margin-bottom:12px;}
+
+/* ---------- Detalle ---------- */
+#detalle{position:fixed; inset:0; z-index:40; background:var(--bg); overflow-y:auto; -webkit-overflow-scrolling:touch;
+  padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));}
+.d-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
+.d-top span{font-family:var(--mono); font-size:.62rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted);}
+#detalle h2{font-size:1.3rem; font-weight:600; letter-spacing:-.03em; line-height:1.2; text-wrap:balance; overflow-wrap:anywhere;}
+.d-emp{color:var(--ink2); margin-top:4px;}
+.d-blk{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:14px; margin-top:12px;}
+.d-blk h4{margin:0 0 8px; font-family:var(--mono); font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:700;}
+.d-blk ul{margin:0; padding-left:18px; font-size:.9rem; color:var(--ink2);}
+.d-blk li{margin:4px 0;}
+.d-blk p{font-size:.92rem;}
+.d-info{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;}
+.d-pre{white-space:pre-wrap; font-size:.86rem; color:var(--ink2); max-height:320px; overflow:auto; margin:8px 0 0; font-family:inherit;}
+.d-blk details summary{cursor:pointer; font-size:.86rem; color:var(--muted);}
+.d-acts{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;}
+.d-acts .ancha{grid-column:1 / -1;}
+.d-nota{font-size:.8rem; color:var(--muted); margin-top:8px;}
+
+/* ---------- Ajustes ---------- */
+.aj{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:16px; margin-bottom:12px;}
+.aj h3{font-size:1rem; font-weight:600; letter-spacing:-.02em; margin-bottom:4px;}
+.aj .hint{font-size:.82rem; color:var(--muted); margin-bottom:10px;}
+.aj label{display:block; font-size:.8rem; color:var(--ink2); font-weight:500; margin:10px 0 4px;}
+.aj textarea,.aj input{width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--bg); outline:none; font-size:.92rem;}
+.aj textarea{min-height:96px; resize:vertical; line-height:1.4;}
+.aj textarea.alta{min-height:190px; font-family:var(--mono); font-size:.76rem;}
+.aj textarea:focus,.aj input:focus{border-color:var(--ink);}
+.aj .fila{display:grid; grid-template-columns:1fr; gap:0 12px;}
+.aj .acc{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
+.aj .est{font-family:var(--mono); font-size:.68rem; color:var(--muted); margin-top:10px;}
+.tabla{width:100%; border-collapse:collapse; font-size:.86rem; font-variant-numeric:tabular-nums;}
+.tabla th{font-family:var(--mono); font-size:.6rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:700; text-align:left; padding:6px 4px;}
+.tabla td{padding:8px 4px; border-top:1px solid var(--line2);}
+.tabla td:nth-child(n+2), .tabla th:nth-child(n+2){text-align:right;}
+.tabla .mal{color:var(--bad); font-weight:600;}
+.scroll-x{overflow-x:auto;}
+
+/* ---------- Modal y aviso flotante ---------- */
+#modal{position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.5); display:flex; align-items:flex-end; justify-content:center; padding:16px;}
+.dlg{background:var(--surface); border-radius:16px; padding:18px; width:100%; max-width:520px; max-height:86vh; overflow:auto;}
+.dlg h3{font-size:1.05rem; font-weight:600; margin-bottom:6px;}
+.dlg p{font-size:.88rem; color:var(--ink2); margin-bottom:12px;}
+.dlg .lbl{font-family:var(--mono); font-size:.64rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:4px 0 6px;}
+.dlg .ops{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;}
+.dlg .ops .pill b{margin-left:2px;}
+.dlg input{width:100%; min-height:44px; padding:0 12px; border:1px solid var(--line); border-radius:10px; background:var(--bg); margin-bottom:12px;}
+.dlg .pie{display:flex; gap:8px;}
+.dlg .pie .btn{flex:1;}
+#toast{position:fixed; left:50%; bottom:calc(var(--nav) + 14px + env(safe-area-inset-bottom)); transform:translate(-50%,14px); z-index:70;
+  background:var(--pri); color:var(--pri-ink); padding:11px 16px; border-radius:11px; font-size:.88rem; opacity:0; pointer-events:none;
+  transition:.2s; max-width:calc(100% - 32px); text-align:center;}
+#toast.show{opacity:1; transform:translate(-50%,0); pointer-events:auto;}
+#toast button{margin-left:10px; min-height:32px; padding:0 12px; border-radius:8px; border:1px solid currentColor; background:none; color:inherit; font-weight:700; cursor:pointer;}
+
+/* ---------- Pantalla grande ---------- */
+@media (min-width:980px){
+  .nav{top:0; right:auto; width:var(--rail); grid-template-columns:1fr; align-content:start; gap:2px; border-top:0; border-right:1px solid var(--line); padding:18px 12px 16px;}
+  .nav button{flex-direction:row; justify-content:space-between; min-height:44px; padding:0 12px; border-radius:10px; font-size:.92rem;}
+  .nav button.on{background:var(--line2);}
+  .nav button.on::before{display:none;}
+  .nav .extra{display:block; margin-top:auto; padding:14px 12px 0; font-size:.8rem; color:var(--muted); line-height:1.9;}
+  .nav .extra a{display:block; text-decoration:none;}
+  .nav .extra kbd{font-family:var(--mono); font-size:.68rem; border:1px solid var(--line); border-radius:5px; padding:1px 5px;}
+  .top{margin-left:var(--rail); padding:14px max(28px, calc((100vw - var(--rail) - 860px) / 2));}
+  .top-in{max-width:none;}
+  #main{margin-left:var(--rail); max-width:none; padding:18px max(28px, calc((100vw - var(--rail) - 860px) / 2)) 60px;}
+  body.det .top{margin-right:var(--det); padding-left:28px; padding-right:28px;}
+  body.det #main{margin-right:var(--det); padding-left:28px; padding-right:28px;}
+  #detalle{left:auto; width:var(--det); border-left:1px solid var(--line); background:var(--surface); padding:18px 20px 28px; z-index:22;}
+  #detalle .d-blk{background:var(--bg);}
+  .btn{min-height:40px;}
+  .aj .fila{grid-template-columns:1fr 1fr;}
+  #modal{align-items:center;}
+  #toast{bottom:24px;}
+  .c-act{grid-template-columns:repeat(3,auto); justify-content:start;}
+  .c-act .btn{min-width:128px;}
+}
+@media (max-width:979px){ body.det{overflow:hidden;} }
+@media (prefers-reduced-motion:reduce){ *{animation-duration:.01ms !important; transition:none !important;} }
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <button class="tie" id="btnTema" type="button" aria-label="Cambiar entre tema claro y oscuro" title="Tema claro / oscuro">
+      <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M9.5 3h5l-1.4 3.2h-2.2L9.5 3zm1.4 4.2h2.2l2.9 10.2L12 21.5 8 17.4l2.9-10.2z" fill="currentColor"/></svg>
+    </button>
+    <div class="brand">
+      <h1>Recruitment</h1>
+      <div class="sub" id="estadoDatos">Conectando…</div>
+    </div>
+    <button class="icon" id="btnRefrescar" type="button" aria-label="Actualizar datos" title="Actualizar"><span>↻</span></button>
+    <input class="buscar" id="buscar" type="search" inputmode="search" autocomplete="off" placeholder="Buscar o pegar el link de un aviso">
+  </div>
+</header>
+
+<nav class="nav" id="nav" aria-label="Secciones">
+  <button type="button" data-vista="bandeja">Bandeja <b id="nBandeja"></b></button>
+  <button type="button" data-vista="seguimiento">Seguimiento <b id="nSeguimiento"></b></button>
+  <button type="button" data-vista="ocultas">Ocultas <b id="nOcultas"></b></button>
+  <button type="button" data-vista="ajustes">Ajustes <b></b></button>
+  <div class="extra">
+    <a href="../dashboard.html">← Kingdom</a>
+    <a href="https://docs.google.com/spreadsheets/d/1STE-3G5-6fNOTuJrOEUqGJ48UiAmXJTuPd8RvlUY7_o/edit" target="_blank" rel="noopener">Planilla ↗</a>
+    <a href="../recruitment.html">Panel anterior</a>
+    <div style="margin-top:10px"><kbd>J</kbd> <kbd>K</kbd> moverse · <kbd>O</kbd> abrir<br><kbd>P</kbd> postulé · <kbd>X</kbd> ocultar<br><kbd>/</kbd> buscar · <kbd>Esc</kbd> cerrar</div>
+  </div>
+</nav>
+
+<main id="main"><div class="state"><div class="spinner"></div>Conectando con tus ofertas…</div></main>
+<aside id="detalle" hidden aria-label="Detalle del aviso"></aside>
+<div id="modal" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(()=>{'use strict';
+/* ===================== CONFIG =====================
+   Mismo puente y mismo token que el panel anterior (recruitment.html). El token se puede
+   reemplazar por dispositivo en Ajustes; si no hay uno guardado, se usa el del archivo. */
+const BRIDGE_URL='https://script.google.com/macros/s/AKfycbxUIvu79-4qAldjkVG-vZIziF9QYkwy9ho8cQlYawavG_YXCqXlAriiG2Ixhpc86geG/exec';
+const TOKEN_ARCHIVO='Kingdom_popom';
+const LS={token:'kingdom_recruitment_token',tema:'kingdom_recruitment_theme',dias:'kingdom_recruitment_dias',vista:'kr2_vista',orden:'kr2_orden'};
+const ESTADOS=[['enviada','Enviada'],['contacto','Me contactaron'],['entrevista','Entrevista'],['oferta','Oferta recibida'],['rechazo','Rechazo'],['sin_respuesta','Sin respuesta']];
+const NOMBRE={bandeja:'Bandeja',seguimiento:'Seguimiento',ocultas:'Ocultas',ajustes:'Ajustes'};
+const PORTAL={li:'LinkedIn',in:'Indeed',tr:'Trabajando',lb:'Laborum',ct:'Chiletrabajos',ot:'Otro'};
+const PF_LISTAS=['incluir','cargos_objetivo','cargos_descartados','rubros_interes','rubros_excluidos','experiencia_clave','competencias','no_tiene','senales_alarma','senales_positivas','herramientas'];
+const PF_TEXTOS={renta:'renta_liquida_minima',destacar:'destacar_desde',modalidad:'modalidad',ubicacion:'ubicacion',titulo_profesional:'titulo_profesional',anios:'anios_experiencia',nivel_actual:'nivel_actual',idiomas:'idiomas'};
+const MOTIVOS=['Cargo no calza','Rubro excluido','Fuera de Chile','Renta baja','Duplicada','Ya no está vigente'];
+const RE_AFIN=/(?:^|[^a-z])(automotriz|automotor\w*|automovil\w*|vehicul\w*|concesionari\w*|leasing|flotas?|rent a car|renting|electromovilidad|movilidad|neumatic\w*|lubricant\w*|repuestos?|camion\w*|maquinaria\w*|combustibles?|energia|dealers?)(?![a-z])/;
+const RE_EXCL=/(?:^|[^a-z])(aliment\w*|bebidas?|consumo masivo|farmac\w*|laboratorios?|retail|belleza|cosmetic\w*|recursos humanos|rrhh|inmobiliari\w*|banca|banco|bancari\w*|seguros|aseguradora|afp|isapre|salud|clinica\w*|gastronom\w*|restaurant\w*|hotel\w*|financier\w*)(?![a-z])/;
+const GENERICA=/^$|^-+$|^empresa$|confidencial|importante empresa|empresa (del|de) (rubro|sector)|reconocida empresa|empresa lider|nuestro cliente|anonim|sin empresa/;
+
+const $=(s,r)=>(r||document).querySelector(s);
+const $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v;}catch(e){return d;}};
+const lsSet=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}};
+const pl=(n,uno,varios)=>n===1?uno:varios;
+const ancho=()=>window.matchMedia('(min-width:980px)').matches;
+
+/* ===================== FUERA DE CHILE (misma regla que filtro_pais.gs) ===================== */
+const FP_PAISES = [
+  // América
+  'argentina', 'bolivia', 'brasil', 'brazil', 'colombia', 'costa rica', 'cuba', 'ecuador',
+  'el salvador', 'guatemala', 'honduras', 'mexico', 'nicaragua', 'panama', 'paraguay',
+  'peru', 'puerto rico', 'republica dominicana', 'dominican republic', 'uruguay',
+  'venezuela', 'haiti', 'jamaica', 'estados unidos', 'united states', 'usa', 'eeuu', 'ee.uu',
+  'canada', 'surinam', 'suriname', 'guyana', 'belice', 'belize', 'trinidad y tobago',
+  'trinidad and tobago', 'bahamas', 'barbados', 'aruba', 'curazao', 'curacao',
+  // Europa
+  'espana', 'spain', 'portugal', 'francia', 'france', 'alemania', 'germany', 'italia', 'italy',
+  'reino unido', 'united kingdom', 'inglaterra', 'england', 'irlanda', 'ireland',
+  'paises bajos', 'netherlands', 'holanda', 'belgica', 'belgium', 'suiza', 'switzerland',
+  'austria', 'polonia', 'poland', 'suecia', 'sweden', 'noruega', 'norway', 'dinamarca',
+  'denmark', 'finlandia', 'finland',
+  // Asia, África y Oceanía
+  'india', 'china', 'japon', 'japan', 'corea', 'korea', 'filipinas', 'philippines', 'singapur',
+  'singapore', 'indonesia', 'vietnam', 'tailandia', 'thailand', 'malasia', 'malaysia',
+  'emiratos arabes', 'united arab emirates', 'arabia saudita', 'saudi arabia', 'israel',
+  'turquia', 'turkey', 'egipto', 'egypt', 'sudafrica', 'south africa', 'nigeria', 'kenia',
+  'kenya', 'marruecos', 'morocco', 'australia', 'nueva zelanda', 'new zealand'
+];
+// Departamentos, provincias y estados de otros países que no existen como nombre de lugar
+// en Chile. Valen igual que el nombre del país: LinkedIn a veces manda "Ciudad, Departamento"
+// sin país. No incluir nombres que también sean lugares de Chile (Los Ríos, Santa Cruz,
+// Río Negro, Tierra del Fuego, Florida...).
+const FP_DIVISIONES = [
+  // Colombia
+  'antioquia', 'cundinamarca', 'valle del cauca', 'risaralda', 'boyaca', 'tolima', 'huila',
+  'quindio', 'norte de santander',
+  // Ecuador y Perú
+  'guayas', 'pichincha', 'azuay', 'manabi', 'lambayeque', 'cajamarca', 'ancash',
+  // México y Brasil
+  'jalisco', 'nuevo leon', 'quintana roo', 'yucatan', 'guanajuato', 'minas gerais',
+  'rio grande do sul',
+  // Resto
+  'texas', 'new jersey', 'ontario', 'quebec', 'cataluna', 'andalucia'
+];
+const FP_CODIGO_FINAL = /,\s*(ar|bo|br|co|ec|mx|pe|py|uy|ve|us|es)\s*$/;
+// "El Salvador" acompañado de Atacama, Diego de Almagro o Chañaral es la ciudad chilena.
+const FP_SALVADOR_CHILE = /(^|[^a-z])(atacama|diego\s+de\s+almagro|chanaral)([^a-z]|$)/;
+// Ciudades extranjeras cuyo nombre contiene uno chileno (Santiago, Santa Cruz, Cartagena,
+// San Pedro, Santo Domingo): se revisan antes que FP_CHILE.
+const FP_COMPUESTAS = [
+  'santiago de cali', 'santiago de los caballeros', 'santiago del estero', 'santiago de compostela',
+  'santiago de queretaro', 'santiago de surco', 'santa cruz de la sierra', 'santa cruz de tenerife',
+  'cartagena de indias', 'san pedro sula', 'santo domingo de los tsachilas', 'santo domingo de guzman'
+];
+// Ciudades que solo existen fuera de Chile. No incluir nombres que también sean comunas o
+// lugares conocidos de Chile (Cartagena, Santa Cruz, Concepción, Victoria, Santo Domingo...).
+const FP_CIUDADES = [
+  // Colombia
+  'bogota', 'medellin', 'cali', 'barranquilla', 'bucaramanga', 'cucuta', 'pereira', 'manizales',
+  'ibague', 'santa marta', 'villavicencio', 'monteria', 'rionegro', 'funza', 'itagui',
+  'envigado', 'soacha', 'neiva', 'popayan', 'tunja', 'valledupar', 'palmira', 'sincelejo',
+  'zipaquira', 'tocancipa', 'sabaneta', 'armenia', 'duitama', 'sogamoso', 'yopal', 'girardot',
+  'fusagasuga', 'facatativa', 'cajica', 'dosquebradas', 'tulua', 'buenaventura',
+  'barrancabermeja', 'floridablanca', 'piedecuesta', 'riohacha', 'quibdo', 'ipiales', 'tumaco',
+  'pitalito', 'yumbo', 'jamundi', 'cartago',
+  // Perú
+  'lima', 'callao', 'arequipa', 'trujillo', 'chiclayo', 'piura', 'cusco', 'cuzco', 'iquitos',
+  'huancayo', 'tacna', 'chimbote', 'huaraz', 'pucallpa', 'juliaca', 'surco', 'huanuco',
+  'ayacucho', 'tarapoto', 'surquillo', 'lurin', 'san juan de lurigancho',
+  // Ecuador
+  'quito', 'guayaquil', 'cuenca', 'manta', 'ambato', 'machala', 'portoviejo', 'loja',
+  'riobamba', 'samborondon', 'latacunga', 'babahoyo', 'quevedo', 'esmeraldas', 'ibarra',
+  // Argentina
+  'buenos aires', 'caba', 'la plata', 'mar del plata', 'cordoba', 'mendoza', 'tucuman',
+  'neuquen', 'bariloche', 'ushuaia', 'bahia blanca', 'vicente lopez', 'campana',
+  'lomas de zamora', 'quilmes', 'avellaneda', 'lanus', 'rio cuarto', 'comodoro rivadavia',
+  'zarate', 'tandil', 'junin', 'godoy cruz', 'salta', 'posadas', 'rio gallegos', 'trelew',
+  'puerto madryn', 'tigre',
+  // Uruguay, Paraguay y Bolivia
+  'montevideo', 'punta del este', 'asuncion', 'ciudad del este', 'la paz', 'cochabamba',
+  'oruro', 'tarija', 'canelones', 'paysandu', 'luque', 'potosi',
+  // Brasil
+  'sao paulo', 'rio de janeiro', 'brasilia', 'belo horizonte', 'curitiba', 'porto alegre',
+  'florianopolis', 'recife', 'campinas',
+  // México, Centroamérica y Caribe
+  'ciudad de mexico', 'cdmx', 'monterrey', 'guadalajara', 'puebla', 'queretaro', 'tijuana',
+  'cancun', 'tegucigalpa', 'managua', 'la habana', 'toluca', 'hermosillo', 'saltillo',
+  'aguascalientes', 'san luis potosi', 'zapopan', 'culiacan', 'torreon', 'morelia', 'mexicali',
+  'san salvador', 'ciudad de guatemala', 'merida', 'veracruz', 'chihuahua', 'ciudad juarez',
+  'oaxaca', 'cuernavaca', 'naucalpan', 'tlalnepantla',
+  // Venezuela
+  'caracas', 'maracaibo', 'barquisimeto', 'maracay', 'puerto la cruz', 'puerto ordaz',
+  // Resto del mundo
+  'madrid', 'barcelona', 'sevilla', 'malaga', 'lisboa', 'londres', 'london', 'berlin',
+  'amsterdam', 'miami', 'nueva york', 'new york', 'houston', 'chicago', 'toronto', 'dubai',
+  'bangalore', 'bengaluru', 'mumbai', 'manila', 'paramaribo'
+];
+// Comunas, provincias y regiones de Chile (paquete chilean-territorial-divisions 1.0.1,
+// más nombres cortos de regiones). Si la ubicación trae alguno, es Chile.
+const FP_CHILE = [
+  "Aisén", "Algarrobo", "Alhué", "Alto Biobío", "Alto del Carmen", "Alto Hospicio", "Ancud",
+  "Andacollo", "Angol", "Antofagasta", "Antuco", "Antártica", "Antártica Chilena", "Araucanía",
+  "Arauco", "Arica", "Arica y Parinacota", "Atacama", "Aysén", "Biobío", "Buin", "Bulnes",
+  "Bío Bío", "Cabildo", "Cabo de Hornos", "Cabrero", "Cachapoal", "Calama", "Calbuco", "Caldera",
+  "Calera de Tango", "Calle Larga", "Camarones", "Camiña", "Canela", "Capitán Pratt", "Carahue",
+  "Cardenal Caro", "Cartagena", "Casablanca", "Castro", "Catemu", "Cauquenes", "Cautín", "Cañete",
+  "Cerrillos", "Cerro Navia", "Chacabuco", "Chaitén", "Chanco", "Chañaral", "Chiguayante",
+  "Chile Chico", "Chillán", "Chillán Viejo", "Chiloé", "Chimbarongo", "Choapa", "Cholchol",
+  "Chonchi", "Chépica", "Cisnes", "Cobquecura", "Cochamó", "Cochrane", "Codegua", "Coelemu",
+  "Coihaique", "Coihueco", "Coinco", "Colbún", "Colchagua", "Colchane", "Colina", "Collipulli",
+  "Coltauco", "Combarbalá", "Concepción", "Conchalí", "Concón", "Constitución", "Contulmo",
+  "Copiapó", "Coquimbo", "Cordillera", "Coronel", "Corral", "Coyhaique", "Cunco", "Curacautín",
+  "Curacaví", "Curaco de Vélez", "Curanilahue", "Curarrehue", "Curepto", "Curicó", "Dalcahue",
+  "Diego de Almagro", "Diguillín", "Doñihue", "El Bosque", "El Carmen", "El Loa", "El Monte",
+  "El Quisco", "El Tabo", "Elqui", "Empedrado", "Ercilla", "Estación Central", "Florida", "Freire",
+  "Freirina", "Fresia", "Frutillar", "Futaleufú", "Futrono", "Galvarino", "General Carrera",
+  "General Lagos", "Gorbea", "Gran Santiago", "Graneros", "Guaitecas", "Hijuelas", "Hualaihué",
+  "Hualañé", "Hualpén", "Hualqui", "Huara", "Huasco", "Huechuraba", "Illapel", "Independencia",
+  "Iquique", "Isla de Maipo", "Isla de Pascua", "Itata", "Juan Fernández", "La Calera",
+  "La Cisterna", "La Cruz", "La Estrella", "La Florida", "La Granja", "La Higuera", "La Ligua",
+  "La Pintana", "La Reina", "La Serena", "La Unión", "Lago Ranco", "Lago Verde", "Laguna Blanca",
+  "Laja", "Lampa", "Lanco", "Las Cabras", "Las Condes", "Lautaro", "Lebu", "Licantén", "Limache",
+  "Limarí", "Linares", "Litueche", "Llaillay", "Llanquihue", "Lo Barnechea", "Lo Espejo",
+  "Lo Prado", "Lolol", "Loncoche", "Longaví", "Lonquimay", "Los Andes", "Los Lagos", "Los Muermos",
+  "Los Ríos", "Los Sauces", "Los Vilos", "Los Álamos", "Los Ángeles", "Lota", "Lumaco", "Machalí",
+  "Macul", "Magallanes", "Maipo", "Maipú", "Malleco", "Malloa", "Marga Marga", "Marichihue",
+  "Mariquina", "María Elena", "María Pinto", "Maule", "Maullín", "Mejillones", "Melipeuco",
+  "Melipilla", "Mellipilla", "Santiago Metropolitan Region", "Región Metropolitana", "Metropolitana de Santiago",
+  "Molina", "Monte Patria", "Mostazal", "Mulchén", "Máfil", "Nacimiento", "Nancagua", "Natales",
+  "Navidad", "Negrete", "Ninhue", "Nogales", "Nueva Imperial", "O'Higgins", "Olivar", "Ollagüe",
+  "Olmué", "Osorno", "Ovalle", "Padre Hurtado", "Padre Las Casas", "Paiguano", "Paillaco", "Paine",
+  "Palena", "Palmilla", "Panguipulli", "Panquehue", "Papudo", "Paredones", "Parinacota", "Parral",
+  "Pedro Aguirre Cerda", "Pelarco", "Pelluhue", "Pemuco", "Pencahue", "Penco", "Peralillo",
+  "Perquenco", "Petorca", "Peumo", "Peñaflor", "Peñalolén", "Pica", "Pichidegua", "Pichilemu",
+  "Pinto", "Pirque", "Pitrufquén", "Placilla", "Portezuelo", "Porvenir", "Pozo Almonte",
+  "Primavera", "Providencia", "Puchuncaví", "Pucón", "Pudahuel", "Puente Alto", "Puerto Montt",
+  "Puerto Octay", "Puerto Varas", "Pumanque", "Punilla", "Punitaqui", "Punta Arenas", "Puqueldón",
+  "Purranque", "Purén", "Putaendo", "Putre", "Puyehue", "Queilén", "Quellón", "Quemchi", "Quilaco",
+  "Quilicura", "Quilleco", "Quillota", "Quillón", "Quilpué", "Quinchao", "Quinta de Tilcoco",
+  "Quinta Normal", "Quintero", "Quirihue", "Rancagua", "Ranco", "Rauco", "Recoleta",
+  "Región Aisén del Gral. Carlos Ibañez del Campo", "Región de la Araucanía",
+  "Región de los Lagos", "Región de los Ríos", "Región de Magallanes y de la Antártica Chilena",
+  "Región de Ñuble", "Región del Biobío", "Región del Libertador Gral. Bernardo O'Higgins",
+  "Región del Maule", "Región Metropolitana de Santiago", "Renaico", "Renca", "Rengo", "Requínoa",
+  "Retiro", "Riconada", "Romeral", "Ránqui", "Río Bueno", "Río Claro", "Río Hurtado", "Río Ibáñez",
+  "Río Negro", "Río Verde", "Saavedra", "Sagrada Familia", "Salamanca", "San Antonio",
+  "San Bernardo", "San Carlos", "San Clemente", "San Esteban", "San Fabián", "San Felipe",
+  "San Felipe de Aconcagua", "San Fernando", "San Gregorio", "San Ignacio", "San Javier",
+  "San Joaquín", "San José de Maipo", "San Juan de la Costa", "San Miguel", "San Nico",
+  "San Pablo", "San Pedro", "San Pedro de Atacama", "San Pedro de la Paz", "San Rafael",
+  "San Ramón", "San Rosendo", "San Vicente", "Santa Bárbara", "Santa Cruz", "Santa Juana",
+  "Santa María", "Santiago", "Santo Domingo", "Sierra Gorda", "Talagante", "Talca", "Talcahuano",
+  "Taltal", "Tamarugal", "Tarapacá", "Temuco", "Teno", "Teodoro Schmidt", "Tierra Amarilla",
+  "Tierra del Fuego", "Tiltil", "Timaukel", "Tirúa", "Tocopilla", "Toltén", "Tomé",
+  "Torres del Paine", "Tortel", "Traiguén", "Treguaco", "Tucapel", "Valdivia", "Vallenar",
+  "Valparaíso", "Vichuquén", "Victoria", "Vicuña", "Vilcún", "Villa Alegre", "Villa Alemana",
+  "Villarrica", "Vitacura", "Viña del Mar", "Yerbas Buenas", "Yumbel", "Yungay", "Zapallar",
+  "Ñiquén", "Ñuble", "Ñuñoa", "Última Esperanza"
+];
+const FP_REGION_ROMANA = /(^|[^a-z])region\s+(i|ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii|xiii|xiv|xv|xvi)([^a-z]|$)/;
+const FP_ZONA = 'America/Santiago';
+const FP_MAX_LIMPIEZA = 400;   // filas por ejecución de limpiarFueraDeChile
+
+function fpNorm(t) {
+  return String(t == null ? '' : t).trim().toLowerCase().replace(/\s+/g, ' ')
+    .replace(/[áàâä]/g, 'a').replace(/[éèêë]/g, 'e').replace(/[íìîï]/g, 'i')
+    .replace(/[óòôö]/g, 'o').replace(/[úùûü]/g, 'u').replace(/ñ/g, 'n').replace(/ç/g, 'c')
+    .replace(/ã/g, 'a').replace(/õ/g, 'o').replace(/[’‘´`]/g, "'");
+}
+
+// Expresiones compiladas una sola vez por ejecución.
+let FP_RE = null;
+function fpRegex() {
+  if (FP_RE) return FP_RE;
+  const comp = function (lista) {
+    return lista.map(function (x) {
+      const p = fpNorm(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+');
+      return { txt: fpNorm(x), re: new RegExp('(^|[^a-z])' + p + '([^a-z]|$)') };
+    });
+  };
+  FP_RE = {
+    chile: comp(['chile']), paises: comp(FP_PAISES), divisiones: comp(FP_DIVISIONES),
+    compuestas: comp(FP_COMPUESTAS), local: comp(FP_CHILE), ciudades: comp(FP_CIUDADES)
+  };
+  return FP_RE;
+}
+function fpBusca(u, lista) {
+  for (let i = 0; i < lista.length; i++) if (lista[i].re.test(u)) return lista[i].txt;
+  return '';
+}
+
+// Devuelve lo que delata otro país (p. ej. 'ecuador') o '' si es o puede ser Chile.
+function fpMotivoPais(ubicacion) {
+  const u = fpNorm(ubicacion);
+  if (!u) return '';                                     // 1. vacía: se asume Chile
+  const R = fpRegex();
+  if (fpBusca(u, R.chile)) return '';                    // 2. dice Chile
+  let pais = fpBusca(u, R.paises);                       // 3. nombra otro país
+  if (pais === 'el salvador' && FP_SALVADOR_CHILE.test(u)) {   // salvo El Salvador (Atacama)
+    pais = fpBusca(u.replace(/el\s+salvador/g, ' '), R.paises);
+  }
+  if (pais) return pais;
+  const div = fpBusca(u, R.divisiones);                  //    o un departamento, provincia o estado
+  if (div) return div;
+  const cod = u.match(FP_CODIGO_FINAL);
+  if (cod) return cod[1].toUpperCase();
+  const comp = fpBusca(u, R.compuestas);                 // 4. Santiago de Cali y similares
+  if (comp) return comp;
+  if (FP_REGION_ROMANA.test(u) || fpBusca(u, R.local)) return '';   // 5. comuna o región de Chile
+  return fpBusca(u, R.ciudades);                         // 6. ciudad extranjera; 7. si no, ''
+}
+
+function fpMotivoTexto(lugar) {
+  return '🌎 Fuera de Chile (' + lugar.replace(/(^|\s)\S/g, function (s) { return s.toUpperCase(); }) + ')';
+}
+
+
+
+/* ===================== ESTADO ===================== */
+const S={vista:lsGet(LS.vista,'bandeja'),dias:Math.max(1,parseInt(lsGet(LS.dias,'3'),10)||3),orden:lsGet(LS.orden,'senal'),
+  origen:'',q:'',fEstado:'',fMotivo:'',ofertas:null,postuladas:null,descartadas:null,totalDesc:null,grupos:[],
+  perfil:null,filtros:null,pfBase:null,pfCuando:'',version:'',err:{},cargando:0,t:0,sel:null,sugAbierta:false,avisoHash:false};
+if(!NOMBRE[S.vista]) S.vista='bandeja';
+if(!['senal','fecha','ia'].includes(S.orden)) S.orden='senal';
+let seq=0, instalar=null;
+
+/* ===================== PUENTE ===================== */
+const token=()=>lsGet(LS.token,'')||TOKEN_ARCHIVO;
+const qs=o=>Object.keys(o).map(k=>encodeURIComponent(k)+'='+encodeURIComponent(o[k])).join('&');
+function apiFetch(params){
+  const ctrl=new AbortController(); const tm=setTimeout(()=>ctrl.abort(),90000);
+  return fetch(BRIDGE_URL+'?'+qs(Object.assign({},params,{token:token()})),{credentials:'omit',cache:'no-store',signal:ctrl.signal})
+    .then(r=>{ if(!r.ok) throw new Error('El puente respondió '+r.status+'.'); return r.text(); })
+    .then(t=>{ try{return JSON.parse(t);}catch(e){ throw new Error('El puente no devolvió datos válidos.'); } })
+    .catch(e=>{ if(e&&e.name==='AbortError') throw new Error('El puente tardó más de 90 segundos.'); throw e; })
+    .finally(()=>clearTimeout(tm));
+}
+/* Respaldo con <script>, igual que el panel anterior, por si fetch no logra salir. */
+function apiJsonp(params){
+  return new Promise((resolve,reject)=>{
+    const cb='cb_'+Math.random().toString(36).slice(2); const s=document.createElement('script'); let fin=false;
+    const tm=setTimeout(()=>{ if(!fin){ limpiar(); reject(new Error('Sin conexión con el puente.')); } },90000);
+    function limpiar(){ fin=true; clearTimeout(tm); delete window[cb]; if(s.parentNode) s.parentNode.removeChild(s); }
+    window[cb]=d=>{ limpiar(); resolve(d); };
+    s.src=BRIDGE_URL+'?'+qs(Object.assign({},params,{token:token(),callback:cb}));
+    s.onerror=()=>{ limpiar(); reject(new Error('Sin conexión con el puente.')); };
+    document.body.appendChild(s);
+  });
+}
+async function api(params){
+  let r;
+  try{ r=await apiFetch(params); }
+  catch(e){ if(e&&e.name==='TypeError') r=await apiJsonp(params); else throw e; }
+  if(!r||r.ok===false){
+    const c=(r&&r.error)||'respuesta vacía';
+    const err=new Error(c==='token_invalido'?'El token no coincide con el del puente (Ajustes → Este dispositivo).':c); err.code=c; throw err;
+  }
+  return r;
+}
+const P=(o,extra)=>Object.assign({link:o.link||'',titulo:o.titulo||'',empresa:o.empresa||'',ubicacion:o.ubicacion||''},extra||{});
+
+/* Copia local de los últimos datos: la app abre al instante y sirve sin señal. */
+const Cache=(()=>{ let dbp=null;
+  const db=()=>dbp||(dbp=new Promise((res,rej)=>{ try{ const rq=indexedDB.open('kr2',1); rq.onupgradeneeded=()=>rq.result.createObjectStore('kv'); rq.onsuccess=()=>res(rq.result); rq.onerror=()=>rej(rq.error); }catch(e){ rej(e); } }));
+  return {
+    get:k=>db().then(d=>new Promise(res=>{ const rq=d.transaction('kv').objectStore('kv').get(k); rq.onsuccess=()=>res(rq.result||null); rq.onerror=()=>res(null); })).catch(()=>null),
+    set:(k,v)=>db().then(d=>new Promise(res=>{ const tx=d.transaction('kv','readwrite'); tx.objectStore('kv').put(v,k); tx.oncomplete=()=>res(true); tx.onerror=tx.onabort=()=>res(false); })).catch(()=>false)
+  };
+})();
+
+/* ===================== FECHAS, CLAVES, ORÍGENES ===================== */
+function pFecha(s){
+  s=String(s==null?'':s).trim(); if(!s) return null;
+  let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m) return new Date(+m[1],m[2]-1,+m[3]);
+  m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/); if(m) return new Date(+m[3],m[2]-1,+m[1]);
+  const d=new Date(s); return isNaN(d)?null:new Date(d.getFullYear(),d.getMonth(),d.getDate());
+}
+const hoy0=()=>{ const d=new Date(); d.setHours(0,0,0,0); return d; };
+const diasDesde=d=>d?Math.round((hoy0()-d)/864e5):null;
+const dd=n=>String(n).padStart(2,'0');
+const fCorta=d=>d?dd(d.getDate())+'-'+dd(d.getMonth()+1):'';
+function fRel(d){ const n=diasDesde(d); if(n==null) return ''; if(n<=0) return 'hoy'; if(n===1) return 'ayer'; if(n<7) return 'hace '+n+' d'; return fCorta(d); }
+const isoHoy=()=>{ const d=new Date(); return d.getFullYear()+'-'+dd(d.getMonth()+1)+'-'+dd(d.getDate()); };
+const hhmm=t=>{ const d=new Date(t); return dd(d.getHours())+':'+dd(d.getMinutes()); };
+
+function clave(link){
+  const u=String(link||'');
+  const R=[[/jobs\/view\/(\d+)/i,'li'],[/[?&]jk=([a-z0-9]+)/i,'in'],[/trabajando\.cl\/(?:.*?\/)?trabajo\/(\d+)/i,'tr'],[/-(\d{6,})\.html/i,'lb'],[/chiletrabajos\.cl\/trabajo\/[^?#]*-(\d{5,})/i,'ct']];
+  for(const [re,p] of R){ const m=u.match(re); if(m) return p+':'+m[1].toLowerCase(); }
+  return u.split('?')[0];
+}
+function portalDe(o){
+  const t=String(o.origen||'').toLowerCase();
+  if(t.includes('linkedin')) return 'li'; if(t.includes('indeed')) return 'in'; if(t.includes('trabajando')) return 'tr';
+  if(t.includes('laborum')) return 'lb'; if(t.includes('chiletrabajos')) return 'ct';
+  const k=String(o._k||''); const p=k.slice(0,2); if(k[2]===':'&&PORTAL[p]) return p;
+  const u=String(o.link||''); if(u.includes('laborum')) return 'lb'; if(u.includes('trabajando')) return 'tr'; if(u.includes('linkedin')) return 'li'; if(u.includes('indeed')) return 'in';
+  return 'ot';
+}
+/* ¿Lo trajo el radar del PC o un correo? Con origen se sabe; sin origen (ocultas) se deduce del link. */
+function viaDe(o){
+  const t=String(o.origen||'').toLowerCase();
+  if(t.includes('radar')) return 'radar'; if(t) return 'correo';
+  const p=portalDe(o), u=String(o.link||'');
+  if(p==='ct') return 'radar'; if(p==='lb') return /-\d{6,}\.html/.test(u)?'radar':'correo'; if(p==='tr') return u.includes('/trabajo-empleo/')?'radar':'correo';
+  return 'correo';
+}
+const etOrigen=origen=>String(origen||'—').replace(/\s*\(gmail\)\s*/ig,' ').trim()||'—';
+function linkOferta(o){
+  if(o.link) return o.link;
+  if(String(o.origen||'').toLowerCase().includes('laborum')){
+    const c=norm(o.titulo).replace(/[^a-z0-9\s-]/g,'').trim().replace(/\s+/g,'-');
+    return c?'https://www.laborum.cl/empleos-busqueda-'+c+'.html?recientes=true':'https://www.laborum.cl/empleos.html?recientes=true';
+  }
+  return '';
+}
+function base(o){ o._id=++seq; o._k=clave(o.link); o._t=norm(o.titulo); o._e=norm(o.empresa); o._ge=(!GENERICA.test(o._e)&&o._t)?o._e+'|'+o._t:null; return o; }
+function prep(o){ base(o); o._d=pFecha(o.fecha); const n=parseInt(o.puntaje,10); o._p=isNaN(n)?null:n; return o; }
+function prepP(o){ base(o); o._d=pFecha(o.fechaPostulacion); const n=parseInt(o.dias,10); o._dias=isNaN(n)?diasDesde(o._d):n; return o; }
+function prepD(o){ base(o); o._d=pFecha(o.fechaProc)||pFecha(o.fecha); return o; }
+/* Fuera de Chile: la regla de filtro_pais.gs (solo mira la ubicación) más las siglas que solo existen en Argentina. */
+const RE_AR=/(^|[^a-z])(amba|caba|gba)([^a-z]|$)/;
+function fuera(o){ const f=fpMotivoPais(o.ubicacion); if(f) return fpMotivoTexto(f); return RE_AR.test(fpNorm(o.ubicacion))?'🌎 Fuera de Chile (Argentina)':''; }
+/* Duda, no sugerencia: la empresa lleva el nombre de otro país y la ubicación no nombra un lugar de Chile. */
+function dudaPais(o){ const R=fpRegex(), u=fpNorm(o.ubicacion); if(fpBusca(u,R.chile)||fpBusca(u,R.local)||FP_REGION_ROMANA.test(u)) return ''; return fpBusca(fpNorm(o.empresa),R.paises); }
+const rentaUtil=v=>(v&&!/reservad|convenir|no informad|a tratar|sin informaci/i.test(v))?String(v):'';
+const umbral=()=>{ const n=parseInt(S.perfil&&S.perfil.destacar_desde,10); return isNaN(n)?70:n; };
+
+/* Avisos recién ocultados o postulados: no reaparecen si llega una recarga a medio camino. */
+const tumba=new Map();
+const kT=o=>o.link||(norm(o.titulo)+'|'+norm(o.empresa));
+const vivos=arr=>{ const ahora=Date.now(); return arr.filter(o=>{ const t=tumba.get(kT(o)); if(!t) return true; if(t<ahora){ tumba.delete(kT(o)); return true; } return false; }); };
+
+/* ===================== AGRUPAR Y SEÑALES =====================
+   Un grupo = el mismo cargo en la misma empresa, aunque llegue por varios portales.
+   Las señales ordenan y explican; nada se oculta solo. */
+function construir(){
+  const pk=new Map(), pe=new Map(), de=new Map();
+  (S.postuladas||[]).forEach(p=>{ if(p._k) pk.set(p._k,p); if(p._ge&&!pe.has(p._ge)) pe.set(p._ge,p); });
+  (S.descartadas||[]).forEach(d=>{ if(d._ge&&!de.has(d._ge)) de.set(d._ge,d); });
+  const m=new Map(), out=[], um=umbral();
+  (S.ofertas||[]).forEach(o=>{ const id=o._ge||o._k||('u'+o._id); let g=m.get(id); if(!g){ g={id,items:[]}; m.set(id,g); out.push(g); } g.items.push(o); });
+  out.forEach(g=>{
+    const a=g.main=g.items[0]; const r=g.rico=g.items.find(o=>o.resumen||o.descripcion)||a; const s=g.s={};
+    g.d=g.items.reduce((x,o)=>(o._d&&(!x||o._d>x))?o._d:x,null);
+    g.p=g.items.reduce((x,o)=>(o._p!=null&&(x==null||o._p>x))?o._p:x,null);
+    for(const o of g.items){ const f=fuera(o); if(f){ s.fuera=f; break; } }
+    if(!s.fuera) s.dudaPais=dudaPais(a);
+    s.postulada=g.items.map(o=>pk.get(o._k)).find(Boolean)||(a._ge&&pe.get(a._ge))||null;
+    s.oculta=(a._ge&&de.get(a._ge))||null;
+    const txt=a._t+' · '+a._e+' · '+norm(r.rubro);
+    let x=txt.match(RE_EXCL); s.excl=x?x[1]:null; x=txt.match(RE_AFIN); s.afin=x?x[1]:null;
+    s.visto=g.items.map(o=>o.visto_antes).find(Boolean)||null;
+    s.ocultaste=g.items.map(o=>String(o.visto_antes||'')).find(v=>/^ocultaste/i.test(v))||null;
+    s.consultora=(r.publica&&r.publica!=='directa')?r.publica:null;
+    g.sug=s.postulada?{t:'post',txt:'Ya postulaste a este cargo'}:s.fuera?{t:'fuera',txt:s.fuera.replace('🌎 ','')}:(s.ocultaste||s.oculta)?{t:'ocu',txt:s.ocultaste?s.ocultaste.replace(/(\d{4})-(\d{2})-(\d{2})/,'el $3-$2'):'Ya ocultaste uno igual'}:null;
+    g.primero=!g.sug&&!s.excl&&((g.p!=null&&g.p>=um)||(!!s.afin&&(g.p==null||g.p>=45)));
+  });
+  S.grupos=out;
+}
+const grupo=id=>(S.grupos||[]).find(g=>g.id===id)||null;
+
+/* ===================== CARGA ===================== */
+async function cargarOfertas(){
+  try{ const r=await api({action:'ofertas',dias:S.dias}); const raw=r.listado||[];
+    S.ofertas=vivos(raw.map(prep)); delete S.err.ofertas; S.t=Date.now(); Cache.set('ofertas',{t:S.t,dias:S.dias,data:raw}); }
+  catch(e){ S.err.ofertas=e.message||String(e); }
+  construir(); render();
+}
+async function cargarPostuladas(){
+  try{ const r=await api({action:'postuladas'}); const raw=r.postuladas||[]; S.postuladas=raw.map(prepP); delete S.err.postuladas; Cache.set('postuladas',{data:raw}); }
+  catch(e){ S.err.postuladas=e.message||String(e); }
+  construir(); render();
+}
+async function cargarDescartadas(){
+  try{ const r=await api({action:'descartadas'}); const raw=r.descartadas||[]; S.descartadas=raw.map(prepD);
+    S.totalDesc=r.totalDescartadas!=null?r.totalDescartadas:raw.length; delete S.err.descartadas; Cache.set('descartadas',{total:S.totalDesc,data:raw}); }
+  catch(e){ S.err.descartadas=e.message||String(e); }
+  construir(); render();
+}
+async function cargarPerfil(alFormulario){
+  const est=$('#pf_estado'); if(est&&alFormulario) est.textContent='Cargando…';
+  try{ const r=await api({action:'perfil'}); S.perfil=r.perfil||{}; S.filtros=r.filtros||{}; S.pfCuando=r.actualizado||''; delete S.err.perfil;
+    Cache.set('perfil',{perfil:S.perfil,filtros:S.filtros});
+    if(alFormulario) llenarPerfil(); construir(); if(S.vista!=='ajustes') render(); }
+  catch(e){ S.err.perfil=e.message||String(e); if(est&&alFormulario) est.textContent='No se pudo cargar el perfil: '+S.err.perfil; }
+}
+async function cargarTodo(){
+  S.cargando++; pintarEstado();
+  await Promise.all([cargarOfertas(),cargarPostuladas(),cargarDescartadas(),cargarPerfil(S.vista==='ajustes'&&!pfSucio())]);
+  S.cargando--; pintarEstado(); abrirPorHash();
+}
+async function desdeCache(){
+  const [o,p,d,f]=await Promise.all([Cache.get('ofertas'),Cache.get('postuladas'),Cache.get('descartadas'),Cache.get('perfil')]);
+  if(S.ofertas===null&&o&&o.dias===S.dias){ S.ofertas=o.data.map(prep); S.t=o.t; }
+  if(S.postuladas===null&&p) S.postuladas=p.data.map(prepP);
+  if(S.descartadas===null&&d){ S.descartadas=d.data.map(prepD); S.totalDesc=d.total; }
+  if(S.perfil===null&&f){ S.perfil=f.perfil; S.filtros=f.filtros; }
+  if(o||p||d){ construir(); render(); }
+}
+
+/* ===================== PINTAR ===================== */
+function pintarEstado(){
+  const el=$('#estadoDatos'); if(!el) return; const hayErr=S.err.ofertas;
+  el.classList.toggle('mal',!!hayErr&&!S.cargando);
+  el.textContent=S.cargando?'Actualizando…':hayErr?(S.t?'Sin conexión · datos de las '+hhmm(S.t):'Sin conexión con el puente'):S.t?'Actualizado '+hhmm(S.t):'Conectando…';
+  $('#btnRefrescar').classList.toggle('gira',S.cargando>0);
+}
+function pintarNav(){
+  $$('#nav [data-vista]').forEach(b=>b.classList.toggle('on',b.dataset.vista===S.vista));
+  const pend=(S.grupos||[]).filter(g=>!g.sug).length;
+  $('#nBandeja').textContent=S.ofertas===null?'':pend;
+  $('#nSeguimiento').textContent=S.postuladas===null?'':S.postuladas.length;
+  $('#nOcultas').textContent='';
+}
+function render(){
+  pintarNav(); pintarEstado();
+  const m=$('#main');
+  if(S.vista==='ajustes'){
+    if(!$('#pf_form',m)){ m.innerHTML=vAjustes(); llenarPerfil(); }
+    else { const s=$('#salud',m); if(s) s.innerHTML=vSalud(); }
+  } else m.innerHTML=S.vista==='bandeja'?vBandeja():S.vista==='seguimiento'?vSeguimiento():vOcultas();
+  pintarDetalle();
+}
+function pintarDetalle(){
+  const d=$('#detalle'); const g=S.vista==='bandeja'?grupo(S.sel):null;
+  if(!g){ d.hidden=true; d.innerHTML=''; delete d.dataset.g; document.body.classList.remove('det'); return; }
+  const y=d.dataset.g===g.id?d.scrollTop:0;
+  d.innerHTML=vDetalle(g); d.hidden=false; d.dataset.g=g.id; d.scrollTop=y; document.body.classList.add('det');
+}
+const vCargando=t=>'<div class="state"><div class="spinner"></div>'+esc(t)+'</div>';
+const vVacio=(a,b)=>'<div class="state"><b>'+esc(a)+'</b>'+esc(b||'')+'</div>';
+const vError=(a,b)=>'<div class="state"><b>'+esc(a)+'</b>'+esc(b||'')+'<br><button class="btn pri" data-act="reintentar">Reintentar</button></div>';
+const vSec=(t,n,hint)=>'<div class="sec"><h2>'+esc(t)+'</h2><span class="n">'+n+'</span></div>'+(hint?'<p class="sec-hint">'+esc(hint)+'</p>':'');
+
+function qInfo(){ const raw=S.q.trim(); if(!raw) return null;
+  if(/^https?:\/\//i.test(raw)) return {k:clave(raw)}; if(/^(li|in|tr|lb|ct):\S+$/i.test(raw)) return {k:raw.toLowerCase()};
+  return {n:norm(raw)}; }
+const coincide=(o,qi)=>!qi||(qi.k?o._k===qi.k:(o._t+' '+o._e+' '+norm(o.ubicacion)+' '+norm(o.rubro)).includes(qi.n));
+function otrosResultados(){
+  const qi=qInfo(); if(!qi) return '';
+  const c={bandeja:(S.ofertas||[]).filter(o=>coincide(o,qi)).length,seguimiento:(S.postuladas||[]).filter(o=>coincide(o,qi)).length,ocultas:(S.descartadas||[]).filter(o=>coincide(o,qi)).length};
+  const otros=Object.keys(c).filter(v=>v!==S.vista&&c[v]>0).map(v=>'<button class="pill" data-vista="'+v+'">'+NOMBRE[v]+' <b>'+c[v]+'</b></button>');
+  return otros.length?'<div class="pills"><span class="chip plain">También en</span>'+otros.join('')+'</div>':'';
+}
+
+/* ---------- Bandeja ---------- */
+function vBarra(){
+  const op=(v,t,cur)=>'<option value="'+esc(v)+'"'+(String(v)===String(cur)?' selected':'')+'>'+esc(t)+'</option>';
+  const or=[...new Set((S.ofertas||[]).map(o=>o.origen).filter(Boolean))].sort();
+  return '<div class="bar">'+
+    '<select id="fDias" aria-label="Período">'+[[1,'Hoy'],[2,'2 días'],[3,'3 días'],[7,'7 días'],[15,'15 días']].map(x=>op(x[0],x[1],S.dias)).join('')+'</select>'+
+    '<select id="fOrigen" aria-label="Portal">'+op('','Portales',S.origen)+or.map(o=>op(o,etOrigen(o),S.origen)).join('')+'</select>'+
+    '<select id="fOrden" aria-label="Orden">'+op('senal','Señales',S.orden)+op('fecha','Nuevas',S.orden)+op('ia','Mayor IA',S.orden)+'</select></div>';
+}
+function gruposVisibles(){ const qi=qInfo(); return S.grupos.filter(g=>(!S.origen||g.items.some(o=>o.origen===S.origen))&&(!qi||g.items.some(o=>coincide(o,qi)))); }
+function vBandeja(){
+  if(S.ofertas===null) return S.err.ofertas?vError('No se pudieron cargar las ofertas.',S.err.ofertas):vCargando('Cargando ofertas…');
+  const qi=qInfo(), gs=gruposVisibles();
+  const sug=gs.filter(g=>g.sug), rest=gs.filter(g=>!g.sug), nAv=gs.reduce((n,g)=>n+g.items.length,0);
+  let h=vBarra()+otrosResultados();
+  if(S.err.ofertas) h+='<p class="aviso">No se pudo actualizar ('+esc(S.err.ofertas)+'). Ves los últimos datos guardados.</p>';
+  h+='<p class="resumen"><b>'+rest.length+'</b> '+pl(rest.length,'cargo','cargos')+' por revisar · '+nAv+' '+pl(nAv,'aviso','avisos')+' en '+(S.dias===1?'el día de hoy':'los últimos '+S.dias+' días')+(sug.length?' · '+sug.length+' con sugerencia de ocultar':'')+'</p>';
+  if(!gs.length) return h+vVacio(qi?'Nada en la bandeja coincide con la búsqueda.':'No hay avisos en este período.',qi?'':'Cambia el período para mirar más atrás.');
+  if(S.orden==='senal'){
+    const pri=rest.filter(g=>g.primero), res=rest.filter(g=>!g.primero);
+    if(pri.length) h+=vSec('Para mirar primero',pri.length,'Puntaje IA de '+umbral()+' o más, o rubro afín a tu perfil sin puntaje bajo. Es una señal para ordenar, no un filtro.')+pri.map(card).join('');
+    if(res.length) h+=vSec(pri.length?'El resto':'Por revisar',res.length,'')+res.map(card).join('');
+    if(!rest.length) h+=vVacio('Bandeja al día.','Abajo quedan solo las sugerencias para ocultar.');
+  } else {
+    const l=rest.slice(); if(S.orden==='ia') l.sort((a,b)=>(b.p==null?-1:b.p)-(a.p==null?-1:a.p));
+    h+=l.map(card).join('');
+  }
+  if(sug.length){
+    const n={}; sug.forEach(g=>{ n[g.sug.t]=(n[g.sug.t]||0)+1; });
+    const txt={post:['ya postulada','ya postuladas'],fuera:['de fuera de Chile','de fuera de Chile'],ocu:['republicada','republicadas']};
+    h+='<details class="sug"'+(S.sugAbierta?' open':'')+'><summary><h2>Sugeridas para ocultar</h2><span class="n">'+sug.length+'</span></summary>'+
+      '<p class="sec-hint">Siguen en tu lista hasta que las ocultes. Cada una dice por qué está acá.</p><div class="lote">'+
+      Object.keys(n).map(t=>'<button class="btn chica" data-act="ocultarSug" data-t="'+t+'">Ocultar '+(n[t]===1?'la '+txt[t][0]:'las '+n[t]+' '+txt[t][1])+'</button>').join('')+
+      '</div>'+sug.map(card).join('')+'</details>';
+  }
+  return h;
+}
+function chipsOrigen(items){
+  const vistos=new Set(); let h='';
+  items.forEach(o=>{ const e=etOrigen(o.origen); if(vistos.has(e)) return; vistos.add(e); h+='<span class="chip src '+portalDe(o)+'">'+esc(e)+'</span>'; });
+  return h;
+}
+function chipIA(p){ return p==null?'':'<span class="ia '+(p>=umbral()?'alto':p>=45?'medio':'')+'" title="Calce con tu perfil según la IA del radar">IA '+p+'</span>'; }
+function card(g){
+  const a=g.main, r=g.rico, s=g.s, url=linkOferta(a);
+  let c=chipsOrigen(g.items);
+  if(g.items.length>1) c+='<span class="chip">'+g.items.length+' copias</span>';
+  if(g.d) c+='<span class="chip plain">'+esc(fRel(g.d))+'</span>';
+  if(g.sug) c+='<span class="chip bad">'+esc(g.sug.txt)+'</span>';
+  if(s.afin) c+='<span class="chip ok">rubro afín · '+esc(s.afin)+'</span>';
+  if(s.excl) c+='<span class="chip warn">¿rubro excluido? · '+esc(s.excl)+'</span>';
+  if(s.dudaPais) c+='<span class="chip warn">¿fuera de Chile? · '+esc(s.dudaPais)+'</span>';
+  if(s.visto&&!s.ocultaste) c+='<span class="chip warn" title="Misma empresa y mismo cargo ya estaban en tu lista">↻ '+esc(s.visto)+'</span>';
+  if(rentaUtil(r.sueldo||a.sueldo)) c+='<span class="chip">'+esc(r.sueldo||a.sueldo)+'</span>';
+  if(r.modalidad) c+='<span class="chip">'+esc(r.modalidad)+'</span>';
+  if(s.consultora) c+='<span class="chip">'+esc(s.consultora)+'</span>';
+  return '<article class="card'+(S.sel===g.id?' sel':'')+'" data-g="'+esc(g.id)+'" tabindex="0">'+
+    '<div class="c-head"><h3>'+esc(a.titulo||'(sin título)')+'</h3>'+chipIA(g.p)+'</div>'+
+    '<p class="c-emp">'+esc(a.empresa||'Empresa no informada')+(a.ubicacion?' · '+esc(a.ubicacion):'')+'</p>'+
+    (r.resumen?'<p class="c-res">'+esc(r.resumen)+'</p>':'')+
+    '<div class="chips">'+c+'</div>'+
+    '<div class="c-act">'+
+      (url?'<a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">Abrir ↗</a>':'<button class="btn" disabled>Sin link</button>')+
+      '<button class="btn" data-act="postular">Postulé</button><button class="btn" data-act="ocultar">Ocultar</button>'+
+    '</div></article>';
+}
+function vDetalle(g){
+  const a=g.main, r=g.rico, s=g.s;
+  const info=[]; if(r.modalidad) info.push(r.modalidad); if(r.jornada) info.push(r.jornada==='completa'?'Jornada completa':r.jornada);
+  if(r.equipo) info.push('Equipo: '+r.equipo); if(rentaUtil(r.sueldo||a.sueldo)) info.push('Renta: '+(r.sueldo||a.sueldo)); if(r.fecha_pub) info.push('Publicado '+r.fecha_pub);
+  if(r.rubro) info.push(r.rubro); if(r.nivel) info.push(r.nivel);
+  const se=[];
+  if(g.sug&&s.postulada) se.push('Ya postulaste a este cargo'+(s.postulada.empresa?' en '+s.postulada.empresa:'')+(s.postulada._d?' el '+fCorta(s.postulada._d):'')+(s.postulada.origen?' ('+etOrigen(s.postulada.origen)+')':'')+'.');
+  if(s.fuera) se.push('La ubicación indica otro país: '+s.fuera.replace(/^.*\(|\)$/g,'')+'.');
+  if(s.ocultaste) se.push('El puente la reconoce como republicada: '+s.ocultaste+'.');
+  else if(s.oculta) se.push('Ocultaste un aviso igual'+(s.oculta._d?' el '+fCorta(s.oculta._d):'')+(s.oculta.motivo?' («'+s.oculta.motivo+'»)':'')+'.');
+  if(s.afin) se.push('Rubro afín a tu perfil: aparece «'+s.afin+'» en el cargo, la empresa o el rubro.');
+  if(g.p!=null) se.push('IA del radar: '+g.p+' de 100'+(r.motivo?'. '+r.motivo:'.'));
+  if(s.excl) se.push('Posible rubro excluido: aparece «'+s.excl+'». No se oculta sola: decides tú.');
+  if(s.dudaPais) se.push('La empresa lleva «'+s.dudaPais+'» en el nombre y la ubicación no nombra un lugar de Chile. Revisa dónde es el cargo.');
+  if(s.visto&&!s.ocultaste) se.push('Misma empresa y mismo cargo ya estaban en tu lista: '+s.visto+'.');
+  if(s.consultora) se.push('Publica '+s.consultora+'.');
+  if(g.items.length>1) se.push(g.items.length+' copias del mismo aviso. Ocultar o postular se aplica a todas.');
+  if(!se.length) se.push('Sin señales: el radar no leyó la ficha de este aviso (llegó solo por correo).');
+  const reqs=String(r.requisitos||'').split(' · ').map(x=>x.trim()).filter(Boolean);
+  const o1=g.rico, prepTxt=o1.preparar==='listo'?'Borrador listo':o1.preparar==='pedido'?'Preparando…':'Pedir borrador al radar';
+  const pedido=(a.titulo||'')+' — '+(a.empresa||'empresa no informada')+' · '+(linkOferta(a)||'sin link');
+  return '<div data-g="'+esc(g.id)+'">'+
+    '<div class="d-top"><span>Detalle del aviso</span><button class="icon" data-act="cerrar" aria-label="Cerrar detalle">✕</button></div>'+
+    '<h2>'+esc(a.titulo||'(sin título)')+'</h2><p class="d-emp">'+esc(a.empresa||'Empresa no informada')+(a.ubicacion?' · '+esc(a.ubicacion):'')+'</p>'+
+    '<div class="chips">'+chipsOrigen(g.items)+(g.d?'<span class="chip plain">'+esc(fRel(g.d))+'</span>':'')+chipIA(g.p)+'</div>'+
+    '<div class="d-acts">'+g.items.map(o=>{ const u=linkOferta(o); return u?'<a class="btn'+(g.items.length===1?' ancha':'')+'" href="'+esc(u)+'" target="_blank" rel="noopener">Abrir en '+esc(PORTAL[portalDe(o)])+' ↗</a>':''; }).join('')+
+      '<button class="btn pri" data-act="postular">Postulé</button><button class="btn" data-act="ocultar">Ocultar</button></div>'+
+    '<div class="d-blk"><h4>Por qué está acá</h4><ul>'+se.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'+
+    ((info.length||r.resumen||reqs.length)?'<div class="d-blk"><h4>Ficha</h4>'+(info.length?'<div class="d-info">'+info.map(x=>'<span class="chip">'+esc(x)+'</span>').join('')+'</div>':'')+
+      (r.resumen?'<p>'+esc(r.resumen)+'</p>':'')+(reqs.length?'<ul style="margin-top:8px">'+reqs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
+      (r.descripcion?'<details style="margin-top:10px"><summary>Descripción guardada</summary><pre class="d-pre">'+esc(r.descripcion)+'</pre></details>':'')+'</div>':'')+
+    (r.borrador?'<div class="d-blk"><h4>Borrador de postulación</h4><pre class="d-pre" id="txtBorrador">'+esc(r.borrador)+'</pre><div class="d-acts"><button class="btn ancha" data-act="copiar" data-de="txtBorrador">Copiar borrador</button></div></div>':'')+
+    '<div class="d-blk"><h4>Pedirle a Claude</h4><p class="d-nota" style="margin-top:0">Copia el pedido y pégalo en tu conversación con Claude. Para postular, Claude necesita tu computador encendido y tu sesión abierta en el portal.</p>'+
+      '<div class="d-acts"><button class="btn" data-act="copiarTxt" data-txt="'+esc('Revisa este aviso y prepárame las respuestas: '+pedido)+'">Que la revise</button>'+
+      '<button class="btn" data-act="copiarTxt" data-txt="'+esc('Postula por mí a este aviso, con las reglas de siempre: '+pedido)+'">Que postule</button></div></div>'+
+    '<div class="d-blk"><h4>Más acciones</h4><div class="d-acts">'+
+      '<select class="btn ancha mot-sel" aria-label="Ocultar con motivo"><option value="">Ocultar con motivo…</option>'+MOTIVOS.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select>'+
+      '<button class="btn" data-act="empresa">Bloquear empresa</button><button class="btn" data-act="palabra">Bloquear palabra</button>'+
+      ((o1.descripcion||o1.puntaje)?'<button class="btn ancha" data-act="preparar">'+prepTxt+'</button>':'')+'</div></div></div>';
+}
+
+/* ---------- Seguimiento ---------- */
+function vSeguimiento(){
+  if(S.postuladas===null) return S.err.postuladas?vError('No se pudieron cargar las postulaciones.',S.err.postuladas):vCargando('Cargando postulaciones…');
+  const qi=qInfo(), n={}; S.postuladas.forEach(o=>{ const e=o.estado||'enviada'; n[e]=(n[e]||0)+1; });
+  let l=S.postuladas.filter(o=>(!S.fEstado||(o.estado||'enviada')===S.fEstado)&&coincide(o,qi));
+  l=l.slice().sort((a,b)=>(b._d?b._d.getTime():0)-(a._d?a._d.getTime():0));
+  const quietas=S.postuladas.filter(o=>(o.estado||'enviada')==='enviada'&&o._dias!=null&&o._dias>=21).length;
+  let h=otrosResultados()+'<div class="pills"><button class="pill'+(S.fEstado?'':' on')+'" data-act="fEstado" data-v="">Todas <b>'+S.postuladas.length+'</b></button>'+
+    ESTADOS.filter(e=>n[e[0]]).map(e=>'<button class="pill'+(S.fEstado===e[0]?' on':'')+'" data-act="fEstado" data-v="'+e[0]+'">'+e[1]+' <b>'+n[e[0]]+'</b></button>').join('')+'</div>';
+  if(quietas) h+='<p class="resumen"><b>'+quietas+'</b> '+pl(quietas,'postulación lleva','postulaciones llevan')+' 3 semanas o más en «Enviada». Si ya no esperas respuesta, márcalas «Sin respuesta» para que el resto se lea mejor.</p>';
+  if(!l.length) return h+vVacio(S.postuladas.length?'Nada coincide.':'Todavía no registras postulaciones.','');
+  return h+l.map(o=>{ const url=linkOferta(o), e=o.estado||'enviada', lenta=e==='enviada'&&o._dias!=null&&o._dias>=21;
+    return '<article class="card quieta" data-id="'+o._id+'"><div class="c-head"><h3>'+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(o.titulo||'(sin título)')+'</a>':esc(o.titulo||'(sin título)'))+'</h3></div>'+
+      '<p class="c-emp">'+esc(o.empresa||'Empresa no informada')+(o.ubicacion?' · '+esc(o.ubicacion):'')+'</p>'+
+      '<div class="chips"><span class="chip src '+portalDe(o)+'">'+esc(etOrigen(o.origen||PORTAL[portalDe(o)]))+'</span>'+
+        (o._d?'<span class="chip'+(lenta?' warn':'')+'">Postulada '+fCorta(o._d)+(o._dias!=null?' · '+(o._dias<=0?'hoy':'hace '+o._dias+' d'):'')+'</span>':'')+
+        (o.estado_fecha?'<span class="chip plain">estado desde '+esc(fCorta(pFecha(o.estado_fecha))||o.estado_fecha)+'</span>':'')+'</div>'+
+      '<div class="c-act" style="grid-template-columns:1fr 1fr"><select class="btn est-sel" aria-label="Estado de la postulación">'+ESTADOS.map(x=>'<option value="'+x[0]+'"'+(x[0]===e?' selected':'')+'>'+x[1]+'</option>').join('')+'</select>'+
+      '<button class="btn" data-act="despostular">No postulé</button></div></article>'; }).join('');
+}
+
+/* ---------- Ocultas ---------- */
+const grupoMotivo=m=>{ const t=String(m||'').trim(); if(!t) return 'Sin motivo'; if(/fuera de chile/i.test(t)) return 'Fuera de Chile'; if(t.indexOf('👔')===0) return 'Palabra del cargo';
+  if(/^descartada manual/i.test(t)) return 'Manual'; return t.split(':')[0].replace(/\s*\(.*$/,'').trim().slice(0,26)||'Sin motivo'; };
+function vOcultas(){
+  if(S.descartadas===null) return S.err.descartadas?vError('No se pudieron cargar las ocultas.',S.err.descartadas):vCargando('Cargando ocultas…');
+  const qi=qInfo(), n=new Map(); S.descartadas.forEach(o=>{ const k=grupoMotivo(o.motivo); n.set(k,(n.get(k)||0)+1); });
+  const tops=[...n.entries()].sort((a,b)=>b[1]-a[1]).slice(0,7);
+  const l=S.descartadas.filter(o=>(!S.fMotivo||grupoMotivo(o.motivo)===S.fMotivo)&&coincide(o,qi));
+  let h=otrosResultados()+'<div class="pills"><button class="pill'+(S.fMotivo?'':' on')+'" data-act="fMotivo" data-v="">Todas <b>'+S.descartadas.length+'</b></button>'+
+    tops.map(x=>'<button class="pill'+(S.fMotivo===x[0]?' on':'')+'" data-act="fMotivo" data-v="'+esc(x[0])+'">'+esc(x[0])+' <b>'+x[1]+'</b></button>').join('')+'</div>'+
+    '<p class="resumen">El puente entrega las últimas '+S.descartadas.length+(S.totalDesc!=null&&S.totalDesc>S.descartadas.length?' de '+S.totalDesc:'')+' ocultas. Las más antiguas siguen en la planilla, hoja Descartadas.</p>';
+  if(!l.length) return h+vVacio('Nada coincide.','');
+  return h+l.slice(0,200).map(o=>{ const url=linkOferta(o);
+    return '<article class="card quieta" data-id="'+o._id+'"><div class="c-head"><h3>'+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(o.titulo||o.subject||'(sin título)')+'</a>':esc(o.titulo||o.subject||'(sin título)'))+'</h3></div>'+
+      '<p class="c-emp">'+esc(o.empresa||'Empresa no informada')+(o.ubicacion?' · '+esc(o.ubicacion):'')+'</p>'+
+      '<div class="chips">'+(o.motivo?'<span class="chip bad">'+esc(o.motivo)+'</span>':'')+(o._d?'<span class="chip plain">'+esc(fRel(o._d))+'</span>':'')+'</div>'+
+      '<div class="c-act" style="grid-template-columns:1fr"><button class="btn" data-act="rescatar">Rescatar a la bandeja</button></div></article>'; }).join('')+
+    (l.length>200?'<p class="resumen">Se muestran 200 de '+l.length+'. Usa el buscador para acotar.</p>':'');
+}
+
+/* ---------- Ajustes ---------- */
+function vSalud(){
+  if(S.ofertas===null&&S.descartadas===null) return '<p class="hint">Cargando…</p>';
+  const filas=[['radar','tr'],['radar','lb'],['radar','ct'],['correo','li'],['correo','in'],['correo','tr'],['correo','lb']];
+  const m=new Map(filas.map(f=>[f.join(),{n:0,ult:null}]));
+  const suma=(o,enBandeja)=>{ const k=viaDe(o)+','+portalDe(o); const x=m.get(k); if(!x) return; if(enBandeja) x.n++; const d=enBandeja?o._d:(pFecha(o.fecha)||o._d); if(d&&(!x.ult||d>x.ult)) x.ult=d; };
+  (S.ofertas||[]).forEach(o=>suma(o,true)); (S.descartadas||[]).forEach(o=>suma(o,false)); (S.postuladas||[]).forEach(o=>{ const k=viaDe(o)+','+portalDe(o), x=m.get(k), d=pFecha(o.fecha); if(x&&d&&(!x.ult||d>x.ult)) x.ult=d; });
+  return '<div class="scroll-x"><table class="tabla"><thead><tr><th>Fuente</th><th>En bandeja</th><th>Último aviso</th></tr></thead><tbody>'+
+    filas.map(f=>{ const x=m.get(f.join()), n=diasDesde(x.ult), mal=x.ult==null||n>3;
+      return '<tr><td>'+(f[0]==='radar'?'Radar del PC · ':'Correo · ')+PORTAL[f[1]]+'</td><td>'+x.n+'</td><td class="'+(mal?'mal':'')+'">'+(x.ult?fRel(x.ult):'sin registro')+'</td></tr>'; }).join('')+
+    '</tbody></table></div><p class="est">Se calcula con la bandeja ('+S.dias+' d), Seguimiento y las últimas '+((S.descartadas||[]).length)+' ocultas. En rojo: más de 3 días sin avisos de esa fuente.'+(S.version?' Puente '+esc(S.version)+'.':'')+'</p>';
+}
+function vAjustes(){
+  const ta=(id,l,alta)=>'<label for="pf_'+id+'">'+l+'</label><textarea id="pf_'+id+'"'+(alta?' class="alta" spellcheck="false"':'')+'></textarea>';
+  const inp=(id,l,num)=>'<div><label for="pf_'+id+'">'+l+'</label><input id="pf_'+id+'"'+(num?' type="number" inputmode="numeric"':'')+'></div>';
+  return '<div id="pf_form">'+
+    '<section class="aj"><h3>Estado del sistema</h3><p class="hint">Cuándo llegó el último aviso de cada fuente. Sirve para notar si el radar del PC o un lector de correo dejó de traer avisos.</p><div id="salud">'+vSalud()+'</div></section>'+
+    '<section class="aj"><h3>Búsquedas del radar</h3><p class="hint">Una por línea: <b>portal | nombre | url</b>. Portales: chiletrabajos, trabajando, laborum. El radar las toma en su próxima corrida.</p>'+ta('semillas','Búsquedas',true)+'<p class="est" id="semInfo"></p></section>'+
+    '<section class="aj"><h3>Filtros de entrada</h3><p class="hint">Listas con una palabra o empresa por línea. Acentos y mayúsculas no importan.</p>'+
+      ta('incluir','Palabras que debe tener el título (si no tiene ninguna, se registra pero no te avisa)')+ta('cargos','Palabras que descartan (hoja Filtros → Cargo)',true)+ta('empresas','Empresas excluidas (hoja Filtros → Empresas)',true)+'</section>'+
+    '<section class="aj"><h3>Perfil para el puntaje IA</h3><p class="hint">La IA del radar compara cada aviso contra esto. No descarta nada: puntúa y destaca.</p>'+
+      '<div class="fila">'+inp('renta','Renta líquida mínima (solo si el aviso la publica)',true)+inp('destacar','Destacar desde puntaje',true)+inp('modalidad','Modalidad')+inp('ubicacion','Ubicación')+'</div>'+
+      ta('cargos_objetivo','Cargos objetivo')+ta('cargos_descartados','Cargos descartados')+ta('rubros_interes','Rubros de interés')+ta('rubros_excluidos','Rubros excluidos')+
+      ta('experiencia_clave','Experiencia clave (una línea por hito)')+ta('competencias','Competencias')+ta('no_tiene','Lo que no tienes (para detectar excluyentes)')+
+      ta('senales_alarma','Señales de alarma en un aviso')+ta('senales_positivas','Señales positivas')+
+      '<div class="fila">'+inp('titulo_profesional','Título profesional')+inp('anios','Años de experiencia',true)+inp('nivel_actual','Nivel actual')+inp('idiomas','Idiomas')+'</div>'+ta('herramientas','Herramientas')+
+      '<div class="acc"><button class="btn pri" data-act="pfGuardar">Guardar perfil y búsquedas</button><button class="btn" data-act="pfRecargar">Recargar</button><button class="btn" data-act="reprocesar">Reprocesar ofertas</button></div><p class="est" id="pf_estado"></p></section>'+
+    '<section class="aj"><h3>Este dispositivo</h3><p class="hint">Nada de esto cambia la planilla.</p>'+
+      '<div class="acc"><button class="btn" data-act="tema">Cambiar tema claro / oscuro</button><button class="btn" data-act="instalar" id="btnInstalar"'+(instalar?'':' hidden')+'>Instalar como app</button></div>'+
+      '<p class="hint" style="margin-top:10px">Para dejarla como app: en Android o Chrome de escritorio, menú del navegador → «Instalar app» o «Agregar a pantalla de inicio». En iPhone, Compartir → «Agregar a inicio».</p>'+
+      '<label for="tokenLocal">Token del puente en este dispositivo (vacío = el del archivo)</label><input id="tokenLocal" type="password" autocomplete="off" value="'+esc(lsGet(LS.token,''))+'">'+
+      '<div class="acc"><button class="btn" data-act="token">Guardar token</button><a class="btn" href="https://docs.google.com/spreadsheets/d/1STE-3G5-6fNOTuJrOEUqGJ48UiAmXJTuPd8RvlUY7_o/edit" target="_blank" rel="noopener">Abrir planilla ↗</a><a class="btn" href="../recruitment.html">Panel anterior</a><a class="btn" href="../dashboard.html">← Kingdom</a></div></section></div>';
+}
+const pfGet=id=>{ const el=$('#pf_'+id); return el?el.value:''; };
+const pfSet=(id,v)=>{ const el=$('#pf_'+id); if(el) el.value=(v==null?'':v); };
+const lineas=t=>String(t||'').split('\n').map(s=>s.trim()).filter(Boolean);
+function pfFoto(){ return ['semillas','cargos','empresas'].concat(PF_LISTAS,Object.keys(PF_TEXTOS)).map(pfGet).join('\u0001'); }
+function pfSucio(){ return !!$('#pf_form')&&S.pfFoto!=null&&pfFoto()!==S.pfFoto; }
+function llenarPerfil(){
+  if(!$('#pf_form')) return; const est=$('#pf_estado');
+  if(S.perfil===null){ if(est) est.textContent=S.err.perfil?'No se pudo cargar el perfil: '+S.err.perfil:'Cargando perfil…'; return; }
+  const p=S.perfil, f=S.filtros||{};
+  PF_LISTAS.forEach(k=>pfSet(k,Array.isArray(p[k])?p[k].join('\n'):(p[k]||'')));
+  Object.keys(PF_TEXTOS).forEach(id=>pfSet(id,p[PF_TEXTOS[id]]));
+  pfSet('semillas',(Array.isArray(p.semillas)?p.semillas:[]).map(s=>[s.portal||'',s.nombre||'',s.url||''].join(' | ')).join('\n'));
+  pfSet('cargos',(f.cargos||[]).join('\n')); pfSet('empresas',(f.empresas||[]).join('\n'));
+  S.pfBase={cargos:pfGet('cargos'),empresas:pfGet('empresas')}; S.pfFoto=pfFoto(); infoSemillas();
+  if(est) est.textContent=Object.keys(p).length?'Cargado desde la planilla'+(S.pfCuando?' · '+S.pfCuando:''):'La hoja Perfil está vacía: el radar la llena en su próxima corrida, o complétala acá y guarda.';
+}
+function leerSemillas(){
+  const ok=[], mal=[];
+  String(pfGet('semillas')).split('\n').forEach((l,i)=>{ if(!l.trim()) return; const t=l.split('|').map(s=>s.trim());
+    const s={portal:(t[0]||'').toLowerCase(),nombre:t[1]||'',url:t.slice(2).join('|')};
+    if(!['chiletrabajos','trabajando','laborum'].includes(s.portal)) mal.push('línea '+(i+1)+': portal «'+(t[0]||'')+'» no reconocido');
+    else if(!/^https?:\/\//i.test(s.url)) mal.push('línea '+(i+1)+': falta la url');
+    else { if(s.portal==='trabajando') s.clicks=['Ordenar','Fecha más reciente']; ok.push(s); } });
+  return {ok,mal};
+}
+function infoSemillas(){
+  const el=$('#semInfo'); if(!el) return; const r=leerSemillas(), n={}; r.ok.forEach(s=>{ n[s.portal]=(n[s.portal]||0)+1; });
+  el.textContent=r.ok.length+' '+pl(r.ok.length,'búsqueda','búsquedas')+(r.ok.length?': '+Object.keys(n).map(k=>k+' '+n[k]).join(' · '):'')+(r.mal.length?' · Corrige antes de guardar: '+r.mal.join('; '):'');
+  el.style.color=r.mal.length?'var(--bad)':'';
+}
+async function guardarPerfil(){
+  const est=$('#pf_estado'), sem=leerSemillas();
+  if(sem.mal.length){ est.textContent='No se guardó. Corrige las búsquedas: '+sem.mal.join('; '); toast('Hay búsquedas mal escritas'); return; }
+  if(S.pfBase==null){ toast('El perfil todavía no carga'); return; }
+  const datos={}; PF_LISTAS.forEach(k=>{ datos[k]=lineas(pfGet(k)); });
+  Object.keys(PF_TEXTOS).forEach(id=>{ const v=pfGet(id).trim(); datos[PF_TEXTOS[id]]=(id==='renta'||id==='destacar'||id==='anios')?(v===''?'':Number(v)):v; });
+  datos.semillas=sem.ok;
+  const filtros={}; if(pfGet('cargos')!==S.pfBase.cargos) filtros.cargos=lineas(pfGet('cargos')); if(pfGet('empresas')!==S.pfBase.empresas) filtros.empresas=lineas(pfGet('empresas'));
+  est.textContent='Guardando…';
+  try{
+    const res=await fetch(BRIDGE_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:token(),action:'guardarPerfil',datos,filtros})});
+    const r=await res.json(); if(!r||r.ok===false) throw new Error((r&&r.error)||'error');
+    est.textContent='Guardado'+(r.cuando?' · '+r.cuando:'')+' · el radar lo toma en su próxima corrida (máx. 20 min).';
+    S.pfBase={cargos:pfGet('cargos'),empresas:pfGet('empresas')}; S.pfFoto=pfFoto(); Object.assign(S.perfil,datos); Object.assign(S.filtros,filtros);
+    Cache.set('perfil',{perfil:S.perfil,filtros:S.filtros}); toast('Perfil guardado');
+  }catch(e){ est.textContent='No se pudo guardar: '+(e.message||e); toast('No se pudo guardar el perfil'); }
+}
+
+/* ===================== ACCIONES ===================== */
+function quitar(list){ const set=new Set(list); list.forEach(o=>tumba.set(kT(o),Date.now()+120000)); S.ofertas=S.ofertas.filter(o=>!set.has(o)); }
+function devolver(list){ list.forEach(o=>tumba.delete(kT(o))); S.ofertas=S.ofertas.concat(list.filter(o=>!S.ofertas.includes(o))).sort((a,b)=>a._id-b._id); }
+/* Tras sacar un grupo: en pantalla grande el detalle salta al siguiente; en el teléfono se cierra. */
+function trasQuitar(idsAntes,gid){
+  construir();
+  if(S.sel&&S.sel===gid&&!grupo(gid)){ const i=idsAntes.indexOf(gid); const sig=idsAntes.slice(i+1).concat(idsAntes.slice(0,Math.max(i,0)).reverse()).map(grupo).find(Boolean);
+    if(ancho()&&sig){ S.sel=sig.id; try{ history.replaceState({kr:1},'','#o='+encodeURIComponent(sig.main._k)); }catch(e){} }
+    else { S.sel=null; render(); soltarHistorial(); return; } }
+  render();
+}
+const idsVisibles=()=>$$('#main .card[data-g]').map(c=>c.dataset.g);
+function alOcultas(o,motivo){ if(S.descartadas){ S.descartadas.unshift(prepD({fechaProc:isoHoy(),motivo:motivo||'Descartada manual (panel)',titulo:o.titulo,empresa:o.empresa,sueldo:o.sueldo,fecha:o.fecha,link:o.link,ubicacion:o.ubicacion})); if(S.totalDesc!=null) S.totalDesc++; } }
+function deOcultas(o){ if(S.descartadas){ const i=S.descartadas.findIndex(d=>kT(d)===kT(o)); if(i>=0){ S.descartadas.splice(i,1); if(S.totalDesc!=null) S.totalDesc--; } } }
+
+function ocultarPares(pares,msg,gidSel){
+  const ids=idsVisibles(), todos=pares.map(p=>p.o), hechos=[];
+  quitar(todos); trasQuitar(ids,gidSel);
+  const p=(async()=>{
+    for(const x of pares){
+      try{ await api(P(x.o,x.motivo?{action:'descartar',motivo:x.motivo}:{action:'descartar'})); hechos.push(x.o); alOcultas(x.o,x.motivo); }
+      catch(e){ const falt=todos.filter(o=>!hechos.includes(o)); devolver(falt); construir(); render();
+        toast('No se pudo guardar ('+(e.message||e)+'). '+pl(falt.length,'El aviso volvió','Volvieron '+falt.length+' avisos')+' a la bandeja.'); return false; }
+    }
+    pintarNav(); return true;
+  })();
+  toastDeshacer(msg,async()=>{ await p; for(const o of hechos){ await api(P(o,{action:'rescatar'})); deOcultas(o); } devolver(hechos); construir(); render(); cargarOfertas(); });
+}
+const motivoSug=g=>g.sug.t==='fuera'?g.s.fuera:g.sug.t==='post'?'Duplicada de una postulada':'Republicada: ya estaba oculta';
+function ocultarGrupo(g,motivo){
+  const m=motivo==='Fuera de Chile'?(g.s.fuera||'🌎 Fuera de Chile'):motivo;
+  ocultarPares(g.items.map(o=>({o,motivo:m||''})),g.items.length>1?g.items.length+' copias ocultas':'Aviso oculto',g.id);
+}
+function ocultarSugeridas(t){
+  const gs=gruposVisibles().filter(g=>g.sug&&g.sug.t===t); if(!gs.length) return;
+  const pares=[]; gs.forEach(g=>g.items.forEach(o=>pares.push({o,motivo:motivoSug(g)})));
+  ocultarPares(pares,pares.length+' '+pl(pares.length,'aviso oculto','avisos ocultos'),S.sel);
+}
+function elegirCopia(g){
+  return new Promise(res=>{
+    const m=abrirModal('<h3>¿Por cuál portal postulaste?</h3><p>Este cargo llegó '+g.items.length+' veces. La que elijas queda en Seguimiento; las otras copias se ocultan como duplicadas.</p><div class="ops">'+
+      g.items.map((o,i)=>'<button class="pill" data-i="'+i+'">'+esc(etOrigen(o.origen))+'</button>').join('')+'</div><div class="pie"><button class="btn" data-i="-1">Cancelar</button></div>');
+    m.onclick=e=>{ const b=e.target.closest('[data-i]'); if(b){ cerrarModal(); const i=+b.dataset.i; res(i<0?null:g.items[i]); } else if(e.target===m){ cerrarModal(); res(null); } };
+  });
+}
+async function postularGrupo(g){
+  let main=g.items[0]; if(g.items.length>1){ main=await elegirCopia(g); if(!main) return; }
+  const ids=idsVisibles(), todos=g.items.slice(), otros=todos.filter(o=>o!==main), hechos=[]; let okMain=false;
+  const fila=prepP(Object.assign({},main,{fechaPostulacion:isoHoy(),estado:'enviada',estado_fecha:'',dias:0}));
+  quitar(todos); if(S.postuladas) S.postuladas.unshift(fila); trasQuitar(ids,g.id);
+  const p=(async()=>{
+    try{ await api(P(main,{action:'postular'})); okMain=true;
+      for(const o of otros){ await api(P(o,{action:'descartar',motivo:'Duplicada de una postulada'})); hechos.push(o); alOcultas(o,'Duplicada de una postulada'); }
+      pintarNav(); return true; }
+    catch(e){ devolver(todos.filter(o=>o===main?!okMain:!hechos.includes(o))); if(!okMain&&S.postuladas) S.postuladas=S.postuladas.filter(x=>x!==fila); construir(); render();
+      toast('No se pudo guardar ('+(e.message||e)+'). '+(okMain?'Quedó postulada, pero no se ocultaron todas las copias.':'El aviso volvió a la bandeja.')); return false; }
+  })();
+  toastDeshacer('Postulación registrada'+(otros.length?' · '+otros.length+' '+pl(otros.length,'copia oculta','copias ocultas'):''),async()=>{
+    await p; if(okMain) await api(P(main,{action:'despostular'})); for(const o of hechos){ await api(P(o,{action:'rescatar'})); deOcultas(o); }
+    if(S.postuladas) S.postuladas=S.postuladas.filter(x=>x!==fila); devolver(todos); construir(); render(); cargarOfertas(); });
+}
+async function bloquearEmpresa(g){
+  const o=g.main, emp=o.empresa; if(!emp){ toast('Este aviso no trae empresa para bloquear.'); return; }
+  if(!await confirmar('Bloquear empresa','No volverán a llegarte avisos de «'+emp+'». Queda en Ajustes → Empresas excluidas, por si quieres revertirlo después.','Bloquear')) return;
+  const ids=idsVisibles(); let ok=false; quitar([o]); trasQuitar(ids,g.id);
+  const p=(async()=>{ try{ await api(P(o,{action:'bloquearEmpresa',empresa:emp})); ok=true; alOcultas(o,'Empresa bloqueada: '+emp); cargarPerfil(false); return true; }
+    catch(e){ devolver([o]); construir(); render(); toast('No se pudo bloquear: '+(e.message||e)); return false; } })();
+  const mas=S.ofertas.filter(x=>x._e===o._e).length;
+  toastDeshacer('Empresa bloqueada: '+emp+(mas?'. Quedan '+mas+' avisos suyos: «Reprocesar» en Ajustes los oculta':''),async()=>{ await p; if(!ok) return;
+    await api({action:'desbloquearEmpresa',empresa:emp}); await api(P(o,{action:'rescatar'})); deOcultas(o); devolver([o]); construir(); render(); cargarPerfil(false); cargarOfertas(); });
+}
+const VACIAS=new Set(('de del la el los las y o e u a en para por con sin al un una unos unas se su sus que como es the of and for in to at on or vs con/sin m f h sr jr mf hm ii iii jefe/a lider/a').split(' '));
+function bloquearPalabra(g){
+  const o=g.main, vistas=new Set(), del=[], otras=[];
+  String(o.titulo||'').split(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/).forEach(w=>{ const n=norm(w); if(n.length<3||VACIAS.has(n)||vistas.has(n)) return; vistas.add(n); del.push(w); });
+  const mas=w=>{ const n=norm(w); if(n.length>=4&&!VACIAS.has(n)&&!vistas.has(n)){ vistas.add(n); otras.push(w); } };
+  if(g.rico.rubro) mas(String(g.rico.rubro).trim()); String(g.rico.resumen||'').split(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/).forEach(mas);
+  const caen=w=>{ const n=norm(w); return S.ofertas.filter(x=>x._t.indexOf(n)!==-1).length; };
+  const chip=w=>'<button class="pill" data-w="'+esc(w)+'">'+esc(w)+' <b>×'+caen(w)+'</b></button>';
+  const m=abrirModal('<h3>Bloquear palabra</h3><p>Elige una o más. El bloqueo se aplica al título de los avisos futuros. El número es cuántos avisos de la bandeja la tienen hoy en el título.</p>'+
+    '<div class="lbl">Del título</div><div class="ops">'+(del.length?del.map(chip).join(''):'El título no tiene palabras útiles.')+'</div>'+
+    (otras.length?'<div class="lbl">Del rubro y el resumen</div><div class="ops">'+otras.slice(0,14).map(chip).join('')+'</div>':'')+
+    '<input type="text" id="otraPalabra" placeholder="Otra palabra o frase (opcional)"><div class="pie"><button class="btn" data-m="no">Cancelar</button><button class="btn pri" data-m="si" disabled>Bloquear</button></div>');
+  const sel=new Set(), okB=$('[data-m="si"]',m), otra=$('#otraPalabra',m);
+  const ref=()=>{ const n=sel.size+(otra.value.trim()?1:0); okB.disabled=n===0; okB.textContent=n>1?'Bloquear '+n+' palabras':'Bloquear'; };
+  otra.oninput=ref;
+  m.onclick=async e=>{
+    const w=e.target.closest('[data-w]'); if(w){ const k=w.dataset.w; if(sel.has(k)){ sel.delete(k); w.classList.remove('on'); } else { sel.add(k); w.classList.add('on'); } ref(); return; }
+    const b=e.target.closest('[data-m]'); if(!b){ if(e.target===m) cerrarModal(); return; }
+    if(b.dataset.m==='no'){ cerrarModal(); return; }
+    const lista=[...sel]; if(otra.value.trim()) lista.push(otra.value.trim()); if(!lista.length) return;
+    okB.disabled=true; okB.textContent='…';
+    try{ for(const p of lista) await api(P(o,{action:'bloquearPalabra',palabra:p}));
+      cerrarModal(); const ids=idsVisibles(); quitar([o]); alOcultas(o,'Palabra bloqueada: '+lista[0]); trasQuitar(ids,g.id); cargarPerfil(false);
+      toastDeshacer(lista.length>1?'Palabras bloqueadas: '+lista.join(', '):'Palabra bloqueada: '+lista[0],async()=>{
+        for(const p of lista) await api({action:'desbloquearPalabra',palabra:p}); await api(P(o,{action:'rescatar'})); deOcultas(o); devolver([o]); construir(); render(); cargarPerfil(false); cargarOfertas(); });
+    }catch(err){ toast('No se pudo: '+(err.message||err)); ref(); }
+  };
+}
+async function preparar(g,b){
+  const o=g.rico; if(o.preparar==='listo'){ toast('El borrador ya está en el detalle.'); return; }
+  b.disabled=true; b.textContent='…';
+  try{ const r=await api(P(o,{action:'preparar'})); o.preparar=r.estado||'pedido'; render();
+    toast(r.estado==='listo'?'Ya había un borrador':'Pedido. El radar lo redacta en su próxima corrida (máx. 20 min) y avisa por Telegram.'); }
+  catch(e){ toast('No se pudo pedir: '+(e.message||e)); render(); }
+}
+async function cambiarEstado(sel){
+  const c=sel.closest('[data-id]'), o=(S.postuladas||[]).find(x=>x._id===+c.dataset.id); if(!o) return;
+  const nuevo=sel.value, previo=o.estado||'enviada'; sel.disabled=true;
+  try{ await api(P(o,{action:'estadoPostulacion',estado:nuevo})); o.estado=nuevo; o.estado_fecha=isoHoy(); toast('Estado guardado: '+(ESTADOS.find(e=>e[0]===nuevo)||[0,nuevo])[1]); render(); }
+  catch(e){ sel.value=previo; sel.disabled=false; toast('No se pudo guardar el estado: '+(e.message||e)); }
+}
+async function despostular(b){
+  const c=b.closest('[data-id]'), o=(S.postuladas||[]).find(x=>x._id===+c.dataset.id); if(!o) return;
+  if(!await confirmar('Devolver a la bandeja','«'+(o.titulo||'')+'» sale de Seguimiento y vuelve a la bandeja.','Devolver')) return;
+  b.disabled=true;
+  try{ await api(P(o,{action:'despostular'})); S.postuladas=S.postuladas.filter(x=>x!==o); construir(); render(); toast('Devuelta a la bandeja'); cargarOfertas(); }
+  catch(e){ b.disabled=false; toast('No se pudo: '+(e.message||e)); }
+}
+async function rescatar(b){
+  const c=b.closest('[data-id]'), o=(S.descartadas||[]).find(x=>x._id===+c.dataset.id); if(!o) return; b.disabled=true;
+  try{ await api(P(o,{action:'rescatar'})); S.descartadas=S.descartadas.filter(x=>x!==o); if(S.totalDesc!=null) S.totalDesc--; construir(); render(); toast('Rescatada a la bandeja'); cargarOfertas(); }
+  catch(e){ b.disabled=false; toast('No se pudo rescatar: '+(e.message||e)); }
+}
+async function reprocesar(b){
+  if(!await confirmar('Reprocesar ofertas','Aplica las palabras, las empresas bloqueadas y la renta mínima a toda la bandeja. Lo que caiga va a Ocultas, con motivo, y se puede rescatar.','Reprocesar')) return;
+  const t=b.textContent; b.disabled=true; b.textContent='Reprocesando…';
+  try{ const r=await api({action:'reprocesar'}), n=r.movidas||0;
+    if(!n) toast('Nada que ocultar: '+r.palabras+' palabras, '+r.empresas+' empresas, mínimo '+(r.minimo||'sin mínimo'));
+    else { const k={}; (r.detalle||[]).forEach(d=>{ const x=String(d.motivo||'').split(':')[0]; k[x]=(k[x]||0)+1; }); toast(n+' avisos a Ocultas ('+Object.keys(k).map(x=>k[x]+' '+x.toLowerCase()).join(', ')+')'); cargarTodo(); } }
+  catch(e){ toast('No se pudo reprocesar: '+(e.message||e)); }
+  b.disabled=false; b.textContent=t;
+}
+function copiar(txt,ok){
+  const fin=()=>toast(ok||'Copiado');
+  if(navigator.clipboard&&txt) navigator.clipboard.writeText(txt).then(fin).catch(()=>toast('No se pudo copiar: selecciona el texto a mano.'));
+  else toast('No se pudo copiar: selecciona el texto a mano.');
+}
+
+/* ===================== MODAL, AVISOS ===================== */
+function abrirModal(html){ const m=$('#modal'); m.innerHTML='<div class="dlg" role="dialog" aria-modal="true">'+html+'</div>'; m.hidden=false; m.onclick=null; return m; }
+function cerrarModal(){ const m=$('#modal'); m.hidden=true; m.innerHTML=''; m.onclick=null; }
+function confirmar(titulo,texto,ok){
+  return new Promise(res=>{ const m=abrirModal('<h3>'+esc(titulo)+'</h3><p>'+esc(texto)+'</p><div class="pie"><button class="btn" data-m="no">Cancelar</button><button class="btn pri" data-m="si">'+esc(ok||'Confirmar')+'</button></div>');
+    m.onclick=e=>{ const b=e.target.closest('[data-m]'); if(b){ cerrarModal(); res(b.dataset.m==='si'); } else if(e.target===m){ cerrarModal(); res(false); } }; });
+}
+let toastT=null, deshacerAhora=null;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); deshacerAhora=null; clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),3200); }
+function toastDeshacer(msg,revertir){
+  const t=$('#toast'); t.innerHTML=esc(msg)+' <button type="button">Deshacer</button>'; t.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(()=>{ t.classList.remove('show'); deshacerAhora=null; },8000);
+  const b=$('button',t);
+  deshacerAhora=b.onclick=async()=>{ deshacerAhora=null; b.disabled=true; b.textContent='…'; try{ await revertir(); toast('Deshecho'); }catch(e){ toast('No se pudo deshacer: '+(e.message||e)); } };
+}
+
+/* ===================== NAVEGACIÓN ===================== */
+async function irA(v){ if(!NOMBRE[v]) return;
+  if(S.vista==='ajustes'&&v!=='ajustes'&&pfSucio()&&!await confirmar('Cambios sin guardar','Editaste el perfil o las búsquedas y no guardaste. Si sales, se pierden.','Salir sin guardar')) return;
+  S.vista=v; lsSet(LS.vista,v); S.sel=null; sinHash();
+  render(); window.scrollTo(0,0); if(v==='ajustes'){ if(S.perfil===null||!pfSucio()) cargarPerfil(true); if(!S.version) api({action:'version'}).then(r=>{ S.version=r.version||''; render(); }).catch(()=>{}); } }
+function abrirDetalle(g){ const ya=!!S.sel; S.sel=g.id; const u='#o='+encodeURIComponent(g.main._k); try{ if(ya&&history.state&&history.state.kr) history.replaceState({kr:1},'',u); else history.pushState({kr:1},'',u); }catch(e){} render(); }
+let cerrando=false;
+const sinHash=()=>{ if(location.hash){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} } };
+function soltarHistorial(){ if(history.state&&history.state.kr){ cerrando=true; history.back(); } else sinHash(); }
+function cerrarDetalle(){ S.sel=null; render(); soltarHistorial(); }
+const hashKey=()=>{ const m=location.hash.match(/^#o=(.+)$/); try{ return m?decodeURIComponent(m[1]):''; }catch(e){ return ''; } };
+function abrirPorHash(){
+  const k=hashKey(); if(!k||S.ofertas===null) return;
+  const g=S.grupos.find(x=>x.items.some(o=>o._k===k));
+  if(g){ if(S.sel!==g.id||S.vista!=='bandeja'){ S.vista='bandeja'; S.sel=g.id; render(); } }
+  else if(!S.avisoHash&&!S.sel){ S.avisoHash=true; S.q=k; $('#buscar').value=k; render(); toast('Ese aviso ya no está en la bandeja. Mira «También en» para ver si quedó en Seguimiento u Ocultas.'); }
+}
+window.addEventListener('popstate',()=>{
+  if(cerrando){ cerrando=false; sinHash(); return; }
+  if(!hashKey()){ if(S.sel){ S.sel=null; render(); } } else abrirPorHash();
+});
+
+function actuar(act,b){
+  const cont=b.closest('[data-g]'), g=cont?grupo(cont.dataset.g):null;
+  switch(act){
+    case 'cerrar': cerrarDetalle(); break;
+    case 'postular': if(g) postularGrupo(g); break;
+    case 'ocultar': if(g) ocultarGrupo(g,''); break;
+    case 'empresa': if(g) bloquearEmpresa(g); break;
+    case 'palabra': if(g) bloquearPalabra(g); break;
+    case 'preparar': if(g) preparar(g,b); break;
+    case 'copiar': { const el=document.getElementById(b.dataset.de); copiar(el?el.textContent:'','Borrador copiado'); break; }
+    case 'copiarTxt': copiar(b.dataset.txt,'Pedido copiado: pégalo en tu conversación con Claude'); break;
+    case 'ocultarSug': ocultarSugeridas(b.dataset.t); break;
+    case 'fEstado': S.fEstado=b.dataset.v; render(); break;
+    case 'fMotivo': S.fMotivo=b.dataset.v; render(); break;
+    case 'despostular': despostular(b); break;
+    case 'rescatar': rescatar(b); break;
+    case 'reintentar': cargarTodo(); break;
+    case 'pfGuardar': guardarPerfil(); break;
+    case 'pfRecargar': cargarPerfil(true); break;
+    case 'reprocesar': reprocesar(b); break;
+    case 'tema': cambiarTema(); break;
+    case 'token': lsSet(LS.token,($('#tokenLocal').value||'').trim()||null); toast('Token guardado en este dispositivo'); cargarTodo(); break;
+    case 'instalar': if(instalar){ instalar.prompt(); instalar=null; b.hidden=true; } break;
+  }
+}
+function cambiarTema(){
+  const r=document.documentElement, actual=r.getAttribute('data-theme')||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+  const n=actual==='dark'?'light':'dark'; r.setAttribute('data-theme',n); lsSet(LS.tema,n);
+}
+document.addEventListener('click',e=>{
+  const v=e.target.closest('[data-vista]'); if(v){ irA(v.dataset.vista); return; }
+  const b=e.target.closest('[data-act]'); if(b){ actuar(b.dataset.act,b); return; }
+  if(e.target.closest('a,button,select,input,textarea,summary,label,#modal,#toast')) return;
+  const c=e.target.closest('.card[data-g]'); if(c&&S.vista==='bandeja'){ const g=grupo(c.dataset.g); if(g) abrirDetalle(g); }
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='fDias'){ S.dias=parseInt(t.value,10)||3; lsSet(LS.dias,String(S.dias)); S.ofertas=null; S.grupos=[]; S.sel=null; render(); S.cargando++; cargarOfertas().then(()=>{ S.cargando--; pintarEstado(); }); }
+  else if(t.id==='fOrigen'){ S.origen=t.value; render(); }
+  else if(t.id==='fOrden'){ S.orden=t.value; lsSet(LS.orden,S.orden); render(); }
+  else if(t.classList.contains('est-sel')) cambiarEstado(t);
+  else if(t.classList.contains('mot-sel')&&t.value){ const c=t.closest('[data-g]'), g=c?grupo(c.dataset.g):null; if(g) ocultarGrupo(g,t.value); }
+});
+document.addEventListener('input',e=>{ if(e.target.id==='buscar'){ S.q=e.target.value; if(S.vista==='ajustes') irA('bandeja'); else render(); } else if(e.target.id==='pf_semillas') infoSemillas(); });
+document.addEventListener('toggle',e=>{ if(e.target.classList&&e.target.classList.contains('sug')) S.sugAbierta=e.target.open; },true);
+$('#btnTema').addEventListener('click',cambiarTema);
+$('#btnRefrescar').addEventListener('click',()=>cargarTodo());
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ if(!$('#modal').hidden){ cerrarModal(); return; } if(S.sel){ cerrarDetalle(); return; } if(document.activeElement===$('#buscar')){ $('#buscar').blur(); } return; }
+  if(e.ctrlKey||e.metaKey||e.altKey||!$('#modal').hidden||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName||''))) return;
+  const k=e.key.toLowerCase();
+  if(k==='/'){ e.preventDefault(); $('#buscar').focus(); return; }
+  if(k==='u'&&deshacerAhora){ deshacerAhora(); return; }
+  if(S.vista!=='bandeja') return;
+  if(k==='enter'&&e.target.classList&&e.target.classList.contains('card')){ const g0=grupo(e.target.dataset.g); if(g0) abrirDetalle(g0); return; }
+  const ids=idsVisibles(); if(!ids.length) return; const i=ids.indexOf(S.sel);
+  if(k==='j'||k==='k'||k==='arrowdown'||k==='arrowup'){ if(k.startsWith('arrow')&&!S.sel) return; e.preventDefault();
+    const abajo=(k==='j'||k==='arrowdown'), n=i<0?0:Math.max(0,Math.min(ids.length-1,i+(abajo?1:-1))), g=grupo(ids[n]);
+    if(g){ abrirDetalle(g); const c=$$('#main .card[data-g]').find(x=>x.dataset.g===g.id); if(c) c.scrollIntoView({block:'nearest'}); } return; }
+  const g=grupo(S.sel); if(!g) return;
+  if(k==='p') postularGrupo(g); else if(k==='x') ocultarGrupo(g,''); else if(k==='o'){ const u=linkOferta(g.main); if(u) window.open(u,'_blank','noopener'); }
+});
+
+/* ===================== ARRANQUE ===================== */
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); instalar=e; const b=$('#btnInstalar'); if(b) b.hidden=false; });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!S.cargando&&Date.now()-S.t>5*60000&&!pfSucio()) cargarTodo(); });
+if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+desdeCache().then(()=>cargarTodo());
+})();
+
+</script>
+</body>
+</html>

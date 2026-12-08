@@ -616,13 +616,15 @@ function base(o){ o._id=++seq; o._k=clave(o.link); o._t=norm(o.titulo); o._e=nor
 /* Revisión de Claude: vive en la planilla (columna borrador), en una primera línea "##CLAUDE-CALZA A1## fecha"
    o "##CLAUDE-CERCA## fecha". La escribe el relevo de avisos al recibir el correo de Claude, así que no depende
    de que el correo siga existiendo. */
-const RE_CL=/^\s*##CLAUDE-(CALZA|CERCA)(?:\s+([AB])\d*)?##([^\n]*)\n?/;
+const RE_CL=/^\s*##CLAUDE-(CALZA|CERCA)(?:\s+([AB])(\d*))?##([^\n]*)\n?/;
 function claudeDe(o){
   const b=String(o.borrador||''), m=b.match(RE_CL); if(!m) return null;
   const txt=b.replace(RE_CL,'').trim(), l=txt.match(/^(?:Calza|Nota)\s*:\s*(.+)$/mi);
-  return {tipo:m[1]==='CALZA'?'calza':'cerca', nivel:m[1]==='CALZA'?(m[2]||''):'', cuando:m[3].trim(), txt, linea:l?l[1].trim():''};
+  return {tipo:m[1]==='CALZA'?'calza':'cerca', nivel:m[1]==='CALZA'?(m[2]||''):'', num:parseInt(m[3],10)||99, cuando:m[4].trim(), txt, linea:l?l[1].trim():''};
 }
 const rangoCl=c=>!c?9:c.tipo==='cerca'?2:c.nivel==='A'?0:1;
+/* Orden dentro de la categoría 1: primero las A, después el aviso más reciente y, dentro de un mismo aviso, el orden que les dio Claude (A1, A2…). */
+const ordenCl=(a,b)=>(rangoCl(a.cl)-rangoCl(b.cl))||(a.cl.cuando<b.cl.cuando?1:a.cl.cuando>b.cl.cuando?-1:0)||(a.cl.num-b.cl.num);
 function prep(o){ base(o); o._d=pFecha(o.fecha); const n=parseInt(o.puntaje,10); o._p=isNaN(n)?null:n; o._cl=claudeDe(o); return o; }
 function prepP(o){ base(o); o._d=pFecha(o.fechaPostulacion); const n=parseInt(o.dias,10); o._dias=isNaN(n)?diasDesde(o._d):n; return o; }
 function prepD(o){ base(o); o._d=pFecha(o.fechaProc)||pFecha(o.fecha); return o; }
@@ -769,7 +771,7 @@ function gruposVisibles(){ const qi=qInfo(); return S.grupos.filter(g=>(!S.orige
 function vBandeja(){
   if(S.ofertas===null) return S.err.ofertas?vError('No se pudieron cargar las ofertas.',S.err.ofertas):vCargando('Cargando ofertas…');
   const qi=qInfo(), gs=gruposVisibles();
-  const c1=gs.filter(g=>g.cat1).sort((a,b)=>rangoCl(a.cl)-rangoCl(b.cl));
+  const c1=gs.filter(g=>g.cat1).sort(ordenCl);
   const sug=gs.filter(g=>g.sug&&!g.cat1), rest=gs.filter(g=>!g.sug||g.cat1), c2=rest.filter(g=>!g.cat1), nAv=gs.reduce((n,g)=>n+g.items.length,0);
   let h=vBarra()+otrosResultados();
   if(S.err.ofertas) h+='<p class="aviso">No se pudo actualizar ('+esc(S.err.ofertas)+'). Ves los últimos datos guardados.</p>';

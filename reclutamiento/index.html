@@ -866,7 +866,7 @@ function vSeguimiento(){
 }
 
 /* ---------- Ocultas ---------- */
-const grupoMotivo=m=>{ const t=String(m||'').trim(); if(!t) return 'Sin motivo'; if(/fuera de chile/i.test(t)) return 'Fuera de Chile'; if(t.indexOf('👔')===0) return 'Palabra del cargo';
+const grupoMotivo=m=>{ const t=String(m||'').trim(); if(!t) return 'Sin motivo'; if(/fuera de chile/i.test(t)) return 'Fuera de Chile'; if(t.indexOf('👔')===0) return 'Palabra del cargo'; if(t.indexOf('🏢')===0) return 'Empresa bloqueada';
   if(/^descartada manual/i.test(t)) return 'Manual'; return t.split(':')[0].replace(/\s*\(.*$/,'').trim().slice(0,26)||'Sin motivo'; };
 function vOcultas(){
   if(S.descartadas===null) return S.err.descartadas?vError('No se pudieron cargar las ocultas.',S.err.descartadas):vCargando('Cargando ocultas…');

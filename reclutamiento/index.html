@@ -124,6 +124,11 @@ button,select,input,textarea{font-family:inherit; font-size:inherit; color:inher
 .chip.ok{background:var(--ok-bg); color:var(--ok);}
 .chip.warn{background:var(--warn-bg); color:var(--warn);}
 .chip.bad{background:var(--bad-bg); color:var(--bad);}
+.chip.cl{background:var(--ok); color:var(--ok-bg); font-weight:700;}
+.chip.clc{background:var(--ok-bg); color:var(--ok); font-weight:600;}
+.c-res.c-cl{color:var(--ink); font-weight:500;}
+.sec-vacia{font-size:.86rem; color:var(--muted); margin:0 2px 16px;}
+.d-cl .d-pre{border-left:3px solid var(--ok);}
 .chip.plain{background:none; padding-left:0; color:var(--muted);}
 .ia{font-family:var(--mono); font-size:.68rem; font-weight:700; padding:4px 7px; border-radius:7px; white-space:nowrap; flex:0 0 auto;
   background:var(--line2); color:var(--ink2);}
@@ -608,7 +613,17 @@ function linkOferta(o){
   return '';
 }
 function base(o){ o._id=++seq; o._k=clave(o.link); o._t=norm(o.titulo); o._e=norm(o.empresa); o._ge=(!GENERICA.test(o._e)&&o._t)?o._e+'|'+o._t:null; return o; }
-function prep(o){ base(o); o._d=pFecha(o.fecha); const n=parseInt(o.puntaje,10); o._p=isNaN(n)?null:n; return o; }
+/* Revisión de Claude: vive en la planilla (columna borrador), en una primera línea "##CLAUDE-CALZA A1## fecha"
+   o "##CLAUDE-CERCA## fecha". La escribe el relevo de avisos al recibir el correo de Claude, así que no depende
+   de que el correo siga existiendo. */
+const RE_CL=/^\s*##CLAUDE-(CALZA|CERCA)(?:\s+([AB])\d*)?##([^\n]*)\n?/;
+function claudeDe(o){
+  const b=String(o.borrador||''), m=b.match(RE_CL); if(!m) return null;
+  const txt=b.replace(RE_CL,'').trim(), l=txt.match(/^(?:Calza|Nota)\s*:\s*(.+)$/mi);
+  return {tipo:m[1]==='CALZA'?'calza':'cerca', nivel:m[1]==='CALZA'?(m[2]||''):'', cuando:m[3].trim(), txt, linea:l?l[1].trim():''};
+}
+const rangoCl=c=>!c?9:c.tipo==='cerca'?2:c.nivel==='A'?0:1;
+function prep(o){ base(o); o._d=pFecha(o.fecha); const n=parseInt(o.puntaje,10); o._p=isNaN(n)?null:n; o._cl=claudeDe(o); return o; }
 function prepP(o){ base(o); o._d=pFecha(o.fechaPostulacion); const n=parseInt(o.dias,10); o._dias=isNaN(n)?diasDesde(o._d):n; return o; }
 function prepD(o){ base(o); o._d=pFecha(o.fechaProc)||pFecha(o.fecha); return o; }
 /* Fuera de Chile: la regla de filtro_pais.gs (solo mira la ubicación) más las siglas que solo existen en Argentina. */
@@ -648,6 +663,10 @@ function construir(){
     s.consultora=(r.publica&&r.publica!=='directa')?r.publica:null;
     g.sug=s.postulada?{t:'post',txt:'Ya postulaste a este cargo'}:s.fuera?{t:'fuera',txt:s.fuera.replace('🌎 ','')}:(s.ocultaste||s.oculta)?{t:'ocu',txt:s.ocultaste?s.ocultaste.replace(/(\d{4})-(\d{2})-(\d{2})/,'el $3-$2'):'Ya ocultaste uno igual'}:null;
     g.primero=!g.sug&&!s.excl&&((g.p!=null&&g.p>=um)||(!!s.afin&&(g.p==null||g.p>=45)));
+    /* Categoría 1: Claude dijo que calza. Solo sale de ahí si ya postulaste. */
+    g.clItem=g.items.filter(o=>o._cl).sort((x,y)=>rangoCl(x._cl)-rangoCl(y._cl))[0]||null;
+    g.cl=g.clItem?g.clItem._cl:null;
+    g.cat1=!!(g.cl&&g.cl.tipo==='calza'&&!(g.sug&&g.sug.t==='post'));
   });
   S.grupos=out;
 }
@@ -701,7 +720,7 @@ function pintarEstado(){
 }
 function pintarNav(){
   $$('#nav [data-vista]').forEach(b=>b.classList.toggle('on',b.dataset.vista===S.vista));
-  const pend=(S.grupos||[]).filter(g=>!g.sug).length;
+  const pend=(S.grupos||[]).filter(g=>!g.sug||g.cat1).length;
   $('#nBandeja').textContent=S.ofertas===null?'':pend;
   $('#nSeguimiento').textContent=S.postuladas===null?'':S.postuladas.length;
   $('#nOcultas').textContent='';
@@ -750,15 +769,20 @@ function gruposVisibles(){ const qi=qInfo(); return S.grupos.filter(g=>(!S.orige
 function vBandeja(){
   if(S.ofertas===null) return S.err.ofertas?vError('No se pudieron cargar las ofertas.',S.err.ofertas):vCargando('Cargando ofertas…');
   const qi=qInfo(), gs=gruposVisibles();
-  const sug=gs.filter(g=>g.sug), rest=gs.filter(g=>!g.sug), nAv=gs.reduce((n,g)=>n+g.items.length,0);
+  const c1=gs.filter(g=>g.cat1).sort((a,b)=>rangoCl(a.cl)-rangoCl(b.cl));
+  const sug=gs.filter(g=>g.sug&&!g.cat1), rest=gs.filter(g=>!g.sug||g.cat1), c2=rest.filter(g=>!g.cat1), nAv=gs.reduce((n,g)=>n+g.items.length,0);
   let h=vBarra()+otrosResultados();
   if(S.err.ofertas) h+='<p class="aviso">No se pudo actualizar ('+esc(S.err.ofertas)+'). Ves los últimos datos guardados.</p>';
-  h+='<p class="resumen"><b>'+rest.length+'</b> '+pl(rest.length,'cargo','cargos')+' por revisar · '+nAv+' '+pl(nAv,'aviso','avisos')+' en '+(S.dias===1?'el día de hoy':'los últimos '+S.dias+' días')+(sug.length?' · '+sug.length+' con sugerencia de ocultar':'')+'</p>';
+  h+='<p class="resumen"><b>'+c1.length+'</b> '+pl(c1.length,'calza','calzan')+' según Claude · <b>'+c2.length+'</b> '+pl(c2.length,'pasó','pasaron')+' los filtros · '+nAv+' '+pl(nAv,'aviso','avisos')+' en '+(S.dias===1?'el día de hoy':'los últimos '+S.dias+' días')+(sug.length?' · '+sug.length+' con sugerencia de ocultar':'')+'</p>';
   if(!gs.length) return h+vVacio(qi?'Nada en la bandeja coincide con la búsqueda.':'No hay avisos en este período.',qi?'':'Cambia el período para mirar más atrás.');
   if(S.orden==='senal'){
-    const pri=rest.filter(g=>g.primero), res=rest.filter(g=>!g.primero);
-    if(pri.length) h+=vSec('Para mirar primero',pri.length,'Puntaje IA de '+umbral()+' o más, o rubro afín a tu perfil sin puntaje bajo. Es una señal para ordenar, no un filtro.')+pri.map(card).join('');
-    if(res.length) h+=vSec(pri.length?'El resto':'Por revisar',res.length,'')+res.map(card).join('');
+    /* Categoría 1: lo que Claude marcó como calce. Categoría 2: todo lo demás que dejaron pasar los filtros
+       del script; adentro van primero las que Claude dejó como "cerca" y después las de mejor señal. */
+    h+=vSec('Calzan según Claude',c1.length,'Claude leyó el aviso y dice que calza con tu perfil. A: conviene que postules tú. B: puede postular Claude si lo autorizas.');
+    h+=c1.length?c1.map(card).join(''):'<p class="sec-vacia">Sin avisos marcados por Claude en este período.</p>';
+    const peso=g=>(g.cl&&g.cl.tipo==='cerca')?0:g.primero?1:2;
+    const l2=c2.map((g,i)=>[g,i]).sort((a,b)=>(peso(a[0])-peso(b[0]))||(a[1]-b[1])).map(x=>x[0]);
+    if(l2.length) h+=vSec('Pasaron los filtros',l2.length,'Lo que dejaron pasar los filtros del script y Claude no marcó como calce. Arriba, las que dejó como «cerca» y las de mejor señal.')+l2.map(card).join('');
     if(!rest.length) h+=vVacio('Bandeja al día.','Abajo quedan solo las sugerencias para ocultar.');
   } else {
     const l=rest.slice(); if(S.orden==='ia') l.sort((a,b)=>(b.p==null?-1:b.p)-(a.p==null?-1:a.p));
@@ -782,7 +806,8 @@ function chipsOrigen(items){
 function chipIA(p){ return p==null?'':'<span class="ia '+(p>=umbral()?'alto':p>=45?'medio':'')+'" title="Calce con tu perfil según la IA del radar">IA '+p+'</span>'; }
 function card(g){
   const a=g.main, r=g.rico, s=g.s, url=linkOferta(a);
-  let c=chipsOrigen(g.items);
+  let c=g.cl?'<span class="chip '+(g.cl.tipo==='calza'?'cl':'clc')+'">'+(g.cl.tipo==='calza'?'Calza · Claude'+(g.cl.nivel?' '+g.cl.nivel:''):'Cerca · Claude')+'</span>':'';
+  c+=chipsOrigen(g.items);
   if(g.items.length>1) c+='<span class="chip">'+g.items.length+' copias</span>';
   if(g.d) c+='<span class="chip plain">'+esc(fRel(g.d))+'</span>';
   if(g.sug) c+='<span class="chip bad">'+esc(g.sug.txt)+'</span>';
@@ -796,7 +821,7 @@ function card(g){
   return '<article class="card'+(S.sel===g.id?' sel':'')+'" data-g="'+esc(g.id)+'" tabindex="0">'+
     '<div class="c-head"><h3>'+esc(a.titulo||'(sin título)')+'</h3>'+chipIA(g.p)+'</div>'+
     '<p class="c-emp">'+esc(a.empresa||'Empresa no informada')+(a.ubicacion?' · '+esc(a.ubicacion):'')+'</p>'+
-    (r.resumen?'<p class="c-res">'+esc(r.resumen)+'</p>':'')+
+    ((g.cl&&g.cl.linea)?'<p class="c-res c-cl">'+esc('Claude: '+g.cl.linea)+'</p>':r.resumen?'<p class="c-res">'+esc(r.resumen)+'</p>':'')+
     '<div class="chips">'+c+'</div>'+
     '<div class="c-act">'+
       (url?'<a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">Abrir ↗</a>':'<button class="btn" disabled>Sin link</button>')+
@@ -808,7 +833,8 @@ function vDetalle(g){
   const info=[]; if(r.modalidad) info.push(r.modalidad); if(r.jornada) info.push(r.jornada==='completa'?'Jornada completa':r.jornada);
   if(r.equipo) info.push('Equipo: '+r.equipo); if(rentaUtil(r.sueldo||a.sueldo)) info.push('Renta: '+(r.sueldo||a.sueldo)); if(r.fecha_pub) info.push('Publicado '+r.fecha_pub);
   if(r.rubro) info.push(r.rubro); if(r.nivel) info.push(r.nivel);
-  const se=[];
+  const se=[], cl=g.cl;
+  if(cl) se.push(cl.tipo==='calza'?('Claude la marcó como calce'+(cl.nivel==='A'?' (A: conviene que postules tú)':cl.nivel==='B'?' (B: puede postular Claude si lo autorizas)':'')+(cl.cuando?', '+cl.cuando:'')+'.'):('Claude la dejó como «cerca de calzar»'+(cl.cuando?', '+cl.cuando:'')+'.'));
   if(g.sug&&s.postulada) se.push('Ya postulaste a este cargo'+(s.postulada.empresa?' en '+s.postulada.empresa:'')+(s.postulada._d?' el '+fCorta(s.postulada._d):'')+(s.postulada.origen?' ('+etOrigen(s.postulada.origen)+')':'')+'.');
   if(s.fuera) se.push('La ubicación indica otro país: '+s.fuera.replace(/^.*\(|\)$/g,'')+'.');
   if(s.ocultaste) se.push('El puente la reconoce como republicada: '+s.ocultaste+'.');
@@ -834,7 +860,8 @@ function vDetalle(g){
     ((info.length||r.resumen||reqs.length)?'<div class="d-blk"><h4>Ficha</h4>'+(info.length?'<div class="d-info">'+info.map(x=>'<span class="chip">'+esc(x)+'</span>').join('')+'</div>':'')+
       (r.resumen?'<p>'+esc(r.resumen)+'</p>':'')+(reqs.length?'<ul style="margin-top:8px">'+reqs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
       (r.descripcion?'<details style="margin-top:10px"><summary>Descripción guardada</summary><pre class="d-pre">'+esc(r.descripcion)+'</pre></details>':'')+'</div>':'')+
-    (r.borrador?'<div class="d-blk"><h4>Borrador de postulación</h4><pre class="d-pre" id="txtBorrador">'+esc(r.borrador)+'</pre><div class="d-acts"><button class="btn ancha" data-act="copiar" data-de="txtBorrador">Copiar borrador</button></div></div>':'')+
+    (cl?'<div class="d-blk d-cl"><h4>Revisión de Claude</h4><pre class="d-pre" id="txtClaude">'+esc(cl.txt||'(sin detalle)')+'</pre><div class="d-acts"><button class="btn ancha" data-act="copiar" data-de="txtClaude">Copiar</button></div></div>':'')+
+    ((r.borrador&&!r._cl)?'<div class="d-blk"><h4>Borrador de postulación</h4><pre class="d-pre" id="txtBorrador">'+esc(r.borrador)+'</pre><div class="d-acts"><button class="btn ancha" data-act="copiar" data-de="txtBorrador">Copiar borrador</button></div></div>':'')+
     '<div class="d-blk"><h4>Pedirle a Claude</h4><p class="d-nota" style="margin-top:0">Copia el pedido y pégalo en tu conversación con Claude. Para postular, Claude necesita tu computador encendido y tu sesión abierta en el portal.</p>'+
       '<div class="d-acts"><button class="btn" data-act="copiarTxt" data-txt="'+esc('Revisa este aviso y prepárame las respuestas: '+pedido)+'">Que la revise</button>'+
       '<button class="btn" data-act="copiarTxt" data-txt="'+esc('Postula por mí a este aviso, con las reglas de siempre: '+pedido)+'">Que postule</button></div></div>'+
@@ -1000,7 +1027,7 @@ function ocultarGrupo(g,motivo){
   ocultarPares(g.items.map(o=>({o,motivo:m||''})),g.items.length>1?g.items.length+' copias ocultas':'Aviso oculto',g.id);
 }
 function ocultarSugeridas(t){
-  const gs=gruposVisibles().filter(g=>g.sug&&g.sug.t===t); if(!gs.length) return;
+  const gs=gruposVisibles().filter(g=>g.sug&&g.sug.t===t&&!g.cat1); if(!gs.length) return;   // lo que Claude marcó no se oculta en lote
   const pares=[]; gs.forEach(g=>g.items.forEach(o=>pares.push({o,motivo:motivoSug(g)})));
   ocultarPares(pares,pares.length+' '+pl(pares.length,'aviso oculto','avisos ocultos'),S.sel);
 }

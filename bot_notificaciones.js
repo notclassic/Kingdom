@@ -24,9 +24,66 @@ function ghUrl(path) {
   return 'https://api.github.com/repos/' + REPO_OWNER + '/' + REPO_NAME + '/contents/' + path;
 }
 
+// ---------- Red: reintentos y diagnóstico (08-12-2026) ----------
+// Antes, un corte de red de un segundo botaba la corrida entera con un
+// "fetch failed" que no decía nada. Ahora cada llamada se intenta hasta 3
+// veces y, si igual falla, el log dice por qué.
+const ESPERAS_MS = [1500, 4000];   // pausa antes del 2º y del 3er intento
+const TIMEOUT_MS = 15000;          // tope por llamada
+
+function dormir(ms) { return new Promise(res => setTimeout(res, ms)); }
+
+// La causa real de un "fetch failed" (ECONNRESET, ETIMEDOUT, ENOTFOUND...)
+// viene en e.cause; e.message solo no sirve para diagnosticar.
+function causa(e) {
+  const c = e && e.cause;
+  const extra = c ? (c.code || c.message || '') : '';
+  return ((e && e.message) || String(e)) + (extra ? ' [' + extra + ']' : '');
+}
+
+// fetch con reintentos. Repite ante un corte de red y ante respuestas 429 o
+// 5xx, que son fallas pasajeras del otro lado. Cualquier otra respuesta se
+// devuelve tal cual, para que la trate quien llama. `etiqueta` es lo que sale
+// en el log: la URL nunca se escribe (la de Telegram lleva el token).
+async function fetchR(etiqueta, url, opciones) {
+  for (let intento = 1; ; intento++) {
+    let espera = ESPERAS_MS[intento - 1];      // undefined en el último intento
+    try {
+      const r = await fetch(url, { ...opciones, signal: AbortSignal.timeout(TIMEOUT_MS) });
+      const pasajero = r.status === 429 || r.status >= 500;
+      if (!pasajero || espera === undefined) return r;
+      // Si el servidor dice cuánto esperar, se respeta; si pide mucho, no se
+      // insiste: lo resuelve la próxima corrida.
+      let pide = Number(r.headers.get('retry-after')) || 0;
+      if (!pide && r.status === 429) {
+        const j = await r.clone().json().catch(() => null);
+        pide = (j && j.parameters && Number(j.parameters.retry_after)) || 0;
+      }
+      if (pide > 20) return r;
+      if (pide > 0) espera = pide * 1000;
+      console.log('[NOTIF BOT] ' + etiqueta + ': HTTP ' + r.status + '; reintento ' + intento + ' de ' + ESPERAS_MS.length);
+      if (r.body) await r.body.cancel().catch(() => {});
+    } catch (e) {
+      if (espera === undefined) throw e;
+      console.log('[NOTIF BOT] ' + etiqueta + ': ' + causa(e) + '; reintento ' + intento + ' de ' + ESPERAS_MS.length);
+    }
+    await dormir(espera);
+  }
+}
+
+// Lee un JSON del repo. Solo "no existe" (404, confirmado dos veces) devuelve
+// el valor por defecto. Cualquier otra falla corta la corrida ANTES de enviar
+// nada: la versión anterior seguía con el estado vacío, creía que nunca había
+// avisado y reenviaba todas las alertas juntas (pasó 13 veces entre julio y
+// septiembre de 2026, la última con 81 avisos de una vez).
 async function getJsonFile(path, fallback) {
-  const r = await fetch(ghUrl(path) + '?ref=' + BRANCH, { headers: GH_HEADERS });
-  if (!r.ok) return { data: fallback, sha: null };
+  let r = await fetchR('leer ' + path, ghUrl(path) + '?ref=' + BRANCH, { headers: GH_HEADERS });
+  if (r.status === 404) {
+    await dormir(2000);
+    r = await fetchR('leer ' + path, ghUrl(path) + '?ref=' + BRANCH, { headers: GH_HEADERS });
+    if (r.status === 404) return { data: fallback, sha: null };
+  }
+  if (!r.ok) throw new Error('No pude leer ' + path + ' (HTTP ' + r.status + '); no envío nada en esta corrida');
   const j = await r.json();
   return { data: JSON.parse(Buffer.from(j.content, 'base64').toString('utf8')), sha: j.sha };
 }
@@ -38,7 +95,7 @@ async function putJsonFile(path, data, sha, message) {
     branch: BRANCH
   };
   if (sha) body.sha = sha;
-  return fetch(ghUrl(path), {
+  return fetchR('guardar ' + path, ghUrl(path), {
     method: 'PUT',
     headers: { ...GH_HEADERS, 'content-type': 'application/json' },
     body: JSON.stringify(body)
@@ -82,17 +139,45 @@ function taskKeyboard(taskId) {
   };
 }
 
-// Envía y devuelve el message_id (o null), para poder vincular respuestas.
+// Telegram rechaza los textos de más de 4096 caracteres. Se recorta antes,
+// sin partir un emoji por la mitad.
+function recortar(texto) {
+  let t = String(texto);
+  if (t.length <= 4000) return t;
+  t = t.slice(0, 3999);
+  const ultimo = t.charCodeAt(t.length - 1);
+  if (ultimo >= 0xD800 && ultimo <= 0xDBFF) t = t.slice(0, -1);
+  return t + '…';
+}
+
+let enviosFallidos = 0;      // avisos que Telegram no aceptó en esta corrida
+let telegramCaido = false;   // tras una falla general no se sigue insistiendo
+
+// Envía y devuelve el message_id, o null si Telegram no aceptó el mensaje.
+// No lanza error: un envío fallido no debe botar la corrida ni hacer perder
+// el registro de los avisos que sí salieron.
 async function sendMsg(text, replyMarkup) {
-  const body = { chat_id: TELEGRAM_CHAT_ID, text: text };
+  if (telegramCaido) { enviosFallidos++; return null; }
+  const body = { chat_id: TELEGRAM_CHAT_ID, text: recortar(text) };
   if (replyMarkup) body.reply_markup = replyMarkup;
-  const r = await fetch(TG + '/sendMessage', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body)
-  });
-  const j = await r.json().catch(() => null);
-  return (j && j.ok && j.result) ? j.result.message_id : null;
+  try {
+    const r = await fetchR('Telegram', TG + '/sendMessage', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const j = await r.json().catch(() => null);
+    if (j && j.ok && j.result) return j.result.message_id;
+    console.error('[NOTIF BOT] Telegram no aceptó un aviso (HTTP ' + r.status + '): ' + ((j && j.description) || 'sin detalle'));
+    // Un 400 es problema de ese mensaje puntual. Cualquier otro rechazo
+    // (token, bloqueo, límite, caída) afecta también a los que siguen.
+    if (r.status !== 400) telegramCaido = true;
+  } catch (e) {
+    console.error('[NOTIF BOT] No pude hablar con Telegram: ' + causa(e));
+    telegramCaido = true;
+  }
+  enviosFallidos++;
+  return null;
 }
 
 // Registra mensaje->tarea en el estado para que una respuesta al mensaje
@@ -143,10 +228,15 @@ async function main() {
 
   for (const task of (data.tasks || [])) {
     // 1. Avisar si se completó una tarea
+    // Solo se marca como avisada si Telegram aceptó el mensaje. Si no, queda
+    // pendiente y la próxima corrida lo vuelve a intentar (antes se marcaba
+    // igual y ese aviso no llegaba nunca).
     if (task.done && !state.doneAlerted[task.id]) {
-      await sendMsg('🎉 ¡Bien hecho! Completaste: ' + task.text);
-      state.doneAlerted[task.id] = true;
-      huboCambiosEstado = true;
+      const idHecha = await sendMsg('🎉 ¡Bien hecho! Completaste: ' + task.text);
+      if (idHecha) {
+        state.doneAlerted[task.id] = true;
+        huboCambiosEstado = true;
+      }
     }
 
     // 2. Avisar sobre fechas de vencimiento, por escalón
@@ -168,9 +258,11 @@ async function main() {
         } else {
           msgId = await sendMsg('📅 Mañana vence: ' + task.text, taskKeyboard(task.id));
         }
-        registrarMsgTarea(state, msgId, task.id);
-        state.dueAlerted[task.id] = actual;
-        huboCambiosEstado = true;
+        if (msgId) {
+          registrarMsgTarea(state, msgId, task.id);
+          state.dueAlerted[task.id] = actual;
+          huboCambiosEstado = true;
+        }
       }
     }
   }
@@ -183,9 +275,15 @@ async function main() {
       process.exit(1);
     }
     console.log('[NOTIF BOT] Notificaciones enviadas, estado guardado.');
-  } else {
+  } else if (!enviosFallidos) {
     console.log('[NOTIF BOT] Nada nuevo que notificar.');
+  }
+
+  // Corrida en rojo si quedó algo sin entregar: es la única forma de enterarse.
+  if (enviosFallidos) {
+    console.error('[NOTIF BOT] ' + enviosFallidos + ' aviso(s) sin entregar; quedan pendientes y se reintentan en la próxima corrida.');
+    process.exit(1);
   }
 }
 
-main().catch(e => { console.error('[NOTIF BOT] ERROR:', e.message); process.exit(1); });
+main().catch(e => { console.error('[NOTIF BOT] ERROR:', causa(e)); process.exit(1); });

@@ -186,7 +186,8 @@ select.btn{appearance:auto;}
 .aj textarea,.aj input{width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--bg); outline:none; font-size:.92rem;}
 .aj textarea{min-height:96px; resize:vertical; line-height:1.4;}
 .aj textarea.alta{min-height:190px; font-family:var(--mono); font-size:.76rem;}
-.aj textarea:focus,.aj input:focus{border-color:var(--ink);}
+.aj select{width:100%; min-height:42px; padding:0 10px; border:1px solid var(--line); border-radius:10px; background:var(--bg); outline:none; font-size:.92rem;}
+.aj textarea:focus,.aj input:focus,.aj select:focus{border-color:var(--ink);}
 .aj .fila{display:grid; grid-template-columns:1fr; gap:0 12px;}
 .aj .acc{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
 .aj .est{font-family:var(--mono); font-size:.68rem; color:var(--muted); margin-top:10px;}
@@ -287,6 +288,9 @@ const ESTADOS=[['enviada','Enviada'],['contacto','Me contactaron'],['entrevista'
 const NOMBRE={bandeja:'Bandeja',seguimiento:'Seguimiento',ocultas:'Ocultas',ajustes:'Ajustes'};
 const PORTAL={li:'LinkedIn',in:'Indeed',tr:'Trabajando',lb:'Laborum',ct:'Chiletrabajos',ot:'Otro'};
 const PF_LISTAS=['incluir','cargos_objetivo','cargos_descartados','rubros_interes','rubros_excluidos','experiencia_clave','competencias','no_tiene','senales_alarma','senales_positivas','herramientas'];
+const DP_MONTOS=['pretension_jefatura','pretension_subgerencia','pretension_gerencia','pretension_country'];
+const DP_CLAVES=DP_MONTOS.concat(['pretension_tipo','disponibilidad']);
+const DP_NOMBRE={pretension_jefatura:'jefatura',pretension_subgerencia:'subgerencia',pretension_gerencia:'gerencia',pretension_country:'country manager'};
 const PF_TEXTOS={renta:'renta_liquida_minima',destacar:'destacar_desde',modalidad:'modalidad',ubicacion:'ubicacion',titulo_profesional:'titulo_profesional',anios:'anios_experiencia',nivel_actual:'nivel_actual',idiomas:'idiomas'};
 const MOTIVOS=['Cargo no calza','Rubro excluido','Fuera de Chile','Renta baja','Duplicada','Ya no está vigente'];
 const RE_AFIN=/(?:^|[^a-z])(automotriz|automotor\w*|automovil\w*|vehicul\w*|concesionari\w*|leasing|flotas?|rent a car|renting|electromovilidad|movilidad|neumatic\w*|lubricant\w*|repuestos?|camion\w*|maquinaria\w*|combustibles?|energia|dealers?)(?![a-z])/;
@@ -701,7 +705,7 @@ async function cargarPerfil(alFormulario){
 }
 async function cargarTodo(){
   S.cargando++; pintarEstado();
-  await Promise.all([cargarOfertas(),cargarPostuladas(),cargarDescartadas(),cargarPerfil(S.vista==='ajustes'&&!pfSucio())]);
+  await Promise.all([cargarOfertas(),cargarPostuladas(),cargarDescartadas(),cargarPerfil(S.vista==='ajustes'&&!ajSucio())]);
   S.cargando--; pintarEstado(); abrirPorHash();
 }
 async function desdeCache(){
@@ -731,7 +735,7 @@ function render(){
   pintarNav(); pintarEstado();
   const m=$('#main');
   if(S.vista==='ajustes'){
-    if(!$('#pf_form',m)){ m.innerHTML=vAjustes(); llenarPerfil(); }
+    if(!$('#pf_form',m)){ m.innerHTML=vAjustes(); S.dpFoto=null; llenarPerfil(); }
     else { const s=$('#salud',m); if(s) s.innerHTML=vSalud(); }
   } else m.innerHTML=S.vista==='bandeja'?vBandeja():S.vista==='seguimiento'?vSeguimiento():vOcultas();
   pintarDetalle();
@@ -926,11 +930,24 @@ function vSalud(){
       return '<tr><td>'+(f[0]==='radar'?'Radar del PC · ':'Correo · ')+PORTAL[f[1]]+'</td><td>'+x.n+'</td><td class="'+(mal?'mal':'')+'">'+(x.ult?fRel(x.ult):'sin registro')+'</td></tr>'; }).join('')+
     '</tbody></table></div><p class="est">Se calcula con la bandeja ('+S.dias+' d), Seguimiento y las últimas '+((S.descartadas||[]).length)+' ocultas. En rojo: más de 3 días sin avisos de esa fuente.'+(S.version?' Puente '+esc(S.version)+'.':'')+'</p>';
 }
+function vDatosPostular(){
+  const m=(k,t,d)=>'<div><label for="dp_'+k+'">'+t+'</label><input id="dp_'+k+'" inputmode="numeric" autocomplete="off" placeholder="'+d+'"></div>';
+  return '<section class="aj" id="dp_form"><h3>Datos para postular</h3><p class="hint">Claude usa estos montos en las respuestas de las postulaciones, según el cargo del aviso. Las tareas los toman en su próxima revisión (el feed se actualiza cada 15 min).</p>'+
+    '<div class="fila">'+m('pretension_jefatura','Pretensión jefatura · Jefe Comercial, Jefe de Ventas, Jefe de Zona, KAM, supervisor','3.500.000')+
+      m('pretension_subgerencia','Pretensión subgerencia · Subgerente Comercial, de Ventas, de Negocios','3.900.000')+
+      m('pretension_gerencia','Pretensión gerencia · Gerente, Head of Sales, Sales Manager, Director Comercial','4.200.000')+
+      m('pretension_country','Pretensión country manager · Country Manager, Gerente General, Gerente País','5.000.000')+'</div>'+
+    '<div class="fila"><div><label for="dp_pretension_tipo">Tipo de renta</label><select id="dp_pretension_tipo"><option value="líquida">Líquida</option><option value="bruta">Bruta</option></select></div>'+
+      '<div><label for="dp_disponibilidad">Disponibilidad</label><input id="dp_disponibilidad" autocomplete="off" placeholder="2 semanas"></div></div>'+
+    '<p class="hint" id="dp_vista" style="margin:12px 0 0"></p>'+
+    '<div class="acc"><button class="btn pri" data-act="dpGuardar">Guardar datos para postular</button></div><p class="est" id="dp_estado"></p></section>';
+}
 function vAjustes(){
   const ta=(id,l,alta)=>'<label for="pf_'+id+'">'+l+'</label><textarea id="pf_'+id+'"'+(alta?' class="alta" spellcheck="false"':'')+'></textarea>';
   const inp=(id,l,num)=>'<div><label for="pf_'+id+'">'+l+'</label><input id="pf_'+id+'"'+(num?' type="number" inputmode="numeric"':'')+'></div>';
   return '<div id="pf_form">'+
     '<section class="aj"><h3>Estado del sistema</h3><p class="hint">Cuándo llegó el último aviso de cada fuente. Sirve para notar si el radar del PC o un lector de correo dejó de traer avisos.</p><div id="salud">'+vSalud()+'</div></section>'+
+    vDatosPostular()+
     '<section class="aj"><h3>Búsquedas del radar</h3><p class="hint">Una por línea: <b>portal | nombre | url</b>. Portales: chiletrabajos, trabajando, laborum. El radar las toma en su próxima corrida.</p>'+ta('semillas','Búsquedas',true)+'<p class="est" id="semInfo"></p></section>'+
     '<section class="aj"><h3>Filtros de entrada</h3><p class="hint">Listas con una palabra o empresa por línea. Acentos y mayúsculas no importan.</p>'+
       ta('incluir','Palabras que debe tener el título (si no tiene ninguna, se registra pero no te avisa)')+ta('cargos','Palabras que descartan (hoja Filtros → Cargo)',true)+ta('empresas','Empresas excluidas (hoja Filtros → Empresas)',true)+'</section>'+
@@ -952,6 +969,48 @@ const pfSet=(id,v)=>{ const el=$('#pf_'+id); if(el) el.value=(v==null?'':v); };
 const lineas=t=>String(t||'').split('\n').map(s=>s.trim()).filter(Boolean);
 function pfFoto(){ return ['semillas','cargos','empresas'].concat(PF_LISTAS,Object.keys(PF_TEXTOS)).map(pfGet).join('\u0001'); }
 function pfSucio(){ return !!$('#pf_form')&&S.pfFoto!=null&&pfFoto()!==S.pfFoto; }
+const dpGet=k=>{ const el=$('#dp_'+k); return el?el.value:''; };
+const dpSet=(k,v)=>{ const el=$('#dp_'+k); if(el) el.value=(v==null?'':v); };
+const miles=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const montoNum=v=>{ const n=typeof v==='number'?Math.round(v):parseInt(String(v==null?'':v).replace(/[^\d]/g,''),10); return n>0?n:null; };
+function dpFoto(){ return DP_CLAVES.map(dpGet).join('\u0001'); }
+function dpSucio(){ return !!$('#dp_form')&&S.dpFoto!=null&&dpFoto()!==S.dpFoto; }
+function ajSucio(){ return pfSucio()||dpSucio(); }
+// Misma línea que escriben feed_claude.gs y claude_hook.gs: así se ve lo que leerá Claude.
+function lineaDatos(p){
+  const m=k=>{ const n=montoNum(p[k]); return n?'$'+miles(n):'sin definir'; };
+  const tipo=/bruta/i.test(String(p.pretension_tipo||''))?'bruta':'líquida';
+  let disp=String(p.disponibilidad==null?'':p.disponibilidad).replace(/\s+/g,' ').trim(); if(disp.length>60) disp=disp.substring(0,59)+'…';
+  return 'pretensión de renta '+tipo+': jefatura '+m('pretension_jefatura')+' · subgerencia '+m('pretension_subgerencia')+' · gerencia '+m('pretension_gerencia')+
+    ' · country manager o gerente general '+m('pretension_country')+' · disponibilidad '+(disp||'sin definir')+'.';
+}
+function vistaDatos(){ const el=$('#dp_vista'); if(!el) return; const p={}; DP_CLAVES.forEach(k=>{ p[k]=dpGet(k); }); el.textContent='Así lo lee Claude: '+lineaDatos(p); }
+function llenarDatos(){
+  if(!$('#dp_form')||S.perfil===null) return; const p=S.perfil;
+  DP_MONTOS.forEach(k=>{ const n=montoNum(p[k]); dpSet(k,n?miles(n):''); });
+  dpSet('pretension_tipo',/bruta/i.test(String(p.pretension_tipo||''))?'bruta':'líquida');
+  dpSet('disponibilidad',p.disponibilidad==null?'':String(p.disponibilidad));
+  S.dpFoto=dpFoto(); vistaDatos();
+}
+async function guardarDatos(){
+  const est=$('#dp_estado'); if(!est) return;
+  if(S.perfil===null){ toast('El perfil todavía no carga'); return; }
+  const datos={}, mal=[];
+  DP_MONTOS.forEach(k=>{ const t=dpGet(k).trim(); if(!t){ datos[k]=''; return; } const n=montoNum(t);
+    if(!n||n<300000||n>50000000) mal.push(DP_NOMBRE[k]); else datos[k]=n; });
+  if(mal.length){ est.textContent='No se guardó. Revisa el monto de '+mal.join(', ')+' (en pesos, por ejemplo 4.200.000).'; toast('Hay montos mal escritos'); return; }
+  datos.pretension_tipo=dpGet('pretension_tipo')==='bruta'?'bruta':'líquida';
+  datos.disponibilidad=dpGet('disponibilidad').trim();
+  est.textContent='Guardando…';
+  try{
+    const res=await fetch(BRIDGE_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:token(),action:'guardarPerfil',datos})});
+    const r=await res.json(); if(!r||r.ok===false) throw new Error((r&&r.error)||'error');
+    Object.assign(S.perfil,datos); Cache.set('perfil',{perfil:S.perfil,filtros:S.filtros});
+    DP_MONTOS.forEach(k=>dpSet(k,datos[k]?miles(datos[k]):'')); S.dpFoto=dpFoto(); vistaDatos();
+    est.textContent='Guardado'+(r.cuando?' · '+r.cuando:'')+' · Claude lo usa desde su próxima revisión.';
+    toast('Datos para postular guardados');
+  }catch(e){ est.textContent='No se pudo guardar: '+(e.message||e); toast('No se pudieron guardar los datos'); }
+}
 function llenarPerfil(){
   if(!$('#pf_form')) return; const est=$('#pf_estado');
   if(S.perfil===null){ if(est) est.textContent=S.err.perfil?'No se pudo cargar el perfil: '+S.err.perfil:'Cargando perfil…'; return; }
@@ -962,6 +1021,7 @@ function llenarPerfil(){
   pfSet('cargos',(f.cargos||[]).join('\n')); pfSet('empresas',(f.empresas||[]).join('\n'));
   S.pfBase={cargos:pfGet('cargos'),empresas:pfGet('empresas')}; S.pfFoto=pfFoto(); infoSemillas();
   if(est) est.textContent=Object.keys(p).length?'Cargado desde la planilla'+(S.pfCuando?' · '+S.pfCuando:''):'La hoja Perfil está vacía: el radar la llena en su próxima corrida, o complétala acá y guarda.';
+  llenarDatos();
 }
 function leerSemillas(){
   const ok=[], mal=[];
@@ -1152,9 +1212,9 @@ function toastDeshacer(msg,revertir){
 
 /* ===================== NAVEGACIÓN ===================== */
 async function irA(v){ if(!NOMBRE[v]) return;
-  if(S.vista==='ajustes'&&v!=='ajustes'&&pfSucio()&&!await confirmar('Cambios sin guardar','Editaste el perfil o las búsquedas y no guardaste. Si sales, se pierden.','Salir sin guardar')) return;
+  if(S.vista==='ajustes'&&v!=='ajustes'&&ajSucio()&&!await confirmar('Cambios sin guardar','Editaste el perfil, las búsquedas o los datos para postular y no guardaste. Si sales, se pierden.','Salir sin guardar')) return;
   S.vista=v; lsSet(LS.vista,v); S.sel=null; sinHash();
-  render(); window.scrollTo(0,0); if(v==='ajustes'){ if(S.perfil===null||!pfSucio()) cargarPerfil(true); if(!S.version) api({action:'version'}).then(r=>{ S.version=r.version||''; render(); }).catch(()=>{}); } }
+  render(); window.scrollTo(0,0); if(v==='ajustes'){ if(S.perfil===null||!ajSucio()) cargarPerfil(true); if(!S.version) api({action:'version'}).then(r=>{ S.version=r.version||''; render(); }).catch(()=>{}); } }
 function abrirDetalle(g){ const ya=!!S.sel; S.sel=g.id; const u='#o='+encodeURIComponent(g.main._k); try{ if(ya&&history.state&&history.state.kr) history.replaceState({kr:1},'',u); else history.pushState({kr:1},'',u); }catch(e){} render(); }
 let cerrando=false;
 const sinHash=()=>{ if(location.hash){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} } };
@@ -1190,6 +1250,7 @@ function actuar(act,b){
     case 'rescatar': rescatar(b); break;
     case 'reintentar': cargarTodo(); break;
     case 'pfGuardar': guardarPerfil(); break;
+    case 'dpGuardar': guardarDatos(); break;
     case 'pfRecargar': cargarPerfil(true); break;
     case 'reprocesar': reprocesar(b); break;
     case 'tema': cambiarTema(); break;
@@ -1215,7 +1276,7 @@ document.addEventListener('change',e=>{
   else if(t.classList.contains('est-sel')) cambiarEstado(t);
   else if(t.classList.contains('mot-sel')&&t.value){ const c=t.closest('[data-g]'), g=c?grupo(c.dataset.g):null; if(g) ocultarGrupo(g,t.value); }
 });
-document.addEventListener('input',e=>{ if(e.target.id==='buscar'){ S.q=e.target.value; if(S.vista==='ajustes') irA('bandeja'); else render(); } else if(e.target.id==='pf_semillas') infoSemillas(); });
+document.addEventListener('input',e=>{ if(e.target.id==='buscar'){ S.q=e.target.value; if(S.vista==='ajustes') irA('bandeja'); else render(); } else if(e.target.id==='pf_semillas') infoSemillas(); else if(String(e.target.id||'').indexOf('dp_')===0) vistaDatos(); });
 document.addEventListener('toggle',e=>{ if(e.target.classList&&e.target.classList.contains('sug')) S.sugAbierta=e.target.open; },true);
 $('#btnTema').addEventListener('click',cambiarTema);
 $('#btnRefrescar').addEventListener('click',()=>cargarTodo());
@@ -1237,7 +1298,7 @@ document.addEventListener('keydown',e=>{
 
 /* ===================== ARRANQUE ===================== */
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); instalar=e; const b=$('#btnInstalar'); if(b) b.hidden=false; });
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!S.cargando&&Date.now()-S.t>5*60000&&!pfSucio()) cargarTodo(); });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!S.cargando&&Date.now()-S.t>5*60000&&!ajSucio()) cargarTodo(); });
 if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();
 desdeCache().then(()=>cargarTodo());

@@ -1220,11 +1220,24 @@ let cerrando=false;
 const sinHash=()=>{ if(location.hash){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} } };
 function soltarHistorial(){ if(history.state&&history.state.kr){ cerrando=true; history.back(); } else sinHash(); }
 function cerrarDetalle(){ S.sel=null; render(); soltarHistorial(); }
-const hashKey=()=>{ const m=location.hash.match(/^#o=(.+)$/); try{ return m?decodeURIComponent(m[1]):''; }catch(e){ return ''; } };
+const hashKey=()=>{ const m=location.hash.match(/^#o=([^&]+)/); try{ return m?decodeURIComponent(m[1]):''; }catch(e){ return ''; } };
+/* Botones «Postulé» / «No me interesa» de las alertas de Telegram: #o=<clave>&a=postule|nomeinteresa.
+   Abren el aviso y piden un toque de confirmación; después se quita la acción del link. */
+const hashAccion=()=>{ const m=location.hash.match(/&a=(postule|nomeinteresa)(?:&|$)/); return m?m[1]:''; };
+let accionHecha='';
+function quitarAccion(k){ try{ history.replaceState(history.state,'','#o='+encodeURIComponent(k)); }catch(e){} }
+async function accionDesdeLink(g,acc){
+  const a=g.main, nom=(a.titulo||'Este aviso')+(a.empresa?' — '+a.empresa:'');
+  if(acc==='postule'){ if(await confirmar('¿Marcar como postulada?',nom+'. Pasa a Seguimiento y la mejora continua lo cuenta como postulación.','Sí, postulé')) postularGrupo(g); }
+  else if(await confirmar('¿Ocultar este aviso?',nom+'. Queda en Ocultas con el motivo «No me interesa» y la mejora continua aprende de eso.','Ocultar')) ocultarGrupo(g,'No me interesa (Telegram)');
+}
 function abrirPorHash(){
   const k=hashKey(); if(!k||S.ofertas===null) return;
+  const acc=hashAccion(), nueva=acc&&accionHecha!==location.hash;
+  if(nueva){ accionHecha=location.hash; quitarAccion(k); }
   const g=S.grupos.find(x=>x.items.some(o=>o._k===k));
-  if(g){ if(S.sel!==g.id||S.vista!=='bandeja'){ S.vista='bandeja'; S.sel=g.id; render(); } }
+  if(g){ if(S.sel!==g.id||S.vista!=='bandeja'){ S.vista='bandeja'; S.sel=g.id; render(); } if(nueva) accionDesdeLink(g,acc); }
+  else if(nueva){ toast(acc==='postule'?'Ese aviso ya no está en la bandeja: quizás ya lo marcaste. Míralo en Seguimiento.':'Ese aviso ya no está en la bandeja: quizás ya lo ocultaste. Míralo en Ocultas.'); }
   else if(!S.avisoHash&&!S.sel){ S.avisoHash=true; S.q=k; $('#buscar').value=k; render(); toast('Ese aviso ya no está en la bandeja. Mira «También en» para ver si quedó en Seguimiento u Ocultas.'); }
 }
 window.addEventListener('popstate',()=>{

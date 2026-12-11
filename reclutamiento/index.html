@@ -191,6 +191,24 @@ select.btn{appearance:auto;}
 .aj .fila{display:grid; grid-template-columns:1fr; gap:0 12px;}
 .aj .acc{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
 .aj .est{font-family:var(--mono); font-size:.68rem; color:var(--muted); margin-top:10px;}
+/* Panel interactivo de categorías por cargo */
+#catBuscar{margin:2px 0 10px;}
+.cat-f{margin-bottom:10px;}
+.cat-lista{display:flex; flex-direction:column; gap:6px; margin-bottom:6px;}
+.cat-row{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 10px; padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:var(--bg);}
+.cat-row.ocupada{opacity:.6;}
+.cat-row.cat-add{border-style:dashed;}
+.cat-fr{flex:1 1 150px; min-width:0; font-size:.9rem; overflow-wrap:anywhere;}
+.cat-n{display:block; font-family:var(--mono); font-size:.64rem; color:var(--muted); margin-top:2px;}
+.seg{display:flex; flex-wrap:wrap; align-items:center; gap:4px;}
+.seg button{min-height:34px; padding:0 10px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--ink2); font-size:.78rem; cursor:pointer;}
+.seg button.on{background:var(--pri); border-color:var(--pri); color:var(--pri-ink); cursor:default;}
+.seg button:disabled{opacity:.55; cursor:default;}
+.seg .cat-x{min-width:34px; padding:0; color:var(--muted);}
+.cat-mas{width:100%; margin-top:4px;}
+.cat-aviso{font-size:.8rem; color:var(--warn); background:var(--warn-bg); padding:8px 10px; border-radius:10px; margin-bottom:8px;}
+.cat-txt{margin-top:8px; border-top:1px solid var(--line2); padding-top:6px;}
+.cat-txt summary{cursor:pointer; font-size:.86rem; color:var(--ink2); padding:8px 0;}
 .tabla{width:100%; border-collapse:collapse; font-size:.86rem; font-variant-numeric:tabular-nums;}
 .tabla th{font-family:var(--mono); font-size:.6rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:700; text-align:left; padding:6px 4px;}
 .tabla td{padding:8px 4px; border-top:1px solid var(--line2);}
@@ -548,7 +566,8 @@ function fpMotivoTexto(lugar) {
 /* ===================== ESTADO ===================== */
 const S={vista:lsGet(LS.vista,'bandeja'),dias:Math.max(1,parseInt(lsGet(LS.dias,'3'),10)||3),orden:lsGet(LS.orden,'senal'),
   origen:'',q:'',fEstado:'',fMotivo:'',ofertas:null,postuladas:null,descartadas:null,totalDesc:null,grupos:[],
-  perfil:null,filtros:null,pfBase:null,pfCuando:'',version:'',err:{},cargando:0,t:0,sel:null,sugAbierta:false,avisoHash:false};
+  perfil:null,filtros:null,pfBase:null,pfCuando:'',version:'',err:{},cargando:0,t:0,sel:null,sugAbierta:false,avisoHash:false,
+  catF:'relevante',catQ:'',catVer:50,catOcupado:null};
 if(!NOMBRE[S.vista]) S.vista='bandeja';
 if(!['senal','fecha','ia'].includes(S.orden)) S.orden='senal';
 let seq=0, instalar=null;
@@ -982,12 +1001,17 @@ function vAjustes(){
   const ta=(id,l,alta)=>'<label for="pf_'+id+'">'+l+'</label><textarea id="pf_'+id+'"'+(alta?' class="alta" spellcheck="false"':'')+'></textarea>';
   const inp=(id,l,num)=>'<div><label for="pf_'+id+'">'+l+'</label><input id="pf_'+id+'"'+(num?' type="number" inputmode="numeric"':'')+'></div>';
   return '<div id="pf_form">'+
+    '<section class="aj" id="aj_cat"><h3>Categorías por cargo</h3><p class="hint">Busca un cargo y cámbialo de lista con un toque. Se guarda al instante y Claude lo usa desde su próxima revisión. '+
+      '<b>Relevante</b>: '+CAT_QUE.relevante+'. <b>Quizás</b>: '+CAT_QUE.quizas+'. <b>Inactivo</b>: '+CAT_QUE.bloquear+'.</p>'+
+      '<input id="catBuscar" type="search" placeholder="Buscar o agregar un cargo" autocomplete="off" aria-label="Buscar o agregar un cargo">'+
+      '<div class="pills cat-f" id="catPills"></div><div id="catLista" class="cat-lista"></div>'+
+      '<details class="cat-txt"><summary>Editar las listas como texto (para pegar muchas de una vez)</summary>'+
+        '<p class="hint">Una frase por línea. Se busca en el título del aviso como palabras completas; tildes, mayúsculas y «/a» no importan. Si un título calza con frases de dos listas, manda la más larga: «gerente de producto» en Quizás le gana a «gerente» en Relevante. Lo que cambies acá se guarda con «Guardar perfil y búsquedas», al final de Ajustes.</p>'+
+        ta('cat_relevante','Relevante',true)+ta('cat_quizas','Quizás',true)+ta('cargos','Inactivo (hoja Filtros → Cargo; las más nuevas al final)',true)+'</details>'+
+      '<p class="hint" style="margin-top:10px">Lo que no está en ninguna lista nunca llega como alerta inmediata; Claude decide si va al resumen. Los botones «Relevante», «Quizás» e «Inactivo» de Telegram cambian estas mismas listas. Pasar un cargo a Inactivo no oculta los avisos que ya están en la bandeja: «Reprocesar» los oculta. Los que ya están en Ocultas se rescatan desde ahí.</p></section>'+
     '<section class="aj"><h3>Estado del sistema</h3><p class="hint">Cuándo llegó el último aviso de cada fuente. Sirve para notar si el radar del PC o un lector de correo dejó de traer avisos.</p><div id="salud">'+vSalud()+'</div></section>'+
     vDatosPostular()+
     '<section class="aj"><h3>Búsquedas del radar</h3><p class="hint">Una por línea: <b>portal | nombre | url</b>. Portales: chiletrabajos, trabajando, laborum. El radar las toma en su próxima corrida.</p>'+ta('semillas','Búsquedas',true)+'<p class="est" id="semInfo"></p></section>'+
-    '<section class="aj" id="aj_cat"><h3>Categorías por cargo</h3><p class="hint">Una frase por línea. Se busca en el título del aviso como palabras completas; tildes, mayúsculas y «/a» no importan. Si un título calza con frases de dos listas, manda la más larga: «gerente de producto» en Quizás le gana a «gerente» en Relevante.</p>'+
-      ta('cat_relevante','Relevante: '+CAT_QUE.relevante,true)+ta('cat_quizas','Quizás: '+CAT_QUE.quizas,true)+ta('cargos','Inactivo: '+CAT_QUE.bloquear+'. Es la hoja Filtros → Cargo',true)+
-      '<p class="hint">Lo que no está en ninguna lista nunca llega como alerta inmediata; Claude decide si va al resumen. Los botones «Relevante», «Quizás» e «Inactivo» de Telegram cambian estas listas. Para reactivar un cargo, sácalo de Inactivo: los avisos nuevos vuelven a llegar, y los que ya están en Ocultas se rescatan desde ahí. Lo que pongas en Inactivo se aplica a los avisos nuevos; «Reprocesar» oculta los que ya están en la bandeja.</p></section>'+
     '<section class="aj"><h3>Filtros de entrada</h3><p class="hint">Listas con una palabra o empresa por línea. Acentos y mayúsculas no importan.</p>'+
       ta('incluir','Palabras que debe tener el título (si no tiene ninguna, se registra pero no te avisa)')+ta('empresas','Empresas excluidas (hoja Filtros → Empresas)',true)+'</section>'+
     '<section class="aj"><h3>Perfil para el puntaje IA</h3><p class="hint">La IA del radar compara cada aviso contra esto. No descarta nada: puntúa y destaca.</p>'+
@@ -1001,12 +1025,13 @@ function vAjustes(){
       '<div class="acc"><button class="btn" data-act="tema">Cambiar tema claro / oscuro</button><button class="btn" data-act="instalar" id="btnInstalar"'+(instalar?'':' hidden')+'>Instalar como app</button></div>'+
       '<p class="hint" style="margin-top:10px">Para dejarla como app: en Android o Chrome de escritorio, menú del navegador → «Instalar app» o «Agregar a pantalla de inicio». En iPhone, Compartir → «Agregar a inicio».</p>'+
       '<label for="tokenLocal">Token del puente en este dispositivo (vacío = el del archivo)</label><input id="tokenLocal" type="password" autocomplete="off" value="'+esc(lsGet(LS.token,''))+'">'+
-      '<div class="acc"><button class="btn" data-act="token">Guardar token</button><a class="btn" href="https://docs.google.com/spreadsheets/d/1STE-3G5-6fNOTuJrOEUqGJ48UiAmXJTuPd8RvlUY7_o/edit" target="_blank" rel="noopener">Abrir planilla ↗</a><a class="btn" href="../recruitment.html">Panel anterior</a><a class="btn" href="../dashboard.html">← Kingdom</a></div></section></div>';
+      '<div class="acc"><button class="btn" data-act="token">Guardar token</button><a class="btn" href="https://docs.google.com/spreadsheets/d/1STE-3G5-6fNOTuJrOEUqGJ48UiAmXJTuPd8RvlUY7_o/edit" target="_blank" rel="noopener">Abrir planilla ↗</a><a class="btn" href="../recruitment_anterior.html">Panel anterior</a><a class="btn" href="../dashboard.html">← Kingdom</a></div></section></div>';
 }
 const pfGet=id=>{ const el=$('#pf_'+id); return el?el.value:''; };
 const pfSet=(id,v)=>{ const el=$('#pf_'+id); if(el) el.value=(v==null?'':v); };
 const lineas=t=>String(t||'').split('\n').map(s=>s.trim()).filter(Boolean);
-function pfFoto(){ return ['semillas','cargos','empresas'].concat(PF_LISTAS,Object.keys(PF_TEXTOS)).map(pfGet).join('\u0001'); }
+const PF_FOTO_K=()=>['semillas','cargos','empresas'].concat(PF_LISTAS,Object.keys(PF_TEXTOS));
+function pfFoto(){ return PF_FOTO_K().map(pfGet).join('\u0001'); }
 function pfSucio(){ return !!$('#pf_form')&&S.pfFoto!=null&&pfFoto()!==S.pfFoto; }
 const dpGet=k=>{ const el=$('#dp_'+k); return el?el.value:''; };
 const dpSet=(k,v)=>{ const el=$('#dp_'+k); if(el) el.value=(v==null?'':v); };
@@ -1052,7 +1077,7 @@ async function guardarDatos(){
 }
 function llenarPerfil(){
   if(!$('#pf_form')) return; const est=$('#pf_estado');
-  if(S.perfil===null){ if(est) est.textContent=S.err.perfil?'No se pudo cargar el perfil: '+S.err.perfil:'Cargando perfil…'; return; }
+  if(S.perfil===null){ if(est) est.textContent=S.err.perfil?'No se pudo cargar el perfil: '+S.err.perfil:'Cargando perfil…'; pintarCat(); return; }
   const p=S.perfil, f=S.filtros||{};
   PF_LISTAS.forEach(k=>pfSet(k,Array.isArray(p[k])?p[k].join('\n'):(p[k]||'')));
   { const L=catListas(p,f); pfSet('cat_relevante',L.relevante.join('\n')); pfSet('cat_quizas',L.quizas.join('\n')); }
@@ -1061,7 +1086,7 @@ function llenarPerfil(){
   pfSet('cargos',(f.cargos||[]).join('\n')); pfSet('empresas',(f.empresas||[]).join('\n'));
   S.pfBase={cargos:pfGet('cargos'),empresas:pfGet('empresas')}; S.pfFoto=pfFoto(); infoSemillas();
   if(est) est.textContent=Object.keys(p).length?'Cargado desde la planilla'+(S.pfCuando?' · '+S.pfCuando:''):'La hoja Perfil está vacía: el radar la llena en su próxima corrida, o complétala acá y guarda.';
-  llenarDatos();
+  llenarDatos(); pintarCat();
 }
 function leerSemillas(){
   const ok=[], mal=[];
@@ -1091,7 +1116,7 @@ async function guardarPerfil(){
     const r=await res.json(); if(!r||r.ok===false) throw new Error((r&&r.error)||'error');
     est.textContent='Guardado'+(r.cuando?' · '+r.cuando:'')+' · el radar lo toma en su próxima corrida (máx. 20 min).';
     S.pfBase={cargos:pfGet('cargos'),empresas:pfGet('empresas')}; S.pfFoto=pfFoto(); Object.assign(S.perfil,datos); Object.assign(S.filtros,filtros);
-    Cache.set('perfil',{perfil:S.perfil,filtros:S.filtros}); toast('Perfil guardado');
+    Cache.set('perfil',{perfil:S.perfil,filtros:S.filtros}); toast('Perfil guardado'); construir(); pintarCat();
   }catch(e){ est.textContent='No se pudo guardar: '+(e.message||e); toast('No se pudo guardar el perfil'); }
 }
 
@@ -1254,6 +1279,74 @@ async function guardarCategoria(g,frase,dest){
     construir(); render(); cargarPerfil(false); if(ocultos.length) cargarOfertas();
   });
 }
+/* ---------- Panel interactivo de Ajustes → Categorías por cargo ----------
+   Cada toque guarda al instante con las listas frescas del puente (como los botones de Telegram).
+   Los textos de «Editar las listas como texto» se actualizan solos y no quedan como cambio pendiente. */
+const CAT_ORDEN=['relevante','quizas','bloquear'];
+function catTxtSucio(){
+  if(!$('#pf_form')||S.pfFoto==null) return false;
+  const k=PF_FOTO_K(), v=S.pfFoto.split('\u0001');
+  return ['cat_relevante','cat_quizas','cargos'].some(id=>pfGet(id)!==v[k.indexOf(id)]);
+}
+function catTxtSync(L){
+  if(!$('#pf_form')) return;
+  pfSet('cat_relevante',L.relevante.join('\n')); pfSet('cat_quizas',L.quizas.join('\n')); pfSet('cargos',L.bloquear.join('\n'));
+  if(S.pfBase) S.pfBase.cargos=pfGet('cargos');
+  if(S.pfFoto!=null){ const k=PF_FOTO_K(), v=S.pfFoto.split('\u0001'); ['cat_relevante','cat_quizas','cargos'].forEach(id=>{ const i=k.indexOf(id); if(i>=0) v[i]=pfGet(id); }); S.pfFoto=v.join('\u0001'); }
+}
+function catAplicar(p,fl,L){
+  S.perfil=Object.assign({},p,{cat_relevante:L.relevante.slice(),cat_quizas:L.quizas.slice()}); S.filtros=Object.assign({},fl,{cargos:L.bloquear.slice()});
+  Cache.set('perfil',{perfil:S.perfil,filtros:S.filtros}); catTxtSync(L); construir(); if(S.vista!=='ajustes') render(); pintarCat();
+}
+function pintarCat(){
+  const box=$('#catLista'), pills=$('#catPills'); if(!box||!pills) return;
+  if(S.perfil===null){ pills.innerHTML=''; box.innerHTML='<p class="hint">'+(S.err.perfil?'No se pudieron cargar las listas: '+esc(S.err.perfil):'Cargando las listas…')+'</p>'; return; }
+  const L=catListas(S.perfil,S.filtros), qTxt=String(S.catQ||'').trim().replace(/\s+/g,' '), q=nCat(qTxt).trim();
+  pills.innerHTML=CAT_ORDEN.map(c=>'<button class="pill'+(!q&&S.catF===c?' on':'')+'" data-act="catF" data-v="'+c+'">'+CAT_NOM[c]+' <b>'+L[c].length+'</b></button>').join('');
+  const T=(S.ofertas||[]).map(x=>nCat(x.titulo)), oc=S.catOcupado;
+  const enBandeja=fr=>{ const f=nCat(fr); return f.trim().length<2?0:T.filter(t=>t.indexOf(f)>=0).length; };
+  const botones=(fr,c)=>CAT_ORDEN.map(d=>'<button'+(d===c?' class="on" aria-pressed="true"':' aria-pressed="false"')+' data-act="catMover" data-c="'+d+'" data-fr="'+esc(fr)+'"'+(oc?' disabled':'')+'>'+CAT_NOM[d]+'</button>').join('');
+  const fila=(fr,c)=>{ const n=enBandeja(fr), aqui=oc&&oc===nCat(fr);
+    return '<div class="cat-row'+(aqui?' ocupada':'')+'"><div class="cat-fr">'+esc(fr)+'<span class="cat-n">'+(aqui?'Guardando…':(c?CAT_NOM[c]:'Sin lista')+(n?' · '+n+' '+pl(n,'aviso','avisos')+' en la bandeja':''))+'</span></div>'+
+      '<div class="seg" role="group" aria-label="Lista de '+esc(fr)+'">'+botones(fr,c)+
+      (c?'<button class="cat-x" data-act="catMover" data-c="" data-fr="'+esc(fr)+'" title="Sacar de las listas" aria-label="Sacar «'+esc(fr)+'» de las listas"'+(oc?' disabled':'')+'>✕</button>':'')+'</div></div>'; };
+  let h=catTxtSucio()?'<p class="cat-aviso">Tienes cambios sin guardar en «Editar las listas como texto». Guárdalos o toca «Recargar» antes de usar los botones.</p>':'';
+  if(q){
+    if(q.length<2){ box.innerHTML=h+'<p class="hint">Escribe al menos 2 letras.</p>'; return; }
+    const hits=[]; let exacto=false;
+    CAT_ORDEN.forEach(c=>L[c].forEach(fr=>{ const f=nCat(fr).trim(); if(f===q) exacto=true; if(f.indexOf(q)>=0) hits.push([fr,c]); }));
+    const agregar=exacto?'':'<div class="cat-row cat-add"><div class="cat-fr">Agregar «'+esc(qTxt.toLowerCase())+'»<span class="cat-n">No está en ninguna lista'+(enBandeja(qTxt)?' · '+enBandeja(qTxt)+' en la bandeja':'')+'</span></div><div class="seg">'+botones(qTxt.toLowerCase(),'')+'</div></div>';
+    h+=hits.slice(0,100).map(x=>fila(x[0],x[1])).join('')+agregar;
+    h+=hits.length>100?'<p class="hint">Hay '+hits.length+' resultados; se muestran 100. Escribe más letras para acotar.</p>':(!hits.length?'<p class="hint">Ningún cargo de las listas contiene «'+esc(qTxt)+'».</p>':'');
+    box.innerHTML=h; return;
+  }
+  const c=S.catF, lista=c==='bloquear'?L.bloquear.slice().reverse():L[c];
+  if(!lista.length){ box.innerHTML=h+'<p class="hint">No hay cargos en '+CAT_NOM[c]+'. Busca uno arriba para agregarlo.</p>'; return; }
+  if(c==='bloquear') h+='<p class="hint">Las más nuevas primero.</p>';
+  h+=lista.slice(0,S.catVer).map(fr=>fila(fr,c)).join('');
+  if(lista.length>S.catVer) h+='<button class="btn cat-mas" data-act="catMas">Mostrar más ('+(lista.length-S.catVer)+' restantes)</button>';
+  box.innerHTML=h;
+}
+async function catCambiar(frase,dest){
+  frase=String(frase||'').trim().replace(/\s+/g,' '); const f=nCat(frase);
+  if(S.catOcupado||f.trim().length<2) return;
+  if(catTxtSucio()){ toast('Primero guarda o recarga lo que editaste como texto en estas listas'); pintarCat(); return; }
+  S.catOcupado=f; pintarCat();
+  try{
+    const r=await api({action:'perfil'}); const p=r.perfil||{}, fl=r.filtros||{};
+    const L=catListas(p,fl), antes={relevante:L.relevante.slice(),quizas:L.quizas.slice(),bloquear:L.bloquear.slice()}, fuera=x=>nCat(x)!==f;
+    L.relevante=L.relevante.filter(fuera); L.quizas=L.quizas.filter(fuera); L.bloquear=L.bloquear.filter(fuera);
+    if(dest) L[dest].push(frase);
+    const cambiaInactivo=L.bloquear.join('\n')!==antes.bloquear.join('\n');
+    await guardarListasCat(L,cambiaInactivo);
+    catAplicar(p,fl,L);
+    const mas=(S.ofertas||[]).filter(x=>nCat(x.titulo).indexOf(f)>=0).length;
+    const msg=!dest?'«'+frase+'» salió de las listas':'«'+frase+'» quedó en '+CAT_NOM[dest]+(dest==='bloquear'&&mas?'. Hay '+mas+' '+pl(mas,'aviso','avisos')+' con esa frase en la bandeja: «Reprocesar» los oculta':'');
+    S.catOcupado=null; pintarCat();
+    toastDeshacer(msg,async()=>{ await guardarListasCat(antes,cambiaInactivo); catAplicar(S.perfil||p,S.filtros||fl,antes); });
+  }catch(e){ toast('No se pudo guardar: '+(e.message||e)); }
+  finally{ S.catOcupado=null; pintarCat(); }
+}
 async function preparar(g,b){
   const o=g.rico; if(o.preparar==='listo'){ toast('El borrador ya está en el detalle.'); return; }
   b.disabled=true; b.textContent='…';
@@ -1368,6 +1461,9 @@ function actuar(act,b){
     case 'pfGuardar': guardarPerfil(); break;
     case 'dpGuardar': guardarDatos(); break;
     case 'pfRecargar': cargarPerfil(true); break;
+    case 'catF': S.catF=b.dataset.v; S.catQ=''; S.catVer=50; { const i=$('#catBuscar'); if(i) i.value=''; } pintarCat(); break;
+    case 'catMover': if(!b.classList.contains('on')) catCambiar(b.dataset.fr,b.dataset.c||''); break;
+    case 'catMas': S.catVer+=100; pintarCat(); break;
     case 'reprocesar': reprocesar(b); break;
     case 'tema': cambiarTema(); break;
     case 'token': lsSet(LS.token,($('#tokenLocal').value||'').trim()||null); toast('Token guardado en este dispositivo'); cargarTodo(); break;
@@ -1392,7 +1488,7 @@ document.addEventListener('change',e=>{
   else if(t.classList.contains('est-sel')) cambiarEstado(t);
   else if(t.classList.contains('mot-sel')&&t.value){ const c=t.closest('[data-g]'), g=c?grupo(c.dataset.g):null; if(g) ocultarGrupo(g,t.value); }
 });
-document.addEventListener('input',e=>{ if(e.target.id==='buscar'){ S.q=e.target.value; if(S.vista==='ajustes') irA('bandeja'); else render(); } else if(e.target.id==='pf_semillas') infoSemillas(); else if(String(e.target.id||'').indexOf('dp_')===0) vistaDatos(); });
+document.addEventListener('input',e=>{ if(e.target.id==='buscar'){ S.q=e.target.value; if(S.vista==='ajustes') irA('bandeja'); else render(); } else if(e.target.id==='pf_semillas') infoSemillas(); else if(e.target.id==='catBuscar'){ S.catQ=e.target.value; pintarCat(); } else if(/^pf_(cat_relevante|cat_quizas|cargos)$/.test(e.target.id)) pintarCat(); else if(String(e.target.id||'').indexOf('dp_')===0) vistaDatos(); });
 document.addEventListener('toggle',e=>{ if(e.target.classList&&e.target.classList.contains('sug')) S.sugAbierta=e.target.open; },true);
 $('#btnTema').addEventListener('click',cambiarTema);
 $('#btnRefrescar').addEventListener('click',()=>cargarTodo());

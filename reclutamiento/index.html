@@ -287,12 +287,20 @@ const LS={token:'kingdom_recruitment_token',tema:'kingdom_recruitment_theme',dia
 const ESTADOS=[['enviada','Enviada'],['contacto','Me contactaron'],['entrevista','Entrevista'],['oferta','Oferta recibida'],['rechazo','Rechazo'],['sin_respuesta','Sin respuesta']];
 const NOMBRE={bandeja:'Bandeja',seguimiento:'Seguimiento',ocultas:'Ocultas',ajustes:'Ajustes'};
 const PORTAL={li:'LinkedIn',in:'Indeed',tr:'Trabajando',lb:'Laborum',ct:'Chiletrabajos',ot:'Otro'};
-const PF_LISTAS=['incluir','cargos_objetivo','cargos_descartados','rubros_interes','rubros_excluidos','experiencia_clave','competencias','no_tiene','senales_alarma','senales_positivas','herramientas'];
+const PF_LISTAS=['cat_relevante','cat_quizas','incluir','cargos_objetivo','cargos_descartados','rubros_interes','rubros_excluidos','experiencia_clave','competencias','no_tiene','senales_alarma','senales_positivas','herramientas'];
 const DP_MONTOS=['pretension_jefatura','pretension_subgerencia','pretension_gerencia','pretension_country'];
 const DP_CLAVES=DP_MONTOS.concat(['pretension_tipo','disponibilidad']);
 const DP_NOMBRE={pretension_jefatura:'jefatura',pretension_subgerencia:'subgerencia',pretension_gerencia:'gerencia',pretension_country:'country manager'};
 const PF_TEXTOS={renta:'renta_liquida_minima',destacar:'destacar_desde',modalidad:'modalidad',ubicacion:'ubicacion',titulo_profesional:'titulo_profesional',anios:'anios_experiencia',nivel_actual:'nivel_actual',idiomas:'idiomas'};
 const MOTIVOS=['Cargo no calza','Rubro excluido','Fuera de Chile','Renta baja','Duplicada','Ya no está vigente'];
+/* Categorías por cargo (Ajustes): Relevante = Claude avisa al instante; Quizás = solo en el resumen diario;
+   Inactivo = hoja Filtros → Cargo (por ahora no llegan; se reactivan sacándolos de la lista). Internamente la
+   tercera lista se llama «bloquear». Las mismas listas por defecto están en feed_claude.gs y
+   claude_hook.gs del puente: si cambian acá, cambiarlas allá también. */
+const CAT_DEF={relevante:['gerente','gerenta','country manager','director comercial','directora comercial','director de ventas','directora de ventas','head of sales','sales manager','sales director','commercial manager','commercial director','general manager','managing director'],
+  quizas:['subgerente','subgerenta','jefe de ventas','jefa de ventas','jefe comercial','jefa comercial','jefe de zona','jefa de zona','business development manager']};
+const CAT_NOM={relevante:'Relevante',quizas:'Quizás',bloquear:'Inactivo'};
+const CAT_QUE={relevante:'Claude te avisa al instante (si además calza el rubro y es en Chile)',quizas:'solo aparece en el resumen diario',bloquear:'por ahora no te llega; queda en Ocultas y vuelve a llegar cuando lo saques de esta lista'};
 const RE_AFIN=/(?:^|[^a-z])(automotriz|automotor\w*|automovil\w*|vehicul\w*|concesionari\w*|leasing|flotas?|rent a car|renting|electromovilidad|movilidad|neumatic\w*|lubricant\w*|repuestos?|camion\w*|maquinaria\w*|combustibles?|energia|dealers?)(?![a-z])/;
 const RE_EXCL=/(?:^|[^a-z])(aliment\w*|bebidas?|consumo masivo|farmac\w*|laboratorios?|retail|belleza|cosmetic\w*|recursos humanos|rrhh|inmobiliari\w*|banca|banco|bancari\w*|seguros|aseguradora|afp|isapre|salud|clinica\w*|gastronom\w*|restaurant\w*|hotel\w*|financier\w*)(?![a-z])/;
 const GENERICA=/^$|^-+$|^empresa$|confidencial|importante empresa|empresa (del|de) (rubro|sector)|reconocida empresa|empresa lider|nuestro cliente|anonim|sin empresa/;
@@ -305,6 +313,25 @@ const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v;}catc
 const lsSet=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}};
 const pl=(n,uno,varios)=>n===1?uno:varios;
 const ancho=()=>window.matchMedia('(min-width:980px)').matches;
+/* Categorías por cargo: frases como palabras completas, sin tildes ni mayúsculas; manda la frase más larga
+   (empate: Inactivo, Quizás, Relevante). Misma lógica que fcCategoriaCargo_ del puente. */
+const nCat=t=>' '+String(t==null?'':t).replace(/\/\s*(as|os|a|o)\b/gi,'').replace(/\(\s*(as|os|a|o)\s*\)/gi,'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()+' ';
+const listaCat=(v,def)=>(v===undefined||v===null?def.slice():Array.isArray(v)?v:String(v).trim()?String(v).split(/\n|,/):[]).map(x=>String(x==null?'':x).trim()).filter(Boolean);
+const catListas=(p,f)=>{ p=p||{}; f=f||{}; return {relevante:listaCat(p.cat_relevante,CAT_DEF.relevante),quizas:listaCat(p.cat_quizas,CAT_DEF.quizas),bloquear:listaCat(f.cargos,[])}; };
+const catPrep=L=>{ const o={}; ['relevante','quizas','bloquear'].forEach(c=>{ o[c]=L[c].map(fr=>[fr,nCat(fr)]).filter(x=>x[1].trim().length>=2); }); return o; };
+function catDe(titulo,Lp){
+  const t=nCat(titulo), w={relevante:1,quizas:2,bloquear:3}; let m={cat:'',frase:'',n:0,w:0};
+  ['relevante','quizas','bloquear'].forEach(c=>Lp[c].forEach(([fr,f])=>{ if(t.indexOf(f)<0) return; if(f.length>m.n||(f.length===m.n&&w[c]>m.w)) m={cat:c,frase:fr,n:f.length,w:w[c]}; }));
+  return {cat:m.cat,frase:m.frase};
+}
+/* Frase para proponer desde el título: hasta 3 palabras, cortando en separadores y palabras de lugar o jornada. */
+const CAT_CORTE=/^(y|e|o|u|en|para|con|sector|area|region|santiago|chile|rm|senior|semi|sr|jr|junior|part|full|time|hibrido|remoto|presencial|reemplazo|temporal|proyecto|plazo)$/;
+function fraseSugerida(titulo){
+  const base=String(titulo||'').replace(/\/\s*(as|os|a|o)\b/gi,'').replace(/\(\s*(as|os|a|o)\s*\)/gi,'').split(/\s[-–—|·:]\s|[(\[,;|\/·:–—]/)[0], out=[];
+  for(const w of base.split(/\s+/)){ const n=nCat(w).trim(); if(!n) continue; if(/\d/.test(n)||CAT_CORTE.test(n)) break; out.push(w.toLowerCase().replace(/^[^a-záéíóúüñ0-9]+|[^a-záéíóúüñ0-9]+$/g,'')); if(out.length===3) break; }
+  while(out.length&&/^(de|del|la|las|los|el|y|e|a|al)$/.test(nCat(out[out.length-1]).trim())) out.pop();
+  return out.join(' ');
+}
 
 /* ===================== FUERA DE CHILE (misma regla que filtro_pais.gs) ===================== */
 const FP_PAISES = [
@@ -809,11 +836,16 @@ function chipsOrigen(items){
   items.forEach(o=>{ const e=etOrigen(o.origen); if(vistos.has(e)) return; vistos.add(e); h+='<span class="chip src '+portalDe(o)+'">'+esc(e)+'</span>'; });
   return h;
 }
+let catMemo={k:null,L:null};
+function catL(){ const p=S.perfil||{}, f=S.filtros||{}, k=String(p.cat_relevante)+'|'+String(p.cat_quizas)+'|'+String(f.cargos);
+  if(catMemo.k!==k) catMemo={k,L:catPrep(catListas(p,f))}; return catMemo.L; }
+function chipCat(titulo){ const k=catDe(titulo,catL()); if(!k.cat) return '';
+  return '<span class="chip'+(k.cat==='relevante'?' ok':k.cat==='bloquear'?' bad':'')+'" title="Categoría por cargo: '+esc(CAT_QUE[k.cat])+' (por «'+esc(k.frase)+'»)">'+CAT_NOM[k.cat]+'</span>'; }
 function chipIA(p){ return p==null?'':'<span class="ia '+(p>=umbral()?'alto':p>=45?'medio':'')+'" title="Calce con tu perfil según la IA del radar">IA '+p+'</span>'; }
 function card(g){
   const a=g.main, r=g.rico, s=g.s, url=linkOferta(a);
   let c=g.cl?'<span class="chip '+(g.cl.tipo==='calza'?'cl':'clc')+'">'+(g.cl.tipo==='calza'?'Calza · Claude'+(g.cl.nivel?' '+g.cl.nivel:''):'Cerca · Claude')+'</span>':'';
-  c+=chipsOrigen(g.items);
+  c+=chipCat(a.titulo)+chipsOrigen(g.items);
   if(g.items.length>1) c+='<span class="chip">'+g.items.length+' copias</span>';
   if(g.d) c+='<span class="chip plain">'+esc(fRel(g.d))+'</span>';
   if(g.sug) c+='<span class="chip bad">'+esc(g.sug.txt)+'</span>';
@@ -859,7 +891,7 @@ function vDetalle(g){
   return '<div data-g="'+esc(g.id)+'">'+
     '<div class="d-top"><span>Detalle del aviso</span><button class="icon" data-act="cerrar" aria-label="Cerrar detalle">✕</button></div>'+
     '<h2>'+esc(a.titulo||'(sin título)')+'</h2><p class="d-emp">'+esc(a.empresa||'Empresa no informada')+(a.ubicacion?' · '+esc(a.ubicacion):'')+'</p>'+
-    '<div class="chips">'+chipsOrigen(g.items)+(g.d?'<span class="chip plain">'+esc(fRel(g.d))+'</span>':'')+chipIA(g.p)+'</div>'+
+    '<div class="chips">'+chipCat(a.titulo)+chipsOrigen(g.items)+(g.d?'<span class="chip plain">'+esc(fRel(g.d))+'</span>':'')+chipIA(g.p)+'</div>'+
     '<div class="d-acts">'+g.items.map(o=>{ const u=linkOferta(o); return u?'<a class="btn'+(g.items.length===1?' ancha':'')+'" href="'+esc(u)+'" target="_blank" rel="noopener">Abrir en '+esc(PORTAL[portalDe(o)])+' ↗</a>':''; }).join('')+
       '<button class="btn pri" data-act="postular">Postulé</button><button class="btn" data-act="ocultar">Ocultar</button></div>'+
     '<div class="d-blk"><h4>Por qué está acá</h4><ul>'+se.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'+
@@ -873,7 +905,8 @@ function vDetalle(g){
       '<button class="btn" data-act="copiarTxt" data-txt="'+esc('Postula por mí a este aviso, con las reglas de siempre: '+pedido)+'">Que postule</button></div></div>'+
     '<div class="d-blk"><h4>Más acciones</h4><div class="d-acts">'+
       '<select class="btn ancha mot-sel" aria-label="Ocultar con motivo"><option value="">Ocultar con motivo…</option>'+MOTIVOS.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select>'+
-      '<button class="btn" data-act="empresa">Bloquear empresa</button><button class="btn" data-act="palabra">Bloquear palabra</button>'+
+      '<button class="btn ancha" data-act="categoria">Categoría del cargo: Relevante, Quizás o Inactivo</button>'+
+      '<button class="btn" data-act="empresa">Ocultar empresa</button><button class="btn" data-act="palabra">Ocultar palabra</button>'+
       ((o1.descripcion||o1.puntaje)?'<button class="btn ancha" data-act="preparar">'+prepTxt+'</button>':'')+'</div></div></div>';
 }
 
@@ -899,7 +932,10 @@ function vSeguimiento(){
 }
 
 /* ---------- Ocultas ---------- */
-const grupoMotivo=m=>{ const t=String(m||'').trim(); if(!t) return 'Sin motivo'; if(/fuera de chile/i.test(t)) return 'Fuera de Chile'; if(t.indexOf('👔')===0) return 'Palabra del cargo'; if(t.indexOf('🏢')===0) return 'Empresa bloqueada';
+/* El puente sigue escribiendo «Palabra bloqueada: …» y «Empresa bloqueada: …» (motivos de siempre, que también lee
+   el archivo de aprendizaje). En pantalla se muestran como lo que son: temporales y reactivables desde Ajustes. */
+const motivoVer=m=>String(m||'').replace(/^Palabras? bloqueadas?:/i,'Cargo inactivo:').replace(/^Empresa bloqueada:/i,'Empresa excluida:');
+const grupoMotivo=m=>{ const t=motivoVer(m).trim(); if(!t) return 'Sin motivo'; if(/fuera de chile/i.test(t)) return 'Fuera de Chile'; if(t.indexOf('👔')===0) return 'Palabra del cargo'; if(t.indexOf('🏢')===0) return 'Empresa excluida';
   if(/^descartada manual/i.test(t)) return 'Manual'; return t.split(':')[0].replace(/\s*\(.*$/,'').trim().slice(0,26)||'Sin motivo'; };
 function vOcultas(){
   if(S.descartadas===null) return S.err.descartadas?vError('No se pudieron cargar las ocultas.',S.err.descartadas):vCargando('Cargando ocultas…');
@@ -913,7 +949,7 @@ function vOcultas(){
   return h+l.slice(0,200).map(o=>{ const url=linkOferta(o);
     return '<article class="card quieta" data-id="'+o._id+'"><div class="c-head"><h3>'+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(o.titulo||o.subject||'(sin título)')+'</a>':esc(o.titulo||o.subject||'(sin título)'))+'</h3></div>'+
       '<p class="c-emp">'+esc(o.empresa||'Empresa no informada')+(o.ubicacion?' · '+esc(o.ubicacion):'')+'</p>'+
-      '<div class="chips">'+(o.motivo?'<span class="chip bad">'+esc(o.motivo)+'</span>':'')+(o._d?'<span class="chip plain">'+esc(fRel(o._d))+'</span>':'')+'</div>'+
+      '<div class="chips">'+(o.motivo?'<span class="chip bad">'+esc(motivoVer(o.motivo))+'</span>':'')+(o._d?'<span class="chip plain">'+esc(fRel(o._d))+'</span>':'')+'</div>'+
       '<div class="c-act" style="grid-template-columns:1fr"><button class="btn" data-act="rescatar">Rescatar a la bandeja</button></div></article>'; }).join('')+
     (l.length>200?'<p class="resumen">Se muestran 200 de '+l.length+'. Usa el buscador para acotar.</p>':'');
 }
@@ -949,8 +985,11 @@ function vAjustes(){
     '<section class="aj"><h3>Estado del sistema</h3><p class="hint">Cuándo llegó el último aviso de cada fuente. Sirve para notar si el radar del PC o un lector de correo dejó de traer avisos.</p><div id="salud">'+vSalud()+'</div></section>'+
     vDatosPostular()+
     '<section class="aj"><h3>Búsquedas del radar</h3><p class="hint">Una por línea: <b>portal | nombre | url</b>. Portales: chiletrabajos, trabajando, laborum. El radar las toma en su próxima corrida.</p>'+ta('semillas','Búsquedas',true)+'<p class="est" id="semInfo"></p></section>'+
+    '<section class="aj" id="aj_cat"><h3>Categorías por cargo</h3><p class="hint">Una frase por línea. Se busca en el título del aviso como palabras completas; tildes, mayúsculas y «/a» no importan. Si un título calza con frases de dos listas, manda la más larga: «gerente de producto» en Quizás le gana a «gerente» en Relevante.</p>'+
+      ta('cat_relevante','Relevante: '+CAT_QUE.relevante,true)+ta('cat_quizas','Quizás: '+CAT_QUE.quizas,true)+ta('cargos','Inactivo: '+CAT_QUE.bloquear+'. Es la hoja Filtros → Cargo',true)+
+      '<p class="hint">Lo que no está en ninguna lista nunca llega como alerta inmediata; Claude decide si va al resumen. Los botones «Relevante», «Quizás» e «Inactivo» de Telegram cambian estas listas. Para reactivar un cargo, sácalo de Inactivo: los avisos nuevos vuelven a llegar, y los que ya están en Ocultas se rescatan desde ahí. Lo que pongas en Inactivo se aplica a los avisos nuevos; «Reprocesar» oculta los que ya están en la bandeja.</p></section>'+
     '<section class="aj"><h3>Filtros de entrada</h3><p class="hint">Listas con una palabra o empresa por línea. Acentos y mayúsculas no importan.</p>'+
-      ta('incluir','Palabras que debe tener el título (si no tiene ninguna, se registra pero no te avisa)')+ta('cargos','Palabras que descartan (hoja Filtros → Cargo)',true)+ta('empresas','Empresas excluidas (hoja Filtros → Empresas)',true)+'</section>'+
+      ta('incluir','Palabras que debe tener el título (si no tiene ninguna, se registra pero no te avisa)')+ta('empresas','Empresas excluidas (hoja Filtros → Empresas)',true)+'</section>'+
     '<section class="aj"><h3>Perfil para el puntaje IA</h3><p class="hint">La IA del radar compara cada aviso contra esto. No descarta nada: puntúa y destaca.</p>'+
       '<div class="fila">'+inp('renta','Renta líquida mínima (solo si el aviso la publica)',true)+inp('destacar','Destacar desde puntaje',true)+inp('modalidad','Modalidad')+inp('ubicacion','Ubicación')+'</div>'+
       ta('cargos_objetivo','Cargos objetivo')+ta('cargos_descartados','Cargos descartados')+ta('rubros_interes','Rubros de interés')+ta('rubros_excluidos','Rubros excluidos')+
@@ -1016,6 +1055,7 @@ function llenarPerfil(){
   if(S.perfil===null){ if(est) est.textContent=S.err.perfil?'No se pudo cargar el perfil: '+S.err.perfil:'Cargando perfil…'; return; }
   const p=S.perfil, f=S.filtros||{};
   PF_LISTAS.forEach(k=>pfSet(k,Array.isArray(p[k])?p[k].join('\n'):(p[k]||'')));
+  { const L=catListas(p,f); pfSet('cat_relevante',L.relevante.join('\n')); pfSet('cat_quizas',L.quizas.join('\n')); }
   Object.keys(PF_TEXTOS).forEach(id=>pfSet(id,p[PF_TEXTOS[id]]));
   pfSet('semillas',(Array.isArray(p.semillas)?p.semillas:[]).map(s=>[s.portal||'',s.nombre||'',s.url||''].join(' | ')).join('\n'));
   pfSet('cargos',(f.cargos||[]).join('\n')); pfSet('empresas',(f.empresas||[]).join('\n'));
@@ -1117,13 +1157,13 @@ async function postularGrupo(g){
     if(S.postuladas) S.postuladas=S.postuladas.filter(x=>x!==fila); devolver(todos); construir(); render(); cargarOfertas(); });
 }
 async function bloquearEmpresa(g){
-  const o=g.main, emp=o.empresa; if(!emp){ toast('Este aviso no trae empresa para bloquear.'); return; }
-  if(!await confirmar('Bloquear empresa','No volverán a llegarte avisos de «'+emp+'». Queda en Ajustes → Empresas excluidas, por si quieres revertirlo después.','Bloquear')) return;
+  const o=g.main, emp=o.empresa; if(!emp){ toast('Este aviso no trae empresa para ocultar.'); return; }
+  if(!await confirmar('Ocultar empresa','Desde ahora los avisos de «'+emp+'» quedan ocultos (van a Ocultas). Queda en Ajustes → Empresas excluidas: la reactivas cuando quieras sacándola de esa lista.','Ocultar')) return;
   const ids=idsVisibles(); let ok=false; quitar([o]); trasQuitar(ids,g.id);
   const p=(async()=>{ try{ await api(P(o,{action:'bloquearEmpresa',empresa:emp})); ok=true; alOcultas(o,'Empresa bloqueada: '+emp); cargarPerfil(false); return true; }
-    catch(e){ devolver([o]); construir(); render(); toast('No se pudo bloquear: '+(e.message||e)); return false; } })();
+    catch(e){ devolver([o]); construir(); render(); toast('No se pudo ocultar: '+(e.message||e)); return false; } })();
   const mas=S.ofertas.filter(x=>x._e===o._e).length;
-  toastDeshacer('Empresa bloqueada: '+emp+(mas?'. Quedan '+mas+' avisos suyos: «Reprocesar» en Ajustes los oculta':''),async()=>{ await p; if(!ok) return;
+  toastDeshacer('Empresa oculta: '+emp+(mas?'. Quedan '+mas+' avisos suyos: «Reprocesar» en Ajustes los oculta':''),async()=>{ await p; if(!ok) return;
     await api({action:'desbloquearEmpresa',empresa:emp}); await api(P(o,{action:'rescatar'})); deOcultas(o); devolver([o]); construir(); render(); cargarPerfil(false); cargarOfertas(); });
 }
 const VACIAS=new Set(('de del la el los las y o e u a en para por con sin al un una unos unas se su sus que como es the of and for in to at on or vs con/sin m f h sr jr mf hm ii iii jefe/a lider/a').split(' '));
@@ -1134,12 +1174,12 @@ function bloquearPalabra(g){
   if(g.rico.rubro) mas(String(g.rico.rubro).trim()); String(g.rico.resumen||'').split(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/).forEach(mas);
   const caen=w=>{ const n=norm(w); return S.ofertas.filter(x=>x._t.indexOf(n)!==-1).length; };
   const chip=w=>'<button class="pill" data-w="'+esc(w)+'">'+esc(w)+' <b>×'+caen(w)+'</b></button>';
-  const m=abrirModal('<h3>Bloquear palabra</h3><p>Elige una o más. El bloqueo se aplica al título de los avisos futuros. El número es cuántos avisos de la bandeja la tienen hoy en el título.</p>'+
+  const m=abrirModal('<h3>Ocultar palabra</h3><p>Elige una o más. Pasan a la lista Inactivo (Ajustes → Categorías por cargo): los avisos futuros que la tengan en el título quedan ocultos hasta que la saques de esa lista. El número es cuántos avisos de la bandeja la tienen hoy en el título.</p>'+
     '<div class="lbl">Del título</div><div class="ops">'+(del.length?del.map(chip).join(''):'El título no tiene palabras útiles.')+'</div>'+
     (otras.length?'<div class="lbl">Del rubro y el resumen</div><div class="ops">'+otras.slice(0,14).map(chip).join('')+'</div>':'')+
-    '<input type="text" id="otraPalabra" placeholder="Otra palabra o frase (opcional)"><div class="pie"><button class="btn" data-m="no">Cancelar</button><button class="btn pri" data-m="si" disabled>Bloquear</button></div>');
+    '<input type="text" id="otraPalabra" placeholder="Otra palabra o frase (opcional)"><div class="pie"><button class="btn" data-m="no">Cancelar</button><button class="btn pri" data-m="si" disabled>Ocultar</button></div>');
   const sel=new Set(), okB=$('[data-m="si"]',m), otra=$('#otraPalabra',m);
-  const ref=()=>{ const n=sel.size+(otra.value.trim()?1:0); okB.disabled=n===0; okB.textContent=n>1?'Bloquear '+n+' palabras':'Bloquear'; };
+  const ref=()=>{ const n=sel.size+(otra.value.trim()?1:0); okB.disabled=n===0; okB.textContent=n>1?'Ocultar '+n+' palabras':'Ocultar'; };
   otra.oninput=ref;
   m.onclick=async e=>{
     const w=e.target.closest('[data-w]'); if(w){ const k=w.dataset.w; if(sel.has(k)){ sel.delete(k); w.classList.remove('on'); } else { sel.add(k); w.classList.add('on'); } ref(); return; }
@@ -1149,10 +1189,70 @@ function bloquearPalabra(g){
     okB.disabled=true; okB.textContent='…';
     try{ for(const p of lista) await api(P(o,{action:'bloquearPalabra',palabra:p}));
       cerrarModal(); const ids=idsVisibles(); quitar([o]); alOcultas(o,'Palabra bloqueada: '+lista[0]); trasQuitar(ids,g.id); cargarPerfil(false);
-      toastDeshacer(lista.length>1?'Palabras bloqueadas: '+lista.join(', '):'Palabra bloqueada: '+lista[0],async()=>{
+      toastDeshacer((lista.length>1?'Pasaron a Inactivo: '+lista.join(', '):'Pasó a Inactivo: '+lista[0])+' (aviso oculto)',async()=>{
         for(const p of lista) await api({action:'desbloquearPalabra',palabra:p}); await api(P(o,{action:'rescatar'})); deOcultas(o); devolver([o]); construir(); render(); cargarPerfil(false); cargarOfertas(); });
     }catch(err){ toast('No se pudo: '+(err.message||err)); ref(); }
   };
+}
+/* ---------- Categoría del cargo (botones de Telegram y detalle del aviso) ---------- */
+/* Guarda Relevante y Quizás (hoja Perfil) y, si cambió, Inactivo (hoja Filtros → Cargo) en una sola llamada. */
+async function guardarListasCat(L,conInactivo){
+  const body={token:token(),action:'guardarPerfil',datos:{cat_relevante:L.relevante,cat_quizas:L.quizas}};
+  if(conInactivo) body.filtros={cargos:L.bloquear};
+  const res=await fetch(BRIDGE_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+  const r=await res.json(); if(!r||r.ok===false) throw new Error((r&&r.error)||'error'); return r;
+}
+function moverCargo(g,destino){
+  const a=g.main, hoy=catDe(a.titulo,catL());
+  const sug=(hoy.frase&&nCat(hoy.frase).trim().split(' ').length>=2)?hoy.frase:(fraseSugerida(a.titulo)||hoy.frase||'');
+  let dest=CAT_NOM[destino]?destino:'';
+  const m=abrirModal('<h3>Categoría del cargo</h3><p>'+esc(a.titulo||'(sin título)')+(a.empresa?' — '+esc(a.empresa):'')+'<br>Hoy: '+
+    (hoy.cat?'<b>'+CAT_NOM[hoy.cat]+'</b> (por «'+esc(hoy.frase)+'»)':'<b>sin lista</b> (nunca llega como alerta inmediata)')+'.</p>'+
+    '<div class="lbl">Frase del cargo · vale para todos los avisos que la tengan en el título</div><input type="text" id="catFrase" value="'+esc(sug)+'" autocomplete="off">'+
+    '<div class="ops">'+['relevante','quizas','bloquear'].map(c=>'<button class="pill'+(c===dest?' on':'')+'" data-c="'+c+'">'+CAT_NOM[c]+'</button>').join('')+'</div>'+
+    '<p id="catQue"></p><div class="pie"><button class="btn" data-m="no">Cancelar</button><button class="btn pri" data-m="si">Guardar</button></div>');
+  const inp=$('#catFrase',m), okB=$('[data-m="si"]',m), que=$('#catQue',m);
+  const ref=()=>{ const f=nCat(inp.value), valida=f.trim().length>=2;
+    const n=valida?(S.ofertas||[]).filter(x=>nCat(x.titulo).indexOf(f)>=0).length:0;
+    que.textContent=(dest?CAT_NOM[dest]+': '+CAT_QUE[dest]+'. ':'Elige la lista. ')+(valida?'Hoy hay '+n+' '+pl(n,'aviso','avisos')+' en tu bandeja con «'+inp.value.trim()+'» en el título.':'Escribe el cargo.');
+    okB.disabled=!dest||!valida; okB.textContent=dest?'Pasar a '+CAT_NOM[dest]:'Guardar'; };
+  inp.oninput=ref; ref();
+  m.onclick=async e=>{
+    const c=e.target.closest('[data-c]'); if(c){ dest=c.dataset.c; $$('[data-c]',m).forEach(x=>x.classList.toggle('on',x===c)); ref(); return; }
+    const b=e.target.closest('[data-m]'); if(!b){ if(e.target===m) cerrarModal(); return; }
+    if(b.dataset.m==='no'){ cerrarModal(); return; }
+    const frase=inp.value.trim().replace(/\s+/g,' ').toLowerCase(); if(nCat(frase).trim().length<2||!dest) return;
+    okB.disabled=true; okB.textContent='Guardando…';
+    try{ await guardarCategoria(g,frase,dest); cerrarModal(); }
+    catch(err){ toast('No se pudo guardar: '+(err.message||err)); ref(); }
+  };
+}
+async function guardarCategoria(g,frase,dest){
+  const f=nCat(frase), fuera=x=>nCat(x)!==f, MOT='Cargo inactivo: '+frase;
+  // Listas frescas del puente, para no pisar lo que se haya cambiado desde otro dispositivo.
+  const r=await api({action:'perfil'}); const p=r.perfil||{}, fl=r.filtros||{};
+  const L=catListas(p,fl), antes={relevante:L.relevante.slice(),quizas:L.quizas.slice(),bloquear:L.bloquear.slice()};
+  L.relevante=L.relevante.filter(fuera); L.quizas=L.quizas.filter(fuera); L.bloquear=L.bloquear.filter(fuera);
+  L[dest].push(frase);
+  const cambiaInactivo=L.bloquear.join('\n')!==antes.bloquear.join('\n');
+  const cambiaListas=cambiaInactivo||p.cat_relevante==null||p.cat_quizas==null||L.relevante.join('\n')!==antes.relevante.join('\n')||L.quizas.join('\n')!==antes.quizas.join('\n');
+  if(cambiaListas) await guardarListasCat(L,cambiaInactivo);
+  S.perfil=Object.assign({},p,{cat_relevante:L.relevante,cat_quizas:L.quizas}); S.filtros=Object.assign({},fl,{cargos:L.bloquear});
+  const ocultos=[];
+  if(dest==='bloquear'){
+    for(const x of g.items){ try{ await api(P(x,{action:'descartar',motivo:MOT})); ocultos.push(x); }catch(e){} }
+    const ids=idsVisibles(); quitar(ocultos); ocultos.forEach(x=>alOcultas(x,MOT)); trasQuitar(ids,g.id);
+  }
+  Cache.set('perfil',{perfil:S.perfil,filtros:S.filtros}); construir(); render();
+  const mas=(S.ofertas||[]).filter(x=>nCat(x.titulo).indexOf(f)>=0).length;
+  const msg='«'+frase+'» quedó en '+CAT_NOM[dest]+(dest==='bloquear'?(mas?'. Quedan '+mas+' '+pl(mas,'aviso','avisos')+' con esa frase en la bandeja: «Reprocesar» en Ajustes los oculta':''):'. Claude lo usa desde su próxima revisión');
+  toastDeshacer(msg,async()=>{
+    if(cambiaListas) await guardarListasCat(antes,cambiaInactivo);
+    for(const x of ocultos){ await api(P(x,{action:'rescatar'})); deOcultas(x); }
+    if(ocultos.length) devolver(ocultos);
+    S.perfil=Object.assign({},S.perfil,{cat_relevante:antes.relevante,cat_quizas:antes.quizas}); S.filtros=Object.assign({},S.filtros,{cargos:antes.bloquear});
+    construir(); render(); cargarPerfil(false); if(ocultos.length) cargarOfertas();
+  });
 }
 async function preparar(g,b){
   const o=g.rico; if(o.preparar==='listo'){ toast('El borrador ya está en el detalle.'); return; }
@@ -1180,7 +1280,7 @@ async function rescatar(b){
   catch(e){ b.disabled=false; toast('No se pudo rescatar: '+(e.message||e)); }
 }
 async function reprocesar(b){
-  if(!await confirmar('Reprocesar ofertas','Aplica las palabras, las empresas bloqueadas y la renta mínima a toda la bandeja. Lo que caiga va a Ocultas, con motivo, y se puede rescatar.','Reprocesar')) return;
+  if(!await confirmar('Reprocesar ofertas','Aplica la lista Inactivo, las empresas excluidas y la renta mínima a toda la bandeja. Lo que caiga va a Ocultas, con motivo, y se puede rescatar.','Reprocesar')) return;
   const t=b.textContent; b.disabled=true; b.textContent='Reprocesando…';
   try{ const r=await api({action:'reprocesar'}), n=r.movidas||0;
     if(!n) toast('Nada que ocultar: '+r.palabras+' palabras, '+r.empresas+' empresas, mínimo '+(r.minimo||'sin mínimo'));
@@ -1221,13 +1321,15 @@ const sinHash=()=>{ if(location.hash){ try{ history.replaceState(null,'',locatio
 function soltarHistorial(){ if(history.state&&history.state.kr){ cerrando=true; history.back(); } else sinHash(); }
 function cerrarDetalle(){ S.sel=null; render(); soltarHistorial(); }
 const hashKey=()=>{ const m=location.hash.match(/^#o=([^&]+)/); try{ return m?decodeURIComponent(m[1]):''; }catch(e){ return ''; } };
-/* Botones «Postulé» / «No me interesa» de las alertas de Telegram: #o=<clave>&a=postule|nomeinteresa.
-   Abren el aviso y piden un toque de confirmación; después se quita la acción del link. */
-const hashAccion=()=>{ const m=location.hash.match(/&a=(postule|nomeinteresa)(?:&|$)/); return m?m[1]:''; };
+/* Botones de las alertas de Telegram: #o=<clave>&a=relevante|quizas|inactivo abren el aviso con su cargo listo
+   para pasarlo a esa lista. Los de antes (&a=postule|nomeinteresa) siguen funcionando. Abren el aviso y piden
+   confirmar; después se quita la acción del link. */
+const hashAccion=()=>{ const m=location.hash.match(/&a=(postule|nomeinteresa|relevante|quizas|inactivo|bloquear)(?:&|$)/); return m?(m[1]==='inactivo'?'bloquear':m[1]):''; };
 let accionHecha='';
 function quitarAccion(k){ try{ history.replaceState(history.state,'','#o='+encodeURIComponent(k)); }catch(e){} }
 async function accionDesdeLink(g,acc){
   const a=g.main, nom=(a.titulo||'Este aviso')+(a.empresa?' — '+a.empresa:'');
+  if(CAT_NOM[acc]){ moverCargo(g,acc); return; }
   if(acc==='postule'){ if(await confirmar('¿Marcar como postulada?',nom+'. Pasa a Seguimiento y la mejora continua lo cuenta como postulación.','Sí, postulé')) postularGrupo(g); }
   else if(await confirmar('¿Ocultar este aviso?',nom+'. Queda en Ocultas con el motivo «No me interesa» y la mejora continua aprende de eso.','Ocultar')) ocultarGrupo(g,'No me interesa (Telegram)');
 }
@@ -1237,7 +1339,7 @@ function abrirPorHash(){
   if(nueva){ accionHecha=location.hash; quitarAccion(k); }
   const g=S.grupos.find(x=>x.items.some(o=>o._k===k));
   if(g){ if(S.sel!==g.id||S.vista!=='bandeja'){ S.vista='bandeja'; S.sel=g.id; render(); } if(nueva) accionDesdeLink(g,acc); }
-  else if(nueva){ toast(acc==='postule'?'Ese aviso ya no está en la bandeja: quizás ya lo marcaste. Míralo en Seguimiento.':'Ese aviso ya no está en la bandeja: quizás ya lo ocultaste. Míralo en Ocultas.'); }
+  else if(nueva){ toast(CAT_NOM[acc]?'Ese aviso ya no está en la bandeja. Cambia su cargo en Ajustes → Categorías por cargo.':acc==='postule'?'Ese aviso ya no está en la bandeja: quizás ya lo marcaste. Míralo en Seguimiento.':'Ese aviso ya no está en la bandeja: quizás ya lo ocultaste. Míralo en Ocultas.'); }
   else if(!S.avisoHash&&!S.sel){ S.avisoHash=true; S.q=k; $('#buscar').value=k; render(); toast('Ese aviso ya no está en la bandeja. Mira «También en» para ver si quedó en Seguimiento u Ocultas.'); }
 }
 window.addEventListener('popstate',()=>{
@@ -1253,6 +1355,7 @@ function actuar(act,b){
     case 'ocultar': if(g) ocultarGrupo(g,''); break;
     case 'empresa': if(g) bloquearEmpresa(g); break;
     case 'palabra': if(g) bloquearPalabra(g); break;
+    case 'categoria': if(g) moverCargo(g,''); break;
     case 'preparar': if(g) preparar(g,b); break;
     case 'copiar': { const el=document.getElementById(b.dataset.de); copiar(el?el.textContent:'','Borrador copiado'); break; }
     case 'copiarTxt': copiar(b.dataset.txt,'Pedido copiado: pégalo en tu conversación con Claude'); break;

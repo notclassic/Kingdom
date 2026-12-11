@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Kingdom · Recruitment</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M9.5%203h5l-1.4%203.2h-2.2L9.5%203zm1.4%204.2h2.2l2.9%2010.2L12%2021.5%208%2017.4l2.9-10.2z%22%20fill%3D%22%2314161c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M9.5%203h5l-1.4%203.2h-2.2L9.5%203zm1.4%204.2h2.2l2.9%2010.2L12%2021.5%208%2017.4l2.9-10.2z%22%20fill%3D%22%2314161c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#ffffff; --ink:#14161c; --ink-2:#4b5260; --muted:#8b91a0;
+    --line:#e5e7ec; --line-2:#eef0f4; --accent:#14161c;
+    --green:#0f7a45; --red:#c0392b;
+    --li:#175cd3; --ind:#6d28d9; --tra:#0f8a4d; --lab:#b02aa0;
+    --sans:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:"Space Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --tap:50px; --r:12px;
+    --surface:#ffffff; --tabs-bg:#eaecf1; --toast-bg:#14161c; --toast-ink:#fff;
+  }
+  /* ---------- MODO OSCURO (botón corbata) ---------- */
+  html[data-theme="dark"]{
+    --bg:#0f1115; --card:#171a21; --surface:#171a21; --ink:#e8eaf0; --ink-2:#b4bac8; --muted:#7c8391;
+    --line:#262a34; --line-2:#1e222b; --accent:#e8eaf0; --tabs-bg:#1c2028;
+    --toast-bg:#e8eaf0; --toast-ink:#14161c;
+    --li:#4d8ff0; --ind:#9b6bff; --tra:#3ec47a; --lab:#d75fc7;
+    color-scheme:dark;
+  }
+  html[data-theme="dark"] .card.o-linkedin  {background:#141a26; border-color:#1f2b3f;}
+  html[data-theme="dark"] .card.o-indeed    {background:#181528; border-color:#2b2442;}
+  html[data-theme="dark"] .card.o-trabajando{background:#12201a; border-color:#1d3328;}
+  html[data-theme="dark"] .card.o-laborum   {background:#1f1526; border-color:#35223f;}
+  html[data-theme="dark"] .tab.active{box-shadow:none;}
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans);
+    font-size:16px; line-height:1.45; -webkit-font-smoothing:antialiased; text-wrap:pretty;
+  }
+  a{color:var(--ink);}
+  a:hover{color:var(--ink-2);}
+
+  /* ---------- Barra superior ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:20; background:var(--surface);
+    border-bottom:1px solid var(--line);
+    padding:calc(12px + env(safe-area-inset-top)) 16px 12px;
+  }
+  .topbar-inner{max-width:1180px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  .brand h1{
+    font-size:1.22rem; margin:0; font-weight:600; letter-spacing:-.035em; line-height:1.1;
+  }
+  .brand .sub{
+    font-family:var(--mono); font-size:.6rem; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--muted); margin-top:5px;
+  }
+  .head-actions{display:flex; align-items:center; gap:8px; flex-shrink:0;}
+  .head-actions a{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    min-height:40px; min-width:40px; padding:0 12px; border-radius:11px;
+    font-size:.82rem; font-weight:500; text-decoration:none; color:var(--ink-2);
+    background:var(--surface); border:1px solid var(--line); transition:background .15s,border-color .15s;
+  }
+  .head-actions a:active{background:var(--bg);}
+  .head-actions .icon-btn{
+    display:inline-flex; align-items:center; justify-content:center; min-height:40px; min-width:40px; padding:0 10px;
+    border-radius:11px; font-family:var(--sans); font-size:1.05rem; font-weight:600; cursor:pointer;
+    color:var(--ink-2); background:var(--surface); border:1px solid var(--line);
+  }
+  .head-actions .icon-btn:disabled{opacity:.5; cursor:default;}
+  .head-actions .icon-btn.girando{animation:spin 1s linear infinite;}
+  .xls{color:var(--tra) !important;}
+  .theme-btn{
+    display:inline-flex; align-items:center; justify-content:center;
+    height:56px; padding:0 4px; border-radius:12px; line-height:0;
+    background:transparent; border:none; cursor:pointer;
+    transition:transform .15s, opacity .15s; flex-shrink:0;
+  }
+  .theme-btn:hover{opacity:.8;}
+  .theme-btn:active{transform:scale(.94);}
+  .theme-btn .tie{display:block; color:var(--ink);}
+  .theme-btn:hover .tie{color:var(--ink-2);}
+
+  .wrap{max-width:1180px; margin:0 auto; padding:16px 16px calc(48px + env(safe-area-inset-bottom));}
+
+  /* ---------- Pestañas ---------- */
+  .tabs{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:2px;
+    background:var(--tabs-bg); padding:3px; border-radius:13px; margin-bottom:10px;
+  }
+  .tab{
+    min-height:44px; padding:6px 4px; border:none; background:transparent; cursor:pointer;
+    font-family:var(--sans); font-size:.88rem; font-weight:500; color:var(--ink-2);
+    border-radius:10px; display:flex; align-items:center; justify-content:center; gap:5px;
+    line-height:1.15; letter-spacing:-.01em; transition:background .18s, color .18s;
+  }
+  .tab.active{background:var(--surface); color:var(--ink); font-weight:600; box-shadow:0 1px 2px rgba(20,22,28,.06);}
+  .tab .count{font-family:var(--mono); font-size:.7rem; font-weight:400; color:var(--muted);}
+  .tab.active .count{color:var(--ink-2);}
+
+  /* ---------- Buscador + filtro ---------- */
+  .toolbar{display:flex; gap:8px; align-items:stretch; margin-bottom:18px; flex-wrap:wrap;}
+  .toolbar input, .toolbar select{
+    font-family:var(--sans); font-size:1rem; min-height:46px; padding:0 14px; width:100%;
+    border:1px solid var(--line); border-radius:var(--r); background:var(--surface); color:var(--ink);
+    outline:none; appearance:none; -webkit-appearance:none;
+  }
+  .toolbar input{flex:1 1 100%; min-width:0;}
+  .toolbar input::placeholder{color:var(--muted);}
+  .toolbar select{
+    flex:1 1 0; min-width:0; max-width:none; font-size:.82rem; font-weight:500; color:var(--ink-2);
+    padding:0 26px 0 10px; text-overflow:ellipsis; white-space:nowrap; overflow:hidden;
+    background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 14px) 21px, calc(100% - 9px) 21px;
+    background-size:5px 5px,5px 5px; background-repeat:no-repeat;
+  }
+  .toolbar input:focus, .toolbar select:focus{border-color:var(--ink); }
+
+  /* ---------- Tarjetas ---------- */
+  .card{
+    position:relative; background:var(--card); border:1px solid var(--line);
+    border-radius:14px; padding:16px; margin-bottom:10px; overflow:hidden;
+    transition:border-color .15s;
+  }
+  .card::before{content:""; display:none;}
+  .card.o-linkedin::before{background:var(--li);}
+  .card.o-indeed::before{background:var(--ind);}
+  .card.o-trabajando::before{background:var(--tra);}
+  .card.o-laborum::before{background:var(--lab);}
+
+  .card .top{display:block;}
+  .card .title{font-size:1.05rem; font-weight:600; line-height:1.3; margin:0; letter-spacing:-.022em;}
+  .card .title a{color:var(--ink); text-decoration:none;}
+  .card .title a::after{content:" ↗"; font-size:.78em; color:var(--muted); font-weight:400;}
+  .card .company{font-size:.92rem; color:var(--ink-2); margin-top:5px;}
+  .card .loc{font-size:.84rem; color:var(--muted); margin-top:2px;}
+  .card .meta{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:12px;}
+  .chip{
+    font-family:var(--mono); font-size:.66rem; letter-spacing:.08em; text-transform:uppercase;
+    padding:5px 9px; border-radius:7px; background:var(--line-2); color:var(--ink-2); white-space:nowrap;
+  }
+  .chip.src-linkedin, .chip.src-indeed, .chip.src-trabajando, .chip.src-laborum{
+    color:#fff; font-weight:700; padding:0 10px;
+    min-width:104px; height:24px; display:inline-flex; align-items:center; justify-content:center;
+  }
+  .chip.src-linkedin{background:var(--li);}
+  .chip.src-indeed{background:var(--ind);}
+  .chip.src-trabajando{background:var(--tra);}
+  .chip.src-laborum{background:var(--lab);}
+  .chip.date{background:transparent; color:var(--muted); padding-left:0;}
+  .chip.reason{background:#fdeeee; color:var(--red);}
+  .chip.seen{background:#fff4d6; color:#8a5a00; border:1px solid #f0d28a;}
+  .estado-sel{font:inherit; font-size:12px; padding:5px 8px; border-radius:8px; border:1px solid var(--line,#ddd); background:#fff; margin-left:auto;}
+  .estado-sel.contacto,.estado-sel.entrevista,.estado-sel.oferta{border-color:#2e7d32; color:#2e7d32;}
+  .estado-sel.rechazo{border-color:var(--red); color:var(--red);}
+  .estado-sel.sin_respuesta{border-color:#8a5a00; color:#8a5a00;}
+  .chip.applied{background:#e6f5ec; color:var(--tra);}
+
+  /* ---------- Acciones ---------- */
+  .actions{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px;}
+  .actions .btn{min-height:50px; font-size:.95rem; font-weight:600;}
+  .actions:empty{display:none; margin:0;}
+  .btn{
+    font-family:var(--sans); font-size:.88rem; font-weight:500; letter-spacing:-.01em;
+    min-height:var(--tap); padding:8px 10px; border-radius:11px; cursor:pointer;
+    border:1px solid var(--line); background:var(--surface); color:var(--ink-2);
+    display:flex; align-items:center; justify-content:center; gap:6px; text-align:center; line-height:1.2;
+    transition:background .15s, border-color .15s, transform .1s;
+  }
+  .btn:active{transform:scale(.985); background:var(--bg);}
+  .btn::before{font-size:1.02em; line-height:1; color:var(--muted); flex:0 0 auto;}
+  .btn.open, .btn.discard, .btn.block, .btn.rescue, .btn.apply{
+    color:var(--ink-2); background:var(--surface); border-color:var(--line); font-weight:500;
+  }
+  .btn.discard::before{content:"\2715";}
+  .btn.block::before{content:"\2298";}
+  .btn.rescue::before{content:"\21BA";}
+  .btn.open::before{content:"\2197";}
+  .btn.apply::before{content:"\2713";}
+  .btn:disabled{opacity:.45; cursor:default;}
+
+  /* ---------- Estados ---------- */
+  .state{
+    text-align:center; padding:56px 20px; color:var(--muted); font-size:.92rem;
+    background:var(--surface); border:1px solid var(--line); border-radius:14px;
+  }
+  .state .big{font-size:1.6rem; margin-bottom:8px; opacity:.7;}
+  .state .btn{display:inline-flex; margin:14px auto 0; min-width:150px;}
+  .spinner{
+    width:22px;height:22px;border:2px solid var(--line);border-top-color:var(--ink);
+    border-radius:50%; animation:spin .8s linear infinite; margin:0 auto 14px;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* ---------- Config (token) ---------- */
+  .config{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:22px; max-width:420px; margin:30px auto;}
+  .config h2{margin:0 0 6px; font-size:1.05rem; font-weight:600; letter-spacing:-.02em;}
+  .config p{font-size:.88rem; color:var(--muted); margin:0 0 14px;}
+  .config input{width:100%; min-height:46px; padding:0 14px; border:1px solid var(--line);
+                border-radius:var(--r); font-size:1rem; outline:none; margin-bottom:12px; font-family:var(--sans);}
+  .config input:focus{border-color:var(--ink);}
+  .config button{width:100%; min-height:var(--tap); border:none; border-radius:11px; background:var(--ink);
+                 color:#fff; font-size:.95rem; font-weight:600; cursor:pointer; font-family:var(--sans);}
+  .config .err{color:var(--red); font-size:.85rem; margin-bottom:10px;}
+
+  /* ---------- Tarjeta enriquecida (radar + IA) ---------- */
+  .score{
+    font-family:var(--mono); font-size:.72rem; font-weight:700; letter-spacing:.04em;
+    padding:4px 8px; border-radius:7px; color:#fff; background:var(--muted); white-space:nowrap;
+  }
+  .score.alto{background:var(--green);} .score.medio{background:#b7791f;} .score.bajo{background:#8b91a0;}
+  .card .info{display:flex; flex-wrap:wrap; gap:6px 10px; margin-top:8px; font-size:.86rem; color:var(--ink-2);}
+  .card .info span::before{content:"· "; color:var(--muted);} .card .info span:first-child::before{content:"";}
+  .card .resumen{font-size:.9rem; color:var(--ink); margin-top:10px; line-height:1.4;}
+  .card details{margin-top:8px;}
+  .card details summary{cursor:pointer; font-size:.84rem; color:var(--muted); list-style:none; user-select:none;}
+  .card details summary::-webkit-details-marker{display:none;}
+  .card details summary::after{content:" ▾";} .card details[open] summary::after{content:" ▴";}
+  .card .req{margin:8px 0 0; padding-left:18px; font-size:.86rem; color:var(--ink-2);}
+  .card .req li{margin:2px 0;}
+  .card .ia{font-size:.84rem; color:var(--ink-2); margin-top:8px; padding:10px 12px; background:var(--line-2); border-radius:10px; line-height:1.4;}
+  .card .ia b{color:var(--ink);}
+  @media (min-width:680px){ .card .info, .card .resumen, .card details{flex-basis:100%;} }
+
+  .card .borrador{white-space:pre-wrap; font-size:.86rem; line-height:1.45; color:var(--ink); background:var(--surface);
+    border:1px solid var(--line); border-radius:10px; padding:12px; margin-top:8px; max-height:420px; overflow:auto;}
+  .card .desc{white-space:pre-wrap; font-size:.84rem; color:var(--ink-2); margin-top:8px; max-height:260px; overflow:auto;}
+  .btn.prep::before{content:"\270E";}
+  .btn.prep.listo{border-color:var(--green); color:var(--green);}
+  .btn.prep.pedido{opacity:.7;}
+
+  /* ---------- Pestaña Perfil ---------- */
+  .tabs{grid-template-columns:repeat(4,1fr);}
+  .perfil{max-width:900px; margin:0 auto;}
+  .perfil .sec{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:12px;}
+  .perfil h3{margin:0 0 4px; font-size:1rem; font-weight:600; letter-spacing:-.02em;}
+  .perfil .hint{font-size:.82rem; color:var(--muted); margin:0 0 10px;}
+  .perfil label{display:block; font-size:.8rem; color:var(--ink-2); margin:10px 0 4px; font-weight:500;}
+  .perfil textarea, .perfil input{
+    width:100%; font-family:var(--sans); font-size:.92rem; padding:10px 12px;
+    border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); outline:none;
+  }
+  .perfil textarea{min-height:96px; resize:vertical; line-height:1.4;}
+  .perfil textarea.alta{min-height:180px;}
+  .perfil textarea:focus, .perfil input:focus{border-color:var(--ink);}
+  .perfil .fila{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .perfil .barra{position:sticky; bottom:calc(10px + env(safe-area-inset-bottom)); display:flex; gap:10px; margin-top:6px;}
+  .perfil .barra .btn{flex:1; background:var(--ink); color:#fff; border-color:var(--ink);}
+  .perfil .barra .btn.sec2{background:var(--surface); color:var(--ink-2); border-color:var(--line);}
+  .perfil .estado{font-family:var(--mono); font-size:.7rem; color:var(--muted); margin:6px 0 0;}
+  @media (max-width:679px){ .perfil .fila{grid-template-columns:1fr;} .tab{font-size:.78rem;} }
+
+  /* ---------- Modal bloquear palabra ---------- */
+  .modal-bg{position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:50; display:flex; align-items:flex-end; justify-content:center; padding:16px;}
+  .modal{background:var(--card); color:var(--ink); border-radius:16px; padding:18px; width:100%; max-width:520px; box-shadow:0 12px 40px rgba(0,0,0,.25);}
+  .modal h3{margin:0 0 6px; font-size:1.05rem;}
+  .modal .sub{color:var(--muted); font-size:.85rem; margin:0 0 12px; line-height:1.4;}
+  .wchips{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;}
+  .wlbl{font-family:var(--mono); font-size:.68rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:2px 0 6px;}
+  .modal .wchips{max-height:40vh; overflow-y:auto;}
+  .wchip{font-family:var(--sans); font-size:.92rem; padding:9px 12px; min-height:42px; border-radius:10px; cursor:pointer;
+    border:1px solid var(--line); background:var(--surface); color:var(--ink);}
+  .wchip span{font-family:var(--mono); font-size:.7rem; color:var(--muted); margin-left:4px;}
+  .wchip.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .wchip.on span{color:#fff; opacity:.75;}
+  .wotra{width:100%; box-sizing:border-box; font-family:var(--sans); font-size:.95rem; padding:11px 12px; border-radius:10px;
+    border:1px solid var(--line); background:var(--surface); color:var(--ink); margin-bottom:12px;}
+  .wbar{display:flex; gap:10px;}
+  .wbar .btn{flex:1; background:var(--ink); color:#fff; border-color:var(--ink); font-weight:600;}
+  .wbar .btn.sec2{background:var(--surface); color:var(--ink-2); border-color:var(--line);}
+  @media (min-width:680px){ .modal-bg{align-items:center;} }
+
+  /* ---------- Toast ---------- */
+  #toast{
+    position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom));
+    transform:translateX(-50%) translateY(16px);
+    background:var(--toast-bg); color:var(--toast-ink); padding:12px 18px; border-radius:11px;
+    font-size:.88rem; opacity:0; pointer-events:none; transition:.22s; z-index:100;
+    max-width:calc(100% - 32px); text-align:center;
+  }
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0); pointer-events:auto;}
+  #toast .undo{
+    margin-left:12px; padding:7px 14px; border-radius:8px; cursor:pointer; font-family:var(--sans);
+    font-size:.88rem; font-weight:700; border:1px solid var(--toast-ink); background:transparent; color:var(--toast-ink);
+  }
+  #toast .undo:disabled{opacity:.5;}
+
+  /* ---------- Pantalla grande ---------- */
+  @media (min-width:680px){
+    .topbar{padding:18px 24px;}
+    .brand h1{font-size:1.45rem;}
+    .wrap{padding:22px 24px 64px;}
+    /* pestañas y buscador centrados */
+    .tabs{max-width:560px; margin:0 auto 16px;}
+    .tab{font-size:.95rem; padding:11px 8px;}
+    .toolbar{max-width:960px; margin:0 auto 16px; flex-wrap:nowrap;}
+    .toolbar input{flex:1 1 240px; min-width:200px;}
+    .toolbar select{flex:0 0 190px; max-width:190px; font-size:.88rem; padding:0 32px 0 14px;
+      background-position:calc(100% - 18px) 21px, calc(100% - 13px) 21px;}
+    /* tarjetas: una sola fila arriba (cargo · empresa · origen · fecha),
+       botones centrados abajo */
+    .card{padding:20px 26px 18px; display:flex; flex-wrap:wrap; align-items:center; column-gap:16px; row-gap:6px;}
+    .card:hover{border-color:#d3d7df;}
+    .card .top{flex:1 1 auto; min-width:0; display:block;}
+    .card .top > div{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap;}
+    .card .title{font-size:1.15rem; margin:0;}
+    .card .title a:hover{color:var(--ink-2);}
+    .card .company{margin-top:0; font-size:1rem;}
+    .card .company::before{content:"·"; margin-right:10px; color:var(--muted);}
+    .card .loc{flex-basis:100%; margin-top:2px;}
+    /* origen y fecha a la derecha, en la misma fila */
+    .card .meta{margin-top:0; flex:0 0 auto; margin-left:auto;}
+    /* botones: fila completa, centrados y grandes */
+    .actions{flex-basis:100%; display:flex; justify-content:center; flex-wrap:wrap; gap:10px; max-width:none; margin-top:12px;}
+    .actions .btn{flex:0 0 auto; min-width:170px; padding:0 28px;}
+    .btn{min-height:48px; font-size:.98rem; font-weight:600;}
+    .btn:hover{background:var(--bg);}
+    .head-actions a:hover{background:var(--bg);}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <h1>Recruitment</h1>
+      <div class="sub">Ofertas filtradas</div>
+    </div>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Modo oscuro / claro" title="Tocar la corbata: cambiar tema claro/oscuro">
+      <svg class="tie" viewBox="0 0 24 24" width="52" height="52" aria-hidden="true">
+        <path d="M9.5 3h5l-1.4 3.2h-2.2L9.5 3zm1.4 4.2h2.2l2.9 10.2L12 21.5 8 17.4l2.9-10.2z" fill="currentColor"/>
+      </svg>
+    </button>
+    <div class="head-actions">
+      <button class="icon-btn" id="btnReprocesar" onclick="reprocesar(this)" title="Reprocesar: aplica palabras y empresas bloqueadas y la renta mínima a toda la lista" aria-label="Reprocesar ofertas">↻</button>
+      <a class="xls" href="https://docs.google.com/spreadsheets/d/1STE-3G5-6fNOTuJrOEUqGJ48UiAmXJTuPd8RvlUY7_o/edit" target="_blank" rel="noopener" aria-label="Abrir Excel">▦</a>
+      <a class="back" href="dashboard.html">← Kingdom</a>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- Panel -->
+  <div id="panel" style="display:none;">
+    <div class="tabs">
+      <button class="tab active" id="tabOfertas" onclick="setTab('ofertas')">
+        Ofertas <span class="count" id="cntOfertas"></span>
+      </button>
+      <button class="tab" id="tabPostuladas" onclick="setTab('postuladas')">
+        Postuladas <span class="count" id="cntPostuladas"></span>
+      </button>
+      <button class="tab" id="tabDescartadas" onclick="setTab('descartadas')">
+        Ocultas <span class="count" id="cntDescartadas"></span>
+      </button>
+      <button class="tab" id="tabPerfil" onclick="setTab('perfil')">Perfil</button>
+    </div>
+
+    <div class="toolbar">
+      <input id="search" type="text" inputmode="search" placeholder="Buscar título o empresa…" oninput="render()">
+      <select id="dias" onchange="cambiarDias()" title="Mostrar ofertas de los últimos…">
+        <option value="1">Hoy</option>
+        <option value="2">2 días</option>
+        <option value="3">3 días</option>
+        <option value="7">7 días</option>
+        <option value="15">15 días</option>
+      </select>
+      <select id="origen" onchange="render()">
+        <option value="todos">Origen: todos</option>
+      </select>
+      <select id="orden" onchange="render()" title="Orden">
+        <option value="fecha">Más nuevas</option>
+        <option value="ia">Mayor IA</option>
+        <option value="destacadas">Destacadas (IA ≥ 70)</option>
+      </select>
+    </div>
+
+    <div id="list"></div>
+
+    <!-- Pestaña Perfil: lo que el radar y la IA usan para buscar y puntuar -->
+    <div id="perfilPanel" class="perfil" style="display:none;">
+      <div class="sec">
+        <h3>Búsquedas del radar</h3>
+        <p class="hint">Una por línea: <b>portal | nombre | url</b>. Portales: chiletrabajos, trabajando, laborum. En Trabajando el radar ordena por fecha solo.</p>
+        <textarea id="pf_semillas" class="alta" spellcheck="false"></textarea>
+      </div>
+      <div class="sec">
+        <h3>Palabras que DEBE tener el título</h3>
+        <p class="hint">Una por línea. Si el título no contiene ninguna, la oferta se registra pero no te avisa. Acentos y mayúsculas no importan.</p>
+        <textarea id="pf_incluir"></textarea>
+        <h3 style="margin-top:14px">Palabras que descartan (hoja Filtros → Cargo)</h3>
+        <p class="hint">Es la misma lista que usa BuscaPegaBot para los correos. Una por línea.</p>
+        <textarea id="pf_cargos" class="alta"></textarea>
+        <h3 style="margin-top:14px">Empresas excluidas (hoja Filtros → Empresas)</h3>
+        <textarea id="pf_empresas" class="alta"></textarea>
+      </div>
+      <div class="sec">
+        <h3>Perfil para el puntaje IA</h3>
+        <p class="hint">La IA compara cada aviso contra esto. No descarta nada: solo puntúa y destaca. Listas: una por línea.</p>
+        <div class="fila">
+          <div><label>Renta líquida mínima (solo si el aviso la publica)</label><input id="pf_renta" type="number" inputmode="numeric"></div>
+          <div><label>Destacar en Telegram desde puntaje</label><input id="pf_destacar" type="number" inputmode="numeric" min="0" max="100"></div>
+        </div>
+        <div class="fila">
+          <div><label>Modalidad</label><input id="pf_modalidad"></div>
+          <div><label>Ubicación</label><input id="pf_ubicacion"></div>
+        </div>
+        <label>Cargos objetivo</label><textarea id="pf_cargos_objetivo"></textarea>
+        <label>Cargos descartados</label><textarea id="pf_cargos_descartados"></textarea>
+        <label>Rubros de interés</label><textarea id="pf_rubros_interes"></textarea>
+        <label>Rubros excluidos</label><textarea id="pf_rubros_excluidos"></textarea>
+        <label>Experiencia clave (una línea por hito)</label><textarea id="pf_experiencia_clave" class="alta"></textarea>
+        <label>Competencias</label><textarea id="pf_competencias"></textarea>
+        <label>Lo que NO tenés (para detectar excluyentes)</label><textarea id="pf_no_tiene"></textarea>
+        <label>Señales de alarma en un aviso</label><textarea id="pf_senales_alarma"></textarea>
+        <label>Señales positivas</label><textarea id="pf_senales_positivas"></textarea>
+        <div class="fila">
+          <div><label>Título profesional</label><input id="pf_titulo_profesional"></div>
+          <div><label>Años de experiencia</label><input id="pf_anios" type="number" inputmode="numeric"></div>
+        </div>
+        <label>Nivel actual</label><input id="pf_nivel_actual">
+        <label>Idiomas</label><input id="pf_idiomas">
+        <label>Herramientas</label><textarea id="pf_herramientas"></textarea>
+      </div>
+      <div class="barra">
+        <button class="btn" onclick="guardarPerfil()">Guardar</button>
+        <button class="btn sec2" onclick="cargarPerfil(true)">Recargar</button>
+        <button class="btn sec2" onclick="reprocesar(this)">↻ Reprocesar ofertas</button>
+      </div>
+      <p class="estado" id="pf_estado"></p>
+    </div>
+  </div>
+
+  <!-- Carga inicial -->
+  <div id="loading" class="state">
+    <div class="spinner"></div>
+    Conectando con tus ofertas…
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ===================== CONFIG ===================== */
+const BRIDGE_URL = 'https://script.google.com/macros/s/AKfycbxUIvu79-4qAldjkVG-vZIziF9QYkwy9ho8cQlYawavG_YXCqXlAriiG2Ixhpc86geG/exec';
+const TOKEN_KEY  = 'kingdom_recruitment_token';
+const THEME_KEY  = 'kingdom_recruitment_theme';
+// Tema: se aplica antes de pintar para no parpadear.
+(function(){
+  try{
+    const t = localStorage.getItem(THEME_KEY);
+    if(t==='dark') document.documentElement.setAttribute('data-theme','dark');
+  }catch(e){}
+})();
+function toggleTheme(){
+  const html = document.documentElement;
+  const dark = html.getAttribute('data-theme')==='dark';
+  if(dark) html.removeAttribute('data-theme'); else html.setAttribute('data-theme','dark');
+  try{ localStorage.setItem(THEME_KEY, dark ? 'light' : 'dark'); }catch(e){}
+}
+
+/* ===================== ESTADO ===================== */
+let TOKEN = 'Kingdom_popom';   // token fijo: entrás directo desde cualquier dispositivo
+const estado = { listado:[], totalOfertas:null, hayMas:false, descartadas:null, descCargando:false, postuladas:null, postCargando:false, tab:'ofertas' };
+
+/* ===== ID interno por oferta (para identificarla aunque no tenga link) ===== */
+let _idSeq = 1;
+function asignarIds(arr){ (arr||[]).forEach(o=>{ if(o && o._id==null) o._id = _idSeq++; }); }
+// Arma los parámetros que van al puente: link + título + empresa + ubicación,
+// así el puente puede encontrar la oferta aunque el link esté vacío.
+function paramsDe(o, extra){
+  return Object.assign({
+    link: o.link || '',
+    titulo: o.titulo || '',
+    empresa: o.empresa || '',
+    ubicacion: o.ubicacion || ''
+  }, extra || {});
+}
+
+/* ===================== LLAMADAS AL PUENTE =====================
+   05-12-2026: primero se llama con fetch y SIN cookies de Google. Con más de una
+   cuenta de Google abierta en el navegador, Google redirige la llamada con cookies
+   a /macros/u/1/ y responde "No se puede abrir el archivo": el panel quedaba en
+   "No se pudo conectar con el puente". Sin cookies eso no pasa.
+   Solo si fetch no logra salir (red o bloqueo) se intenta como antes, con <script>. */
+function jsonp(params){
+  return puenteFetch(params).catch(err=>{
+    if(err && err.name==='TypeError') return jsonpScript(params);   // fetch no pudo salir
+    throw err;
+  });
+}
+function puenteFetch(params){
+  const all = Object.assign({}, params, { token:TOKEN });
+  const qs = Object.keys(all).map(k=> encodeURIComponent(k)+'='+encodeURIComponent(all[k])).join('&');
+  const ctrl = (typeof AbortController!=='undefined') ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(()=>ctrl.abort(), 90000) : null;
+  const opciones = { credentials:'omit', cache:'no-store' };
+  if(ctrl) opciones.signal = ctrl.signal;
+  return fetch(BRIDGE_URL + '?' + qs, opciones)
+    .then(res=>{
+      if(!res.ok) throw new Error('El puente respondió ' + res.status + '.');
+      return res.text();
+    })
+    .then(txt=>{
+      try{ return JSON.parse(txt); }
+      catch(e){ throw new Error('El puente no devolvió datos válidos.'); }
+    })
+    .catch(err=>{
+      if(err && err.name==='AbortError') throw new Error('timeout');
+      throw err;
+    })
+    .finally(()=>{ if(timer) clearTimeout(timer); });
+}
+/* JSONP (el método anterior): queda como respaldo. */
+function jsonpScript(params){
+  return new Promise((resolve, reject)=>{
+    const cb = 'cb_' + Math.random().toString(36).slice(2);
+    const s = document.createElement('script');
+    let done = false;
+    const timer = setTimeout(()=>{ if(!done){ cleanup(); reject(new Error('timeout')); } }, 90000);
+    function cleanup(){ done=true; clearTimeout(timer); delete window[cb]; if(s.parentNode) s.parentNode.removeChild(s); }
+    window[cb] = (data)=>{ cleanup(); resolve(data); };
+    const all = Object.assign({}, params, { token:TOKEN, callback:cb });
+    const qs = Object.keys(all).map(k=> encodeURIComponent(k)+'='+encodeURIComponent(all[k])).join('&');
+    s.src = BRIDGE_URL + '?' + qs;
+    s.onerror = ()=>{ cleanup(); reject(new Error('No se pudo conectar con el puente.')); };
+    document.body.appendChild(s);
+  });
+}
+
+/* ===================== INICIO ===================== */
+function init(){
+  cargar();
+}
+function mostrarConfig(err){
+  // Con token fijo no se usa, pero queda por compatibilidad si el token fuera inválido.
+  document.getElementById('loading').innerHTML =
+    '<div class="state"><div class="big">⚠️</div>'+(err||'Token inválido')+'</div>';
+}
+
+/* ===================== CARGAR DATOS ===================== */
+const DIAS_KEY = 'kingdom_recruitment_dias';
+const DIAS_DEFECTO = 3;   // por defecto, mostrar solo los últimos 3 días
+
+// Lee de localStorage el rango de días elegido; si no hay, usa el default.
+function diasElegidos(){
+  try{ const v = parseInt(localStorage.getItem(DIAS_KEY), 10); if(v>0) return v; }catch(e){}
+  return DIAS_DEFECTO;
+}
+// Al cambiar el menú, guarda la elección y recarga desde el puente.
+function cambiarDias(){
+  const sel = document.getElementById('dias');
+  const v = sel ? sel.value : String(DIAS_DEFECTO);
+  try{ localStorage.setItem(DIAS_KEY, v); }catch(e){}
+  cargar();
+}
+
+async function cargar(){
+  document.getElementById('loading').style.display='block';
+  document.getElementById('panel').style.display='none';
+  const dias = diasElegidos();
+  const selDias = document.getElementById('dias');
+  if(selDias) selDias.value = String(dias);
+  try{
+    // Solo las ofertas de los últimos N días, de la más nueva hacia atrás.
+    const r = await jsonp({ action:'ofertas', dias:dias });
+    if(!r || r.ok===false){
+      if(r && r.error==='token_invalido'){
+        mostrarConfig('El token del archivo no coincide con el del puente. Revisá que sean iguales.');
+        return;
+      }
+      throw new Error((r && r.error) || 'respuesta vacía');
+    }
+    estado.listado = r.listado || [];
+    asignarIds(estado.listado);
+    estado.totalOfertas = r.total != null ? r.total : estado.listado.length;
+    estado.descartadas = null;        // todavía no cargadas
+    estado.descCargando = false;
+    llenarOrigenes();
+    document.getElementById('loading').style.display='none';
+    document.getElementById('panel').style.display='block';
+    render();
+  }catch(err){
+    document.getElementById('loading').innerHTML =
+      '<div class="state"><div class="big">⚠️</div>No se pudieron cargar las ofertas.<br><small>'+
+      escapar(String(err.message||err))+'</small><br><br>'+
+      '<button class="btn" onclick="cargar()">Reintentar</button></div>';
+  }
+}
+
+function llenarOrigenes(){
+  const sel = document.getElementById('origen');
+  const set = new Set();
+  estado.listado.forEach(o=> o.origen && set.add(o.origen));
+  // limpiar menos la primera opción
+  sel.length = 1;
+  [...set].sort().forEach(o=>{
+    const opt = document.createElement('option'); opt.value=o;
+    opt.textContent = String(o).replace(/\s*\(gmail\)\s*/ig,' ').trim() || o;
+    sel.appendChild(opt);
+  });
+}
+
+/* ===================== PESTAÑAS ===================== */
+function setTab(t){
+  estado.tab = t;
+  document.getElementById('tabOfertas').classList.toggle('active', t==='ofertas');
+  document.getElementById('tabPostuladas').classList.toggle('active', t==='postuladas');
+  document.getElementById('tabDescartadas').classList.toggle('active', t==='descartadas');
+  document.getElementById('tabPerfil').classList.toggle('active', t==='perfil');
+  document.getElementById('origen').style.display = (t==='ofertas') ? '' : 'none';
+  document.getElementById('dias').style.display = (t==='ofertas') ? '' : 'none';
+  document.getElementById('orden').style.display = (t==='ofertas') ? '' : 'none';
+  document.getElementById('search').style.display = (t==='perfil') ? 'none' : '';
+  document.getElementById('perfilPanel').style.display = (t==='perfil') ? '' : 'none';
+  document.getElementById('list').style.display = (t==='perfil') ? 'none' : '';
+  if(t==='perfil'){ if(!estado.perfilCargado) cargarPerfil(false); return; }
+  // La primera vez que entrás a Descartadas o Postuladas, las traemos del puente.
+  if(t==='descartadas' && estado.descartadas===null && !estado.descCargando){
+    cargarDescartadas();
+    return;
+  }
+  if(t==='postuladas' && estado.postuladas===null && !estado.postCargando){
+    cargarPostuladas();
+    return;
+  }
+  render();
+}
+
+async function cargarPostuladas(){
+  estado.postCargando = true;
+  render();
+  try{
+    const r = await jsonp({ action:'postuladas' });
+    if(!r || r.ok===false) throw new Error((r && r.error) || 'error');
+    estado.postuladas = r.postuladas || [];
+    asignarIds(estado.postuladas);
+  }catch(err){
+    estado.postuladas = null;
+    toast('No se pudieron cargar las postuladas: '+(err.message||err));
+  }
+  estado.postCargando = false;
+  render();
+}
+
+async function cargarDescartadas(){
+  estado.descCargando = true;
+  render();  // muestra "cargando…"
+  try{
+    const r = await jsonp({ action:'descartadas' });
+    if(!r || r.ok===false) throw new Error((r && r.error) || 'error');
+    estado.descartadas = r.descartadas || [];
+    asignarIds(estado.descartadas);
+  }catch(err){
+    estado.descartadas = null;
+    toast('No se pudieron cargar las descartadas: '+(err.message||err));
+  }
+  estado.descCargando = false;
+  render();
+}
+
+/* ===================== PERFIL ===================== */
+const PF_LISTAS = ['incluir','cargos_objetivo','cargos_descartados','rubros_interes','rubros_excluidos',
+                   'experiencia_clave','competencias','no_tiene','senales_alarma','senales_positivas','herramientas'];
+const PF_TEXTOS = {renta:'renta_liquida_minima', destacar:'destacar_desde', modalidad:'modalidad', ubicacion:'ubicacion',
+                   titulo_profesional:'titulo_profesional', anios:'anios_experiencia', nivel_actual:'nivel_actual', idiomas:'idiomas'};
+function pfSet(id, v){ const el=document.getElementById('pf_'+id); if(el) el.value = (v==null?'':v); }
+function pfGet(id){ const el=document.getElementById('pf_'+id); return el ? el.value : ''; }
+function lineas(txt){ return String(txt||'').split('\n').map(s=>s.trim()).filter(Boolean); }
+
+async function cargarPerfil(forzar){
+  const est = document.getElementById('pf_estado');
+  est.textContent = 'Cargando…';
+  try{
+    const r = await jsonp({ action:'perfil' });
+    if(!r || r.ok===false) throw new Error((r && r.error) || 'error');
+    const p = r.perfil || {}, f = r.filtros || {};
+    PF_LISTAS.forEach(k=> pfSet(k, Array.isArray(p[k]) ? p[k].join('\n') : (p[k]||'')));
+    Object.keys(PF_TEXTOS).forEach(id=> pfSet(id, p[PF_TEXTOS[id]]));
+    const sem = Array.isArray(p.semillas) ? p.semillas : [];
+    pfSet('semillas', sem.map(s=> [s.portal||'', s.nombre||'', s.url||''].join(' | ')).join('\n'));
+    pfSet('cargos', (f.cargos||[]).join('\n'));
+    pfSet('empresas', (f.empresas||[]).join('\n'));
+    // Copia de lo cargado: al guardar, Filtros solo se escribe si lo editaste
+    // acá (si bloqueaste una palabra desde una oferta, no se pisa).
+    estado.pfFiltrosBase = { cargos: pfGet('cargos'), empresas: pfGet('empresas') };
+    estado.perfilCargado = true;
+    const vacio = Object.keys(p).length===0;
+    est.textContent = vacio
+      ? 'La hoja Perfil está vacía: el radar la llena con su config la próxima vez que corra, o completá acá y guardá.'
+      : 'Cargado desde la planilla · ' + (r.actualizado||'');
+  }catch(err){
+    est.textContent = 'No se pudo cargar: ' + (err.message||err);
+  }
+}
+
+async function guardarPerfil(){
+  const est = document.getElementById('pf_estado');
+  const datos = {};
+  PF_LISTAS.forEach(k=> datos[k] = lineas(pfGet(k)));
+  Object.keys(PF_TEXTOS).forEach(id=>{
+    const v = pfGet(id).trim();
+    datos[PF_TEXTOS[id]] = (id==='renta'||id==='destacar'||id==='anios') ? (v===''?'':Number(v)) : v;
+  });
+  datos.semillas = lineas(pfGet('semillas')).map(l=>{
+    const t = l.split('|').map(s=>s.trim());
+    const s = { portal:(t[0]||'').toLowerCase(), nombre:t[1]||'', url:t[2]||'' };
+    if(s.portal==='trabajando') s.clicks = ['Ordenar','Fecha más reciente'];
+    return s;
+  }).filter(s=> s.portal && s.url);
+  const base = estado.pfFiltrosBase || {};
+  const filtros = {};
+  if(pfGet('cargos')   !== base.cargos)   filtros.cargos   = lineas(pfGet('cargos'));
+  if(pfGet('empresas') !== base.empresas) filtros.empresas = lineas(pfGet('empresas'));
+  est.textContent = 'Guardando…';
+  try{
+    const res = await fetch(BRIDGE_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({ token:TOKEN, action:'guardarPerfil', datos:datos, filtros:filtros }) });
+    const r = await res.json();
+    if(!r || r.ok===false) throw new Error((r && r.error) || 'error');
+    est.textContent = 'Guardado · ' + (r.cuando||'') + ' · el radar lo toma en su próxima corrida (máx. 20 min).';
+    toast('Perfil guardado');
+    estado.pfFiltrosBase = { cargos: pfGet('cargos'), empresas: pfGet('empresas') };
+  }catch(err){
+    est.textContent = 'No se pudo guardar: ' + (err.message||err);
+    toast('No se pudo guardar el perfil');
+  }
+}
+
+/* ===================== RENDER ===================== */
+function render(){
+  if(estado.tab==='perfil') return;
+  document.getElementById('cntOfertas').textContent = '· ' + estado.listado.length;
+  document.getElementById('cntPostuladas').textContent =
+    (estado.postuladas===null) ? '' : ('· ' + estado.postuladas.length);
+  document.getElementById('cntDescartadas').textContent =
+    (estado.descartadas===null) ? '' : ('· ' + estado.descartadas.length);
+
+  const q = (document.getElementById('search').value||'').trim().toLowerCase();
+  const origen = document.getElementById('origen').value;
+  const cont = document.getElementById('list');
+  cont.innerHTML = '';
+
+  // Pestaña Descartadas: estados especiales
+  if(estado.tab==='descartadas'){
+    if(estado.descCargando){
+      cont.innerHTML = '<div class="state"><div class="spinner"></div>Cargando descartadas…</div>';
+      return;
+    }
+    if(estado.descartadas===null){
+      cont.innerHTML = '<div class="state"><div class="big">🗂️</div>Tocá de nuevo "Descartadas" para cargarlas.</div>';
+      return;
+    }
+  }
+
+  // Pestaña Postuladas: estados especiales
+  if(estado.tab==='postuladas'){
+    if(estado.postCargando){
+      cont.innerHTML = '<div class="state"><div class="spinner"></div>Cargando postuladas…</div>';
+      return;
+    }
+    if(estado.postuladas===null){
+      cont.innerHTML = '<div class="state"><div class="big">👔</div>Tocá de nuevo "Postuladas" para cargarlas.</div>';
+      return;
+    }
+  }
+
+  let datos = (estado.tab==='ofertas') ? estado.listado
+            : (estado.tab==='postuladas') ? (estado.postuladas||[])
+            : (estado.descartadas||[]);
+
+  const orden = (document.getElementById('orden')||{}).value || 'fecha';
+  datos = datos.filter(o=>{
+    if(estado.tab==='ofertas' && origen!=='todos' && o.origen!==origen) return false;
+    if(estado.tab==='ofertas' && orden==='destacadas' && !(puntajeDe(o)>=70)) return false;
+    if(q){
+      const txt = ((o.titulo||'')+' '+(o.empresa||'')+' '+(o.ubicacion||'')+' '+(o.rubro||'')).toLowerCase();
+      if(!txt.includes(q)) return false;
+    }
+    return true;
+  });
+  if(estado.tab==='ofertas' && orden==='ia'){
+    datos = datos.slice().sort((a,b)=> (puntajeDe(b)??-1) - (puntajeDe(a)??-1));
+  }
+
+  if(datos.length===0){
+    cont.innerHTML = '<div class="state"><div class="big">🗂️</div>'+
+      (estado.tab==='ofertas' ? 'No hay ofertas que coincidan.'
+       : estado.tab==='postuladas' ? 'Todavía no registraste postulaciones.'
+       : 'No hay descartadas para mostrar.')+'</div>';
+    return;
+  }
+
+  datos.forEach(o=> cont.appendChild(
+    estado.tab==='ofertas' ? cardOferta(o)
+    : estado.tab==='postuladas' ? cardPostulada(o)
+    : cardDescartada(o)
+  ));
+}
+
+function chipOrigen(origen){
+  const o = (origen||'').toLowerCase();
+  let cls = '';
+  if(o.includes('linkedin')) cls='src-linkedin';
+  else if(o.includes('indeed')) cls='src-indeed';
+  else if(o.includes('trabajando')) cls='src-trabajando';
+  else if(o.includes('laborum')) cls='src-laborum';
+  else if(o.includes('chiletrabajos')) cls='src-trabajando';
+  const etiqueta = String(origen||'—').replace(/\s*\(gmail\)\s*/ig,' ').trim() || '—';
+  return '<span class="chip '+cls+'">'+escapar(etiqueta)+'</span>';
+}
+
+// clase de color de la tarjeta según el origen (franja izquierda)
+function claseOrigen(origen){
+  const o = (origen||'').toLowerCase();
+  if(o.includes('linkedin')) return 'card o-linkedin';
+  if(o.includes('indeed')) return 'card o-indeed';
+  if(o.includes('trabajando')) return 'card o-trabajando';
+  if(o.includes('laborum')) return 'card o-laborum';
+  return 'card';
+}
+
+function linkOferta(o){
+  // 10-09-2026: si la oferta trae link real (Radar), se usa siempre.
+  if(o.link) return o.link;
+  const origen = (o.origen||'').toLowerCase();
+  // Laborum por correo no trae link directo usable, así que armamos una
+  // búsqueda en laborum.cl por el cargo, ordenada por más recientes.
+  if(origen.indexOf('laborum')!==-1){
+    const cargo = (o.titulo||'').toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g,'')  // saca acentos
+      .replace(/[^a-z0-9\s-]/g,'')                        // saca símbolos
+      .trim().replace(/\s+/g,'-');                        // espacios -> guiones
+    if(!cargo) return 'https://www.laborum.cl/empleos.html?recientes=true';
+    return 'https://www.laborum.cl/empleos-busqueda-'+cargo+'.html?recientes=true';
+  }
+  // Los demás (Indeed, LinkedIn, Trabajando) usan su link real.
+  return o.link || '';
+}
+
+function puntajeDe(o){
+  const n = parseInt(o.puntaje, 10);
+  return isNaN(n) ? null : n;
+}
+function chipScore(o){
+  const n = puntajeDe(o);
+  if(n===null) return '';
+  const cls = n>=70 ? 'alto' : (n>=45 ? 'medio' : 'bajo');
+  return '<span class="score '+cls+'" title="Calce con tu perfil según la IA">IA '+n+'</span>';
+}
+// Bloque de detalle (resumen, datos de la ficha, requisitos, motivo IA).
+// Solo aparece si el radar leyó la ficha; las ofertas de correo no lo traen.
+function detalleOferta(o){
+  const info = [];
+  if(o.modalidad) info.push(escapar(o.modalidad));
+  if(o.jornada)   info.push(o.jornada==='completa' ? 'Jornada completa' : escapar(o.jornada));
+  if(o.equipo)    info.push('Equipo: '+escapar(o.equipo));
+  if(o.sueldo)    info.push('Renta: '+escapar(o.sueldo));
+  if(o.fecha_pub) info.push('Publicado '+escapar(o.fecha_pub));
+  if(o.rubro)     info.push(escapar(o.rubro));
+  if(o.publica && o.publica!=='directa') info.push(escapar(o.publica));
+  let h = '';
+  if(info.length) h += '<div class="info">'+info.map(x=>'<span>'+x+'</span>').join('')+'</div>';
+  if(o.resumen) h += '<div class="resumen">'+escapar(o.resumen)+'</div>';
+  const reqs = String(o.requisitos||'').split(' · ').map(x=>x.trim()).filter(Boolean);
+  if(reqs.length || o.motivo){
+    h += '<details><summary>Requisitos y análisis</summary>';
+    if(reqs.length) h += '<ul class="req">'+reqs.map(r=>'<li>'+escapar(r)+'</li>').join('')+'</ul>';
+    if(o.motivo)    h += '<div class="ia"><b>IA:</b> '+escapar(o.motivo)+'</div>';
+    if(o.borrador){
+      h += '<div class="ia" style="margin-top:10px"><b>Borrador de postulación</b> '+
+           '<button class="btn" style="display:inline-flex;min-height:32px;padding:0 10px;margin-left:8px" onclick="copiarTexto(this)">Copiar</button></div>'+
+           '<div class="borrador">'+escapar(o.borrador)+'</div>';
+    }
+    if(o.descripcion) h += '<details style="margin-top:8px"><summary>Descripción (extracto guardado)</summary><div class="desc">'+escapar(o.descripcion)+'</div></details>';
+    h += '</details>';
+  }
+  return h;
+}
+function copiarTexto(btn){
+  const box = btn.closest('.ia').nextElementSibling;
+  const txt = box ? box.innerText : '';
+  if(navigator.clipboard && txt){ navigator.clipboard.writeText(txt).then(()=>toast('Borrador copiado')); }
+  else toast('No se pudo copiar; seleccioná el texto a mano.');
+}
+function accionPreparar(btn, id){
+  const o = estado.listado.find(x=>x._id===id);
+  if(!o) return;
+  if(o.preparar==='listo'){ toast('El borrador ya está en "Requisitos y análisis"'); return; }
+  btn.disabled = true; btn.textContent = '…';
+  jsonp(paramsDe(o, {action:'preparar'})).then(r=>{
+    if(!r || r.ok===false) throw new Error((r && r.error) || 'error');
+    o.preparar = r.estado || 'pedido';
+    toast(r.estado==='listo' ? 'Ya había un borrador' : 'Pedido. El radar lo redacta en su próxima corrida (máx. 20 min) y te avisa por Telegram.');
+    render();
+  }).catch(err=>{ toast('No se pudo pedir: '+(err.message||err)); btn.disabled=false; btn.textContent='Preparar'; });
+}
+
+function cardOferta(o){
+  const div = document.createElement('div');
+  div.className=claseOrigen(o.origen);
+  const url = linkOferta(o);
+  div.innerHTML =
+    '<div class="top"><div>'+
+      '<p class="title">'+(url?'<a href="'+escapar(url)+'" target="_blank" rel="noopener">'+escapar(o.titulo||'(sin título)')+'</a>':escapar(o.titulo||'(sin título)'))+'</p>'+
+      '<div class="company">'+escapar(o.empresa||'—')+'</div>'+
+      (o.ubicacion?'<div class="loc">📍 '+escapar(o.ubicacion)+'</div>':'')+
+    '</div></div>'+
+    '<div class="meta">'+chipScore(o)+chipOrigen(o.origen)+
+      (o.fecha?'<span class="chip date">'+escapar(o.fecha)+'</span>':'')+
+      (o.visto_antes?'<span class="chip seen" title="Misma empresa y mismo cargo ya estaban en tu lista (otro portal o republicación)">↻ '+escapar(o.visto_antes)+'</span>':'')+
+    '</div>'+
+    detalleOferta(o)+
+    '<div class="actions">'+
+
+      '<button class="btn apply" onclick="accionPostular(this,'+o._id+')">Postulé</button>'+
+      '<button class="btn discard" onclick="accionDescartar(this,'+o._id+')">Ocultar</button>'+
+      '<button class="btn block" onclick="accionBloquearEmpresa(this,'+o._id+')">Empresa</button>'+
+      '<button class="btn block" onclick="accionBloquearPalabra(this,'+o._id+')">Palabra</button>'+
+      (o.descripcion || o.puntaje ?
+        '<button class="btn prep '+escapar(o.preparar||'')+'" onclick="accionPreparar(this,'+o._id+')">'+
+        (o.preparar==='listo' ? 'Borrador listo' : (o.preparar==='pedido' ? 'Preparando…' : 'Preparar')) +'</button>' : '')+
+    '</div>';
+  return div;
+}
+
+function cardPostulada(o){
+  const div = document.createElement('div');
+  div.className=claseOrigen(o.origen);
+  const url = linkOferta(o);
+  div.innerHTML =
+    '<div class="top"><div>'+
+      '<p class="title">'+(url?'<a href="'+escapar(url)+'" target="_blank" rel="noopener">'+escapar(o.titulo||'(sin título)')+'</a>':escapar(o.titulo||'(sin título)'))+'</p>'+
+      '<div class="company">'+escapar(o.empresa||'—')+'</div>'+
+      (o.ubicacion?'<div class="loc">📍 '+escapar(o.ubicacion)+'</div>':'')+
+    '</div></div>'+
+    '<div class="meta">'+chipOrigen(o.origen)+
+      (o.fechaPostulacion?'<span class="chip applied">Postulado: '+escapar(String(o.fechaPostulacion).slice(0,10))+(o.dias!=null?' · hace '+o.dias+' d':'')+'</span>':'')+
+      (o.fecha?'<span class="chip date">Oferta: '+escapar(o.fecha)+'</span>':'')+
+      (o.estado_fecha?'<span class="chip date">Estado: '+escapar(o.estado_fecha)+'</span>':'')+
+    '</div>'+
+    '<div class="actions">'+
+      '<button class="btn rescue" onclick="accionDespostular(this,'+o._id+')">No postulé, devolver</button>'+
+      selectorEstado(o)+
+    '</div>';
+  return div;
+}
+
+// Seguimiento de postuladas (23-09-2026): el estado se guarda en la hoja Postuladas.
+const ESTADOS_POST = [['enviada','Enviada'],['contacto','Me contactaron'],['entrevista','Entrevista'],['oferta','Oferta recibida'],['rechazo','Rechazo'],['sin_respuesta','Sin respuesta']];
+function selectorEstado(o){
+  const cur = o.estado || 'enviada';
+  return '<select class="estado-sel '+escapar(cur)+'" onchange="accionEstado(this,'+o._id+')" title="Estado de la postulación">'+
+    ESTADOS_POST.map(([v,t])=>'<option value="'+v+'"'+(v===cur?' selected':'')+'>'+t+'</option>').join('')+'</select>';
+}
+async function accionEstado(sel, id){
+  const o = (estado.postuladas||[]).find(x=>x._id===id); if(!o) return;
+  const nuevo = sel.value, previo = o.estado || 'enviada';
+  sel.disabled = true;
+  try{
+    await puente(paramsDe(o, {action:'estadoPostulacion', estado:nuevo}));
+    o.estado = nuevo; o.estado_fecha = new Date().toISOString().slice(0,10);
+    sel.className = 'estado-sel '+nuevo;
+    toast('Estado guardado: '+(ESTADOS_POST.find(e=>e[0]===nuevo)||[,nuevo])[1]);
+  }catch(err){
+    sel.value = previo; toast('No se pudo guardar el estado: '+(err.message||err));
+  }finally{ sel.disabled = false; }
+}
+
+function cardDescartada(o){
+  const div = document.createElement('div');
+  div.className=claseOrigen(o.origen);
+  const url = linkOferta(o);
+  div.innerHTML =
+    '<div class="top"><div>'+
+      '<p class="title">'+(url?'<a href="'+escapar(url)+'" target="_blank" rel="noopener">'+escapar(o.titulo||'(sin título)')+'</a>':escapar(o.titulo||'(sin título)'))+'</p>'+
+      '<div class="company">'+escapar(o.empresa||'—')+'</div>'+
+      (o.ubicacion?'<div class="loc">📍 '+escapar(o.ubicacion)+'</div>':'')+
+    '</div></div>'+
+    '<div class="meta">'+
+      (o.motivo?'<span class="chip reason">'+escapar(o.motivo)+'</span>':'')+
+      (o.fecha?'<span class="chip date">'+escapar(o.fecha)+'</span>':'')+
+    '</div>'+
+    '<div class="actions">'+
+
+      '<button class="btn rescue" onclick="accionRescatar(this,'+o._id+')">Rescatar</button>'+
+    '</div>';
+  return div;
+}
+
+/* ===================== ACCIONES ===================== */
+// Modo NORMAL (bloqueos): espera la respuesta antes de quitar la tarjeta.
+async function correr(btn, params, okMsg, alExito){
+  const fila = btn.closest('.card');
+  const botones = fila.querySelectorAll('button, a.btn');
+  botones.forEach(b=> b.disabled=true);
+  btn.textContent = '…';
+  try{
+    const r = await jsonp(params);
+    if(!r || r.ok===false){
+      if(r && r.error==='token_invalido'){ toast('Token inválido: revisá que coincida con el del puente.'); botones.forEach(b=> b.disabled=false); return; }
+      throw new Error((r && r.error) || 'error');
+    }
+    toast(okMsg);
+    if(alExito) alExito();
+    fila.style.transition='.3s'; fila.style.opacity='0'; fila.style.height=fila.offsetHeight+'px';
+    setTimeout(()=>{ render(); }, 280);
+  }catch(err){
+    toast('No se pudo: '+(err.message||err));
+    botones.forEach(b=> b.disabled=false);
+    render();
+  }
+}
+
+// Modo OPTIMISTA (Ocultar / Postulé): la tarjeta se va AL INSTANTE y la
+// llamada al puente sigue por detrás. Si falla, la oferta vuelve con aviso.
+// Así no esperás los ~4s de Apps Script en cada toque.
+/* Devuelve una promesa que resuelve true si el puente guardó, false si no
+   (en ese caso ya se deshizo el cambio local). Sirve para que "Deshacer"
+   espere a que el puente termine antes de mandar la acción inversa. */
+function correrOptimista(btn, params, okMsg, aplicar, deshacer, revertirRemoto){
+  const fila = btn.closest('.card');
+  // 1) reflejar el cambio ya
+  aplicar();
+  fila.style.transition='.25s'; fila.style.opacity='0'; fila.style.transform='translateX(20px)';
+  setTimeout(()=>{ render(); }, 200);
+  // 2) mandar al puente en segundo plano
+  const p = jsonp(params).then(r=>{
+    if(!r || r.ok===false){
+      const e = (r && r.error) || 'error';
+      if(e==='token_invalido') toast('Token inválido: revisá que coincida con el del puente.');
+      else toast('No se pudo guardar, la oferta volvió: '+e);
+      deshacer(); render();
+      return false;
+    }
+    return true;
+  }).catch(err=>{
+    toast('Sin conexión, la oferta volvió: '+(err.message||err));
+    deshacer(); render();
+    return false;
+  });
+  if(revertirRemoto){
+    toastDeshacer(okMsg, async ()=>{
+      const guardado = await p;
+      if(!guardado) return;          // nunca llegó al puente: no hay nada que revertir
+      await revertirRemoto();
+      deshacer();
+    });
+  } else {
+    toast(okMsg);
+  }
+  return p;
+}
+
+/* Toast con botón "Deshacer" (8 segundos). */
+function toastDeshacer(msg, revertir){
+  const t = document.getElementById('toast');
+  t.innerHTML = escapar(msg)+' <button type="button" class="undo">Deshacer</button>';
+  t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=> t.classList.remove('show'), 8000);
+  const b = t.querySelector('.undo');
+  b.onclick = async ()=>{
+    b.disabled = true; b.textContent = '…';
+    try{
+      await revertir();
+      toast('Deshecho: la oferta volvió a la lista');
+      render();
+    }catch(err){
+      toast('No se pudo deshacer: '+(err.message||err));
+    }
+  };
+}
+
+async function puente(params){
+  const r = await jsonp(params);
+  if(!r || r.ok===false) throw new Error((r && r.error) || 'error');
+  return r;
+}
+
+function accionPostular(btn, id){
+  const i = estado.listado.findIndex(o=>o._id===id);
+  if(i<0) return;
+  const oferta = estado.listado[i];
+  const volver = ()=>{
+    if(!estado.listado.some(o=>o._id===oferta._id)) estado.listado.splice(Math.min(i, estado.listado.length),0,oferta);
+    if(estado.postuladas!==null){ const j=estado.postuladas.findIndex(o=>o._id===oferta._id); if(j>=0) estado.postuladas.splice(j,1); }
+  };
+  correrOptimista(btn, paramsDe(oferta, {action:'postular'}), 'Postulación registrada 👔',
+    ()=>{
+      estado.listado.splice(i,1);
+      if(estado.postuladas!==null){
+        estado.postuladas.unshift(Object.assign({}, oferta, { fechaPostulacion: new Date().toISOString().slice(0,10) }));
+      }
+    },
+    volver,
+    ()=> puente(paramsDe(oferta, {action:'despostular'}))
+  );
+}
+
+function accionDescartar(btn, id){
+  const i = estado.listado.findIndex(o=>o._id===id);
+  if(i<0) return;
+  const oferta = estado.listado[i];
+  const volver = ()=>{ if(!estado.listado.some(o=>o._id===oferta._id)) estado.listado.splice(Math.min(i, estado.listado.length),0,oferta); };
+  correrOptimista(btn, paramsDe(oferta, {action:'descartar'}), 'Oferta ocultada',
+    ()=>{ estado.listado.splice(i,1); },
+    volver,
+    ()=> puente(paramsDe(oferta, {action:'rescatar'}))
+  );
+}
+
+function accionBloquearEmpresa(btn, id){
+  const i = estado.listado.findIndex(o=>o._id===id);
+  if(i<0) return;
+  const oferta = estado.listado[i];
+  const empresa = oferta.empresa;
+  if(!empresa){ toast('Esta oferta no tiene empresa para bloquear.'); return; }
+  if(!confirm('Bloquear "'+empresa+'": no te volverán a llegar ofertas de esta empresa. ¿Confirmás?')) return;
+  const volver = ()=>{ if(!estado.listado.some(o=>o._id===oferta._id)) estado.listado.splice(Math.min(i, estado.listado.length),0,oferta); };
+  correrOptimista(btn, paramsDe(oferta, {action:'bloquearEmpresa', empresa:empresa}), 'Empresa bloqueada: '+empresa,
+    ()=>{ estado.listado.splice(i,1); },
+    volver,
+    async ()=>{
+      await puente({action:'desbloquearEmpresa', empresa:empresa});
+      await puente(paramsDe(oferta, {action:'rescatar'}));
+    }
+  );
+}
+
+/* Reprocesar: el puente aplica palabras y empresas bloqueadas y la renta
+   mínima a TODO lo que hay en Listado; lo que cae va a Ocultas con motivo. */
+async function reprocesar(btn){
+  if(!confirm('Aplicar los filtros actuales (palabras, empresas bloqueadas y renta mínima) a todas las ofertas de la lista. Las que caigan van a Ocultas, con motivo, y se pueden rescatar. ¿Seguimos?')) return;
+  const icono = btn.classList.contains('icon-btn');
+  const txt = btn.textContent; btn.disabled = true;
+  if(icono) btn.classList.add('girando'); else btn.textContent = 'Reprocesando…';
+  try{
+    const r = await jsonp({action:'reprocesar'});
+    if(!r || r.ok===false) throw new Error((r && r.error) || 'error');
+    const n = r.movidas || 0;
+    if(n===0){
+      toast('Nada que ocultar: '+r.palabras+' palabras, '+r.empresas+' empresas, mínimo '+(r.minimo||'sin mínimo'));
+    } else {
+      const resumen = {};
+      (r.detalle||[]).forEach(d=>{ const k = d.motivo.split(':')[0]; resumen[k]=(resumen[k]||0)+1; });
+      toast(n+' ofertas a Ocultas ('+Object.keys(resumen).map(k=>resumen[k]+' '+k.toLowerCase()).join(', ')+')');
+      if(estado.descartadas!==null) estado.descartadas = null;   // se recarga al entrar a Ocultas
+      await cargar();
+    }
+  }catch(err){
+    toast('No se pudo reprocesar: '+(err.message||err));
+  }
+  btn.disabled = false; btn.classList.remove('girando'); btn.textContent = txt;
+}
+
+/* Desde la pestaña Postuladas: devolver una oferta a la lista. */
+function accionDespostular(btn, id){
+  const i = (estado.postuladas||[]).findIndex(o=>o._id===id);
+  if(i<0) return;
+  const oferta = estado.postuladas[i];
+  if(!confirm('¿Sacar "'+(oferta.titulo||'')+'" de Postuladas y devolverla a Ofertas?')) return;
+  correr(btn, paramsDe(oferta, {action:'despostular'}), 'Devuelta a Ofertas', ()=>{
+    estado.postuladas.splice(i,1);
+    const copia = Object.assign({}, oferta); delete copia.fechaPostulacion;
+    estado.listado.unshift(copia);
+  });
+}
+
+/* Bloquear palabra: se eligen palabras del título (sin conectores) y se ve
+   cuántas ofertas visibles caerían con cada una. También se puede escribir otra. */
+const PALABRAS_VACIAS = new Set(('de del la el los las y o e u a en para por con sin al un una unos unas se su sus que como es '+
+  'the of and for in to at on or vs con/sin m f h sr jr mf hm ii iii jefe/a lider/a').split(' '));
+
+function normPal(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
+
+function palabrasDe(titulo){
+  const vistas = new Set(); const out = [];
+  String(titulo||'').split(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/).forEach(w=>{
+    const n = normPal(w);
+    if(n.length<3 || PALABRAS_VACIAS.has(n) || vistas.has(n)) return;
+    vistas.add(n); out.push(w);
+  });
+  return out;
+}
+
+function cuantasCaen(palabra){
+  const n = normPal(palabra);
+  return estado.listado.filter(o=> normPal(o.titulo).indexOf(n)!==-1).length;
+}
+
+function accionBloquearPalabra(btn, id){
+  const i = estado.listado.findIndex(o=>o._id===id);
+  if(i<0) return;
+  const oferta = estado.listado[i];
+  const palabras = palabrasDe(oferta.titulo);
+  const yaVistas = new Set(palabras.map(normPal));
+  // Más candidatas: rubro y resumen de la IA (sin repetir las del título).
+  const otras = [];
+  const agregar = (w)=>{ const n=normPal(w); if(n.length>=4 && !PALABRAS_VACIAS.has(n) && !yaVistas.has(n)){ yaVistas.add(n); otras.push(w); } };
+  if(oferta.rubro) agregar(String(oferta.rubro).trim());
+  String(oferta.resumen||'').split(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/).forEach(agregar);
+  const elegidas = new Set();
+  const chip = (w)=>'<button type="button" class="wchip" data-w="'+escapar(w)+'">'+escapar(w)+' <span>×'+cuantasCaen(w)+'</span></button>';
+
+  const fondo = document.createElement('div'); fondo.className='modal-bg';
+  fondo.innerHTML =
+    '<div class="modal" role="dialog">'+
+      '<h3>Bloquear palabra</h3>'+
+      '<p class="sub">Elegí una o más. El bloqueo se aplica al título de las ofertas futuras. El número es cuántas ofertas visibles hoy la tienen en el título.</p>'+
+      '<div class="wlbl">Del título</div>'+
+      '<div class="wchips">'+
+        palabras.map(chip).join('')+
+        (palabras.length? '' : '<span class="sub">El título no tiene palabras útiles.</span>')+
+      '</div>'+
+      (otras.length ? '<div class="wlbl">Del rubro y el resumen</div><div class="wchips">'+otras.slice(0,14).map(chip).join('')+'</div>' : '')+
+      '<input type="text" class="wotra" placeholder="Otra palabra o frase (opcional)">'+
+      '<div class="wbar"><button type="button" class="btn sec2 wcancel">Cancelar</button><button type="button" class="btn wok" disabled>Bloquear</button></div>'+
+    '</div>';
+  document.body.appendChild(fondo);
+  const ok = fondo.querySelector('.wok'), otra = fondo.querySelector('.wotra');
+  const refrescar = ()=>{
+    const n = elegidas.size + (otra.value.trim()?1:0);
+    ok.disabled = n===0;
+    ok.textContent = n>1 ? 'Bloquear '+n+' palabras' : 'Bloquear';
+  };
+  fondo.querySelectorAll('.wchip').forEach(ch=> ch.onclick = ()=>{
+    const w = ch.dataset.w;
+    if(elegidas.has(w)){ elegidas.delete(w); ch.classList.remove('on'); } else { elegidas.add(w); ch.classList.add('on'); }
+    refrescar();
+  });
+  otra.oninput = refrescar;
+  const cerrar = ()=> fondo.remove();
+  fondo.querySelector('.wcancel').onclick = cerrar;
+  fondo.onclick = (e)=>{ if(e.target===fondo) cerrar(); };
+  otra.onkeydown = (e)=>{ if(e.key==='Enter' && !ok.disabled) ok.click(); if(e.key==='Escape') cerrar(); };
+
+  ok.onclick = async ()=>{
+    const lista = Array.from(elegidas);
+    const extra = otra.value.trim(); if(extra) lista.push(extra);
+    if(!lista.length) return;
+    ok.disabled = true; ok.textContent='…';
+    try{
+      for(const p of lista){
+        const r = await jsonp(paramsDe(oferta, {action:'bloquearPalabra', palabra:p}));
+        if(!r || r.ok===false) throw new Error((r && r.error) || 'error');
+      }
+      cerrar();
+      const j = estado.listado.findIndex(o=>o._id===id);
+      if(j>=0) estado.listado.splice(j,1);
+      render();
+      toastDeshacer(lista.length>1 ? 'Palabras bloqueadas: '+lista.join(', ') : 'Palabra bloqueada: '+lista[0], async ()=>{
+        for(const p of lista) await puente({action:'desbloquearPalabra', palabra:p});
+        await puente(paramsDe(oferta, {action:'rescatar'}));
+        if(!estado.listado.some(o=>o._id===oferta._id)) estado.listado.splice(Math.min(j<0?0:j, estado.listado.length),0,oferta);
+      });
+    }catch(err){
+      toast('No se pudo: '+(err.message||err));
+      ok.disabled=false; refrescar();
+    }
+  };
+}
+
+function accionRescatar(btn, id){
+  const i = estado.descartadas.findIndex(o=>o._id===id);
+  if(i<0) return;
+  const oferta = estado.descartadas[i];
+  correr(btn, paramsDe(oferta, {action:'rescatar'}), 'Oferta rescatada al Listado', ()=>{ if(i>=0) estado.descartadas.splice(i,1); });
+}
+
+/* ===================== HELPERS ===================== */
+function escapar(t){
+  return String(t==null?'':t)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function jsAttr(t){ return String(t==null?'':t).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=> t.classList.remove('show'), 2600);
+}
+
+/* arrancar */
+init();
+</script>
+</body>
+</html>

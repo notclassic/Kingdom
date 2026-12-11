@@ -332,14 +332,16 @@ const lsSet=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.
 const pl=(n,uno,varios)=>n===1?uno:varios;
 const ancho=()=>window.matchMedia('(min-width:980px)').matches;
 /* Categorías por cargo: frases como palabras completas, sin tildes ni mayúsculas; manda la frase más larga
-   (empate: Inactivo, Quizás, Relevante). Misma lógica que fcCategoriaCargo_ del puente. */
+   (empate: Inactivo, Quizás, Relevante). Una palabra suelta de Inactivo no cuenta en títulos de nivel alto
+   (gerente, subgerente, director, head…), igual que el filtro del radar. Misma lógica que fcCategoriaCargo_ del puente. */
+const NIVEL_ALTO=/(^|[^a-z])(gerente|gerenta|subgerente|subgerenta|sub gerente|director|directora|head|vp|vicepresidente|chief|country manager|gerencia)([^a-z]|$)/;
 const nCat=t=>' '+String(t==null?'':t).replace(/\/\s*(as|os|a|o)\b/gi,'').replace(/\(\s*(as|os|a|o)\s*\)/gi,'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()+' ';
 const listaCat=(v,def)=>(v===undefined||v===null?def.slice():Array.isArray(v)?v:String(v).trim()?String(v).split(/\n|,/):[]).map(x=>String(x==null?'':x).trim()).filter(Boolean);
 const catListas=(p,f)=>{ p=p||{}; f=f||{}; return {relevante:listaCat(p.cat_relevante,CAT_DEF.relevante),quizas:listaCat(p.cat_quizas,CAT_DEF.quizas),bloquear:listaCat(f.cargos,[])}; };
 const catPrep=L=>{ const o={}; ['relevante','quizas','bloquear'].forEach(c=>{ o[c]=L[c].map(fr=>[fr,nCat(fr)]).filter(x=>x[1].trim().length>=2); }); return o; };
 function catDe(titulo,Lp){
-  const t=nCat(titulo), w={relevante:1,quizas:2,bloquear:3}; let m={cat:'',frase:'',n:0,w:0};
-  ['relevante','quizas','bloquear'].forEach(c=>Lp[c].forEach(([fr,f])=>{ if(t.indexOf(f)<0) return; if(f.length>m.n||(f.length===m.n&&w[c]>m.w)) m={cat:c,frase:fr,n:f.length,w:w[c]}; }));
+  const t=nCat(titulo), alto=NIVEL_ALTO.test(t), w={relevante:1,quizas:2,bloquear:3}; let m={cat:'',frase:'',n:0,w:0};
+  ['relevante','quizas','bloquear'].forEach(c=>Lp[c].forEach(([fr,f])=>{ if(t.indexOf(f)<0) return; if(c==='bloquear'&&alto&&f.trim().indexOf(' ')<0) return; if(f.length>m.n||(f.length===m.n&&w[c]>m.w)) m={cat:c,frase:fr,n:f.length,w:w[c]}; }));
   return {cat:m.cat,frase:m.frase};
 }
 /* Frase para proponer desde el título: hasta 3 palabras, cortando en separadores y palabras de lugar o jornada. */
@@ -1006,7 +1008,7 @@ function vAjustes(){
       '<input id="catBuscar" type="search" placeholder="Buscar o agregar un cargo" autocomplete="off" aria-label="Buscar o agregar un cargo">'+
       '<div class="pills cat-f" id="catPills"></div><div id="catLista" class="cat-lista"></div>'+
       '<details class="cat-txt"><summary>Editar las listas como texto (para pegar muchas de una vez)</summary>'+
-        '<p class="hint">Una frase por línea. Se busca en el título del aviso como palabras completas; tildes, mayúsculas y «/a» no importan. Si un título calza con frases de dos listas, manda la más larga: «gerente de producto» en Quizás le gana a «gerente» en Relevante. Lo que cambies acá se guarda con «Guardar perfil y búsquedas», al final de Ajustes.</p>'+
+        '<p class="hint">Una frase por línea. Se busca en el título del aviso como palabras completas; tildes, mayúsculas y «/a» no importan. Si un título calza con frases de dos listas, manda la más larga: «gerente de producto» en Quizás le gana a «gerente» en Relevante. Una palabra suelta de Inactivo no cuenta en títulos de gerente, subgerente, director o head; una frase de dos o más palabras sí. Lo que cambies acá se guarda con «Guardar perfil y búsquedas», al final de Ajustes.</p>'+
         ta('cat_relevante','Relevante',true)+ta('cat_quizas','Quizás',true)+ta('cargos','Inactivo (hoja Filtros → Cargo; las más nuevas al final)',true)+'</details>'+
       '<p class="hint" style="margin-top:10px">Lo que no está en ninguna lista nunca llega como alerta inmediata; Claude decide si va al resumen. Los botones «Relevante», «Quizás» e «Inactivo» de Telegram cambian estas mismas listas. Pasar un cargo a Inactivo no oculta los avisos que ya están en la bandeja: «Reprocesar» los oculta. Los que ya están en Ocultas se rescatan desde ahí.</p></section>'+
     '<section class="aj"><h3>Estado del sistema</h3><p class="hint">Cuándo llegó el último aviso de cada fuente. Sirve para notar si el radar del PC o un lector de correo dejó de traer avisos.</p><div id="salud">'+vSalud()+'</div></section>'+

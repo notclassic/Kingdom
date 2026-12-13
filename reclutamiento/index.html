@@ -134,6 +134,7 @@ button,select,input,textarea{font-family:inherit; font-size:inherit; color:inher
   background:var(--line2); color:var(--ink2);}
 .ia.alto{background:var(--ok-bg); color:var(--ok);} .ia.medio{background:var(--warn-bg); color:var(--warn);}
 .c-act{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px;}
+.c-mej{margin-top:8px;} .c-mej .btn{color:var(--muted);}
 .btn{min-height:44px; padding:0 12px; border-radius:11px; border:1px solid var(--line); background:var(--surface); color:var(--ink2);
   font-size:.88rem; font-weight:600; letter-spacing:-.01em; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
   gap:6px; text-decoration:none; text-align:center; line-height:1.15;}
@@ -885,6 +886,11 @@ function card(g){
     '<div class="c-act">'+
       (url?'<a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">Abrir ↗</a>':'<button class="btn" disabled>Sin link</button>')+
       '<button class="btn" data-act="postular">Postulé</button><button class="btn" data-act="ocultar">Ocultar</button>'+
+    '</div>'+
+    '<div class="c-act c-mej">'+
+      '<button class="btn chica" data-act="categoria" title="Mover este cargo a Relevante, Quizás o Inactivo">Cargo…</button>'+
+      '<button class="btn chica" data-act="empresa" title="Ocultar los avisos de esta empresa (Ajustes → Empresas excluidas)">Ocultar empresa</button>'+
+      '<button class="btn chica" data-act="palabra" title="Pasar una palabra del título a Inactivo">Ocultar palabra</button>'+
     '</div></article>';
 }
 function vDetalle(g){

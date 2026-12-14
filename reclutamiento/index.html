@@ -135,6 +135,7 @@ button,select,input,textarea{font-family:inherit; font-size:inherit; color:inher
 .ia.alto{background:var(--ok-bg); color:var(--ok);} .ia.medio{background:var(--warn-bg); color:var(--warn);}
 .c-act{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px;}
 .c-mej{margin-top:8px;} .c-mej .btn{color:var(--muted);}
+.c-act4{grid-template-columns:repeat(4,1fr); gap:6px;} .c-act4 .btn{padding:0 4px;}
 .btn{min-height:44px; padding:0 12px; border-radius:11px; border:1px solid var(--line); background:var(--surface); color:var(--ink2);
   font-size:.88rem; font-weight:600; letter-spacing:-.01em; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
   gap:6px; text-decoration:none; text-align:center; line-height:1.15;}
@@ -256,6 +257,7 @@ select.btn{appearance:auto;}
   #toast{bottom:24px;}
   .c-act{grid-template-columns:repeat(3,auto); justify-content:start;}
   .c-act .btn{min-width:128px;}
+  .c-act4{grid-template-columns:repeat(4,auto); gap:8px;} .c-act4 .btn{min-width:112px; padding:0 12px;}
 }
 @media (max-width:979px){ body.det{overflow:hidden;} }
 @media (prefers-reduced-motion:reduce){ *{animation-duration:.01ms !important; transition:none !important;} }
@@ -311,7 +313,10 @@ const DP_MONTOS=['pretension_jefatura','pretension_subgerencia','pretension_gere
 const DP_CLAVES=DP_MONTOS.concat(['pretension_tipo','disponibilidad']);
 const DP_NOMBRE={pretension_jefatura:'jefatura',pretension_subgerencia:'subgerencia',pretension_gerencia:'gerencia',pretension_country:'country manager'};
 const PF_TEXTOS={renta:'renta_liquida_minima',destacar:'destacar_desde',modalidad:'modalidad',ubicacion:'ubicacion',titulo_profesional:'titulo_profesional',anios:'anios_experiencia',nivel_actual:'nivel_actual',idiomas:'idiomas'};
-const MOTIVOS=['Cargo no calza','Rubro excluido','Fuera de Chile','Renta baja','Duplicada','Ya no está vigente'];
+/* 13-12-2026: «Cerrado» = el aviso ya no recibe postulaciones. No dice nada de si el cargo te interesa: el archivo de
+   aprendizaje lo cuenta aparte (neutral) y mide cuántos días duró abierto. Reemplaza al motivo «Ya no está vigente». */
+const MOT_CERRADO='Aviso cerrado (ya no recibe postulaciones)';
+const MOTIVOS=['Cargo no calza','Rubro excluido','Fuera de Chile','Renta baja','Duplicada',MOT_CERRADO];
 /* Categorías por cargo (Ajustes): Relevante = Claude avisa al instante; Quizás = solo en el resumen diario;
    Inactivo = hoja Filtros → Cargo (por ahora no llegan; se reactivan sacándolos de la lista). Internamente la
    tercera lista se llama «bloquear». Las mismas listas por defecto están en feed_claude.gs y
@@ -883,9 +888,11 @@ function card(g){
     '<p class="c-emp">'+esc(a.empresa||'Empresa no informada')+(a.ubicacion?' · '+esc(a.ubicacion):'')+'</p>'+
     ((g.cl&&g.cl.linea)?'<p class="c-res c-cl">'+esc('Claude: '+g.cl.linea)+'</p>':r.resumen?'<p class="c-res">'+esc(r.resumen)+'</p>':'')+
     '<div class="chips">'+c+'</div>'+
-    '<div class="c-act">'+
+    '<div class="c-act c-act4">'+
       (url?'<a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">Abrir ↗</a>':'<button class="btn" disabled>Sin link</button>')+
-      '<button class="btn" data-act="postular">Postulé</button><button class="btn" data-act="ocultar">Ocultar</button>'+
+      '<button class="btn" data-act="postular">Postulé</button>'+
+      '<button class="btn" data-act="cerrado" title="El aviso ya no recibe postulaciones">Cerrado</button>'+
+      '<button class="btn" data-act="ocultar">Ocultar</button>'+
     '</div>'+
     '<div class="c-act c-mej">'+
       '<button class="btn chica" data-act="categoria" title="Mover este cargo a Relevante, Quizás o Inactivo">Cargo…</button>'+
@@ -920,7 +927,8 @@ function vDetalle(g){
     '<h2>'+esc(a.titulo||'(sin título)')+'</h2><p class="d-emp">'+esc(a.empresa||'Empresa no informada')+(a.ubicacion?' · '+esc(a.ubicacion):'')+'</p>'+
     '<div class="chips">'+chipCat(a.titulo)+chipsOrigen(g.items)+(g.d?'<span class="chip plain">'+esc(fRel(g.d))+'</span>':'')+chipIA(g.p)+'</div>'+
     '<div class="d-acts">'+g.items.map(o=>{ const u=linkOferta(o); return u?'<a class="btn'+(g.items.length===1?' ancha':'')+'" href="'+esc(u)+'" target="_blank" rel="noopener">Abrir en '+esc(PORTAL[portalDe(o)])+' ↗</a>':''; }).join('')+
-      '<button class="btn pri" data-act="postular">Postulé</button><button class="btn" data-act="ocultar">Ocultar</button></div>'+
+      '<button class="btn pri" data-act="postular">Postulé</button><button class="btn" data-act="ocultar">Ocultar</button>'+
+      '<button class="btn ancha" data-act="cerrado">Cerrado: ya no recibe postulaciones</button></div>'+
     '<div class="d-blk"><h4>Por qué está acá</h4><ul>'+se.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'+
     ((info.length||r.resumen||reqs.length)?'<div class="d-blk"><h4>Ficha</h4>'+(info.length?'<div class="d-info">'+info.map(x=>'<span class="chip">'+esc(x)+'</span>').join('')+'</div>':'')+
       (r.resumen?'<p>'+esc(r.resumen)+'</p>':'')+(reqs.length?'<ul style="margin-top:8px">'+reqs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
@@ -963,7 +971,7 @@ function vSeguimiento(){
    el archivo de aprendizaje). En pantalla se muestran como lo que son: temporales y reactivables desde Ajustes. */
 const motivoVer=m=>String(m||'').replace(/^Palabras? bloqueadas?:/i,'Cargo inactivo:').replace(/^Empresa bloqueada:/i,'Empresa excluida:');
 const grupoMotivo=m=>{ const t=motivoVer(m).trim(); if(!t) return 'Sin motivo'; if(/fuera de chile/i.test(t)) return 'Fuera de Chile'; if(t.indexOf('👔')===0) return 'Palabra del cargo'; if(t.indexOf('🏢')===0) return 'Empresa excluida';
-  if(/^descartada manual/i.test(t)) return 'Manual'; return t.split(':')[0].replace(/\s*\(.*$/,'').trim().slice(0,26)||'Sin motivo'; };
+  if(/^descartada manual/i.test(t)) return 'Manual'; if(/^aviso cerrado|ya no est[aá] vigente|no recibe postulaciones/i.test(t)) return 'Aviso cerrado'; return t.split(':')[0].replace(/\s*\(.*$/,'').trim().slice(0,26)||'Sin motivo'; };
 function vOcultas(){
   if(S.descartadas===null) return S.err.descartadas?vError('No se pudieron cargar las ocultas.',S.err.descartadas):vCargando('Cargando ocultas…');
   const qi=qInfo(), n=new Map(); S.descartadas.forEach(o=>{ const k=grupoMotivo(o.motivo); n.set(k,(n.get(k)||0)+1); });
@@ -1160,6 +1168,9 @@ const motivoSug=g=>g.sug.t==='fuera'?g.s.fuera:g.sug.t==='post'?'Duplicada de un
 function ocultarGrupo(g,motivo){
   const m=motivo==='Fuera de Chile'?(g.s.fuera||'🌎 Fuera de Chile'):motivo;
   ocultarPares(g.items.map(o=>({o,motivo:m||''})),g.items.length>1?g.items.length+' copias ocultas':'Aviso oculto',g.id);
+}
+function marcarCerrado(g){
+  ocultarPares(g.items.map(o=>({o,motivo:MOT_CERRADO})),g.items.length>1?g.items.length+' copias marcadas como cerradas':'Marcado como cerrado',g.id);
 }
 function ocultarSugeridas(t){
   const gs=gruposVisibles().filter(g=>g.sug&&g.sug.t===t&&!g.cat1); if(!gs.length) return;   // lo que Claude marcó no se oculta en lote
@@ -1424,13 +1435,14 @@ function cerrarDetalle(){ S.sel=null; render(); soltarHistorial(); }
 const hashKey=()=>{ const m=location.hash.match(/^#o=([^&]+)/); try{ return m?decodeURIComponent(m[1]):''; }catch(e){ return ''; } };
 /* Botones de las alertas de Telegram: #o=<clave>&a=relevante|quizas|inactivo abren el aviso con su cargo listo
    para pasarlo a esa lista. Los de antes (&a=postule|nomeinteresa) siguen funcionando. Abren el aviso y piden
-   confirmar; después se quita la acción del link. */
-const hashAccion=()=>{ const m=location.hash.match(/&a=(postule|nomeinteresa|relevante|quizas|inactivo|bloquear)(?:&|$)/); return m?(m[1]==='inactivo'?'bloquear':m[1]):''; };
+   confirmar; después se quita la acción del link. &a=cerrado (13-12-2026): el aviso ya no recibe postulaciones. */
+const hashAccion=()=>{ const m=location.hash.match(/&a=(postule|nomeinteresa|relevante|quizas|inactivo|bloquear|cerrado)(?:&|$)/); return m?(m[1]==='inactivo'?'bloquear':m[1]):''; };
 let accionHecha='';
 function quitarAccion(k){ try{ history.replaceState(history.state,'','#o='+encodeURIComponent(k)); }catch(e){} }
 async function accionDesdeLink(g,acc){
   const a=g.main, nom=(a.titulo||'Este aviso')+(a.empresa?' — '+a.empresa:'');
   if(CAT_NOM[acc]){ moverCargo(g,acc); return; }
+  if(acc==='cerrado'){ if(await confirmar('¿Marcar como cerrado?',nom+'. Ya no recibe postulaciones: queda en Ocultas como «Aviso cerrado». No cuenta como que el cargo no te interesa.','Marcar cerrado')) marcarCerrado(g); return; }
   if(acc==='postule'){ if(await confirmar('¿Marcar como postulada?',nom+'. Pasa a Seguimiento y la mejora continua lo cuenta como postulación.','Sí, postulé')) postularGrupo(g); }
   else if(await confirmar('¿Ocultar este aviso?',nom+'. Queda en Ocultas con el motivo «No me interesa» y la mejora continua aprende de eso.','Ocultar')) ocultarGrupo(g,'No me interesa (Telegram)');
 }
@@ -1454,6 +1466,7 @@ function actuar(act,b){
     case 'cerrar': cerrarDetalle(); break;
     case 'postular': if(g) postularGrupo(g); break;
     case 'ocultar': if(g) ocultarGrupo(g,''); break;
+    case 'cerrado': if(g) marcarCerrado(g); break;
     case 'empresa': if(g) bloquearEmpresa(g); break;
     case 'palabra': if(g) bloquearPalabra(g); break;
     case 'categoria': if(g) moverCargo(g,''); break;

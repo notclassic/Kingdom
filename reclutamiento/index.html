@@ -410,15 +410,22 @@ const pl=(n,uno,varios)=>n===1?uno:varios;
 const ancho=()=>window.matchMedia('(min-width:980px)').matches;
 /* Categorías por cargo: frases como palabras completas, sin tildes ni mayúsculas; manda la frase más larga
    (empate: Inactivo, Quizás, Relevante). Una palabra suelta de Inactivo no cuenta en títulos de nivel alto
-   (gerente, subgerente, director, head…), igual que el filtro del radar. Misma lógica que fcCategoriaCargo_ del puente. */
+   (gerente, subgerente, director, head…), igual que el filtro del radar. Misma lógica que fcCategoriaCargo_ del puente.
+   22-12-2026: jefa, gerenta, directora y subgerenta cuentan como jefe, gerente, director y subgerente; y en títulos
+   dobles («Country Manager / Business Development Manager») manda Relevante si su frase aparece fuera de la frase
+   ganadora de Quizás o Inactivo (a Inactivo solo le gana una frase de dos o más palabras). */
 const NIVEL_ALTO=/(^|[^a-z])(gerente|gerenta|subgerente|subgerenta|sub gerente|director|directora|head|vp|vicepresidente|chief|country manager|gerencia)([^a-z]|$)/;
-const nCat=t=>' '+String(t==null?'':t).replace(/\/\s*(as|os|a|o)\b/gi,'').replace(/\(\s*(as|os|a|o)\s*\)/gi,'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()+' ';
+const CAT_FEM={jefa:'jefe',gerenta:'gerente',directora:'director',subgerenta:'subgerente'};
+const nCat=t=>(' '+String(t==null?'':t).replace(/\/\s*(as|os|a|o)\b/gi,'').replace(/\(\s*(as|os|a|o)\s*\)/gi,'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()+' ').replace(/ (jefa|gerenta|directora|subgerenta)(?= )/g,(x,w)=>' '+CAT_FEM[w]);
 const listaCat=(v,def)=>(v===undefined||v===null?def.slice():Array.isArray(v)?v:String(v).trim()?String(v).split(/\n|,/):[]).map(x=>String(x==null?'':x).trim()).filter(Boolean);
 const catListas=(p,f)=>{ p=p||{}; f=f||{}; return {relevante:listaCat(p.cat_relevante,CAT_DEF.relevante),quizas:listaCat(p.cat_quizas,CAT_DEF.quizas),bloquear:listaCat(f.cargos,[])}; };
 const catPrep=L=>{ const o={}; ['relevante','quizas','bloquear'].forEach(c=>{ o[c]=L[c].map(fr=>[fr,nCat(fr)]).filter(x=>x[1].trim().length>=2); }); return o; };
 function catDe(titulo,Lp){
-  const t=nCat(titulo), alto=NIVEL_ALTO.test(t), w={relevante:1,quizas:2,bloquear:3}; let m={cat:'',frase:'',n:0,w:0};
-  ['relevante','quizas','bloquear'].forEach(c=>Lp[c].forEach(([fr,f])=>{ if(t.indexOf(f)<0) return; if(c==='bloquear'&&alto&&f.trim().indexOf(' ')<0) return; if(f.length>m.n||(f.length===m.n&&w[c]>m.w)) m={cat:c,frase:fr,n:f.length,w:w[c]}; }));
+  const t=nCat(titulo), alto=NIVEL_ALTO.test(t), w={relevante:1,quizas:2,bloquear:3}; let m={cat:'',frase:'',n:0,w:0,f:''}; const rel=[];
+  ['relevante','quizas','bloquear'].forEach(c=>Lp[c].forEach(([fr,f])=>{ if(t.indexOf(f)<0) return; if(c==='bloquear'&&alto&&f.trim().indexOf(' ')<0) return; if(c==='relevante') rel.push([f,fr]); if(f.length>m.n||(f.length===m.n&&w[c]>m.w)) m={cat:c,frase:fr,n:f.length,w:w[c],f:f}; }));
+  if(m.cat&&m.cat!=='relevante'&&rel.length){ const resto=t.split(m.f).join(' '); let r=null;
+    rel.forEach(x=>{ if(resto.indexOf(x[0])<0) return; if(m.cat==='bloquear'&&x[0].trim().indexOf(' ')<0) return; if(!r||x[0].length>r[0].length) r=x; });
+    if(r) return {cat:'relevante',frase:r[1]}; }
   return {cat:m.cat,frase:m.frase};
 }
 /* Frase para proponer desde el título: hasta 3 palabras, cortando en separadores y palabras de lugar o jornada. */

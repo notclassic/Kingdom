@@ -1374,40 +1374,64 @@ function moverCargo(g,destino){
     const b=e.target.closest('[data-m]'); if(!b){ if(e.target===m) cerrarModal(); return; }
     if(b.dataset.m==='no'){ cerrarModal(); return; }
     const frase=inp.value.trim().replace(/\s+/g,' ').toLowerCase(); if(nCat(frase).trim().length<2||!dest) return;
-    okB.disabled=true; okB.textContent='Guardando…';
-    try{ await guardarCategoria(g,frase,dest); cerrarModal(); }
-    catch(err){ toast('No se pudo guardar: '+(err.message||err)); ref(); }
+    // 24-12-2026: se cierra al instante y el puente guarda de fondo (antes el modal esperaba las tres llamadas al puente).
+    cerrarModal(); guardarCategoria(g,frase,dest);
   };
 }
+/* 24-12-2026: los guardados de categorías van en fila, uno tras otro. Cada uno lee las listas frescas del puente
+   justo antes de escribir, así dos cargos marcados seguidos no se pisan. */
+let colaCat=Promise.resolve(), catPend=0;
+function enColaCat(trabajo){ catPend++; const p=colaCat.then(trabajo); const fin=()=>{ catPend--; }; colaCat=p.then(fin,fin); return p; }
+const CAT_K=['relevante','quizas','bloquear'];
+// Saca la frase de las tres listas y le devuelve lo que tenía en «antes». Sirve para revertir o deshacer sin pisar otros cambios.
+function catRestaurar(L,f,antes){ const fuera=x=>nCat(x)!==f, R={}; CAT_K.forEach(k=>{ R[k]=L[k].filter(fuera).concat(antes[k].filter(x=>!fuera(x))); }); return R; }
+function catPoner(L){ S.perfil=Object.assign({},S.perfil,{cat_relevante:L.relevante,cat_quizas:L.quizas}); S.filtros=Object.assign({},S.filtros,{cargos:L.bloquear}); Cache.set('perfil',{perfil:S.perfil,filtros:S.filtros}); }
 async function guardarCategoria(g,frase,dest){
   const f=nCat(frase), fuera=x=>nCat(x)!==f, MOT='Cargo inactivo: '+frase;
-  // Listas frescas del puente, para no pisar lo que se haya cambiado desde otro dispositivo.
-  const r=await api({action:'perfil'}); const p=r.perfil||{}, fl=r.filtros||{};
-  const L=catListas(p,fl), antes={relevante:L.relevante.slice(),quizas:L.quizas.slice(),bloquear:L.bloquear.slice()};
-  L.relevante=L.relevante.filter(fuera); L.quizas=L.quizas.filter(fuera); L.bloquear=L.bloquear.filter(fuera);
-  L[dest].push(frase);
-  const cambiaInactivo=L.bloquear.join('\n')!==antes.bloquear.join('\n');
-  const cambiaListas=cambiaInactivo||p.cat_relevante==null||p.cat_quizas==null||L.relevante.join('\n')!==antes.relevante.join('\n')||L.quizas.join('\n')!==antes.quizas.join('\n');
-  if(cambiaListas) await guardarListasCat(L,cambiaInactivo);
-  S.perfil=Object.assign({},p,{cat_relevante:L.relevante,cat_quizas:L.quizas}); S.filtros=Object.assign({},fl,{cargos:L.bloquear});
-  const ocultos=[];
-  if(dest==='bloquear'){
-    for(const x of g.items){ try{ await api(P(x,{action:'descartar',motivo:MOT})); ocultos.push(x); }catch(e){} }
-    const ids=idsVisibles(); quitar(ocultos); ocultos.forEach(x=>alOcultas(x,MOT)); trasQuitar(ids,g.id);
-  }
-  Cache.set('perfil',{perfil:S.perfil,filtros:S.filtros}); construir(); render();
+  // 1) Al instante, con lo que la app ya tiene: las listas cambian y, si es Inactivo, el aviso pasa a Ocultas.
+  const L0=catListas(S.perfil,S.filtros), antesLocal={relevante:L0.relevante.slice(),quizas:L0.quizas.slice(),bloquear:L0.bloquear.slice()};
+  const Lx={relevante:L0.relevante.filter(fuera),quizas:L0.quizas.filter(fuera),bloquear:L0.bloquear.filter(fuera)}; Lx[dest].push(frase);
+  catPoner(Lx);
+  const ocultos=dest==='bloquear'?g.items.slice():[];
+  if(ocultos.length){ const ids=idsVisibles(); quitar(ocultos); ocultos.forEach(x=>alOcultas(x,MOT)); trasQuitar(ids,g.id); }
+  construir(); render();
+  // 2) De fondo y en fila: listas frescas del puente (por si cambiaron en otro dispositivo), guardar y ocultar en la planilla.
+  const p=enColaCat(async()=>{
+    const r=await api({action:'perfil'}); const pp=r.perfil||{}, fl=r.filtros||{};
+    const L=catListas(pp,fl), antes={relevante:L.relevante.slice(),quizas:L.quizas.slice(),bloquear:L.bloquear.slice()};
+    L.relevante=L.relevante.filter(fuera); L.quizas=L.quizas.filter(fuera); L.bloquear=L.bloquear.filter(fuera); L[dest].push(frase);
+    const cambiaInactivo=L.bloquear.join('\n')!==antes.bloquear.join('\n');
+    const cambiaListas=cambiaInactivo||pp.cat_relevante==null||pp.cat_quizas==null||L.relevante.join('\n')!==antes.relevante.join('\n')||L.quizas.join('\n')!==antes.quizas.join('\n');
+    if(cambiaListas) await guardarListasCat(L,cambiaInactivo);
+    // Si hay otro cargo esperando en la fila, la app ya lo muestra cambiado: no se pisa con la lectura de recién.
+    if(catPend===1){ S.perfil=Object.assign({},S.perfil,pp); S.filtros=Object.assign({},S.filtros,fl); catPoner(L); construir(); if(S.vista!=='ajustes') render(); }
+    const hechos=[];
+    for(const x of ocultos){ try{ await api(P(x,{action:'descartar',motivo:MOT})); hechos.push(x); }catch(e){} }
+    const fallan=ocultos.filter(x=>!hechos.includes(x));
+    if(fallan.length){ fallan.forEach(deOcultas); devolver(fallan); construir(); render(); toast('No se pudo ocultar '+fallan.length+' '+pl(fallan.length,'aviso','avisos')+': siguen en la bandeja.'); }
+    return {antes,cambiaListas,cambiaInactivo,hechos};
+  });
+  p.catch(err=>{   // no se guardó: esa frase vuelve a como estaba, sin tocar otros cambios
+    catPoner(catRestaurar(catListas(S.perfil,S.filtros),f,antesLocal));
+    if(ocultos.length){ ocultos.forEach(deOcultas); devolver(ocultos); }
+    construir(); render();
+    toast('No se pudo guardar «'+frase+'» ('+(err.message||err)+'). Quedó como estaba.');
+  });
   const mas=(S.ofertas||[]).filter(x=>nCat(x.titulo).indexOf(f)>=0).length;
   const msg='«'+frase+'» quedó en '+CAT_NOM[dest]+(dest==='bloquear'?(mas?'. Quedan '+mas+' '+pl(mas,'aviso','avisos')+' con esa frase en la bandeja: «Reprocesar» en Ajustes los oculta':''):'. Claude lo usa desde su próxima revisión');
   toastDeshacer(msg,async()=>{
-    if(cambiaListas) await guardarListasCat(antes,cambiaInactivo);
-    for(const x of ocultos){ await api(P(x,{action:'rescatar'})); deOcultas(x); }
-    if(ocultos.length) devolver(ocultos);
-    S.perfil=Object.assign({},S.perfil,{cat_relevante:antes.relevante,cat_quizas:antes.quizas}); S.filtros=Object.assign({},S.filtros,{cargos:antes.bloquear});
-    construir(); render(); cargarPerfil(false); if(ocultos.length) cargarOfertas();
+    let res; try{ res=await p; }catch(e){ return; }   // si no se guardó, ya volvió solo
+    await enColaCat(async()=>{
+      if(res.cambiaListas){ const r=await api({action:'perfil'}); await guardarListasCat(catRestaurar(catListas(r.perfil,r.filtros),f,res.antes),res.cambiaInactivo); }
+      for(const x of res.hechos){ await api(P(x,{action:'rescatar'})); deOcultas(x); }
+      if(res.hechos.length) devolver(res.hechos);
+      catPoner(catRestaurar(catListas(S.perfil,S.filtros),f,res.antes)); construir(); render();
+      if(catPend===1){ cargarPerfil(false); if(res.hechos.length) cargarOfertas(); }
+    });
   });
 }
 /* ---------- Panel interactivo de Ajustes → Categorías por cargo ----------
-   Cada toque guarda al instante con las listas frescas del puente (como los botones de Telegram).
+   Cada toque cambia al instante en la app y el puente guarda de fondo, en fila, con las listas frescas (como los botones de Telegram).
    Los textos de «Editar las listas como texto» se actualizan solos y no quedan como cambio pendiente. */
 const CAT_ORDEN=['relevante','quizas','bloquear'];
 function catTxtSucio(){
@@ -1456,23 +1480,31 @@ function pintarCat(){
 }
 async function catCambiar(frase,dest){
   frase=String(frase||'').trim().replace(/\s+/g,' '); const f=nCat(frase);
-  if(S.catOcupado||f.trim().length<2) return;
+  if(f.trim().length<2) return;
   if(catTxtSucio()){ toast('Primero guarda o recarga lo que editaste como texto en estas listas'); pintarCat(); return; }
-  S.catOcupado=f; pintarCat();
-  try{
-    const r=await api({action:'perfil'}); const p=r.perfil||{}, fl=r.filtros||{};
-    const L=catListas(p,fl), antes={relevante:L.relevante.slice(),quizas:L.quizas.slice(),bloquear:L.bloquear.slice()}, fuera=x=>nCat(x)!==f;
-    L.relevante=L.relevante.filter(fuera); L.quizas=L.quizas.filter(fuera); L.bloquear=L.bloquear.filter(fuera);
-    if(dest) L[dest].push(frase);
+  // 24-12-2026: cambia al instante en la app y el puente guarda de fondo, en la misma fila que el botón de los avisos.
+  const fuera=x=>nCat(x)!==f, L0=catListas(S.perfil,S.filtros), antesLocal={relevante:L0.relevante.slice(),quizas:L0.quizas.slice(),bloquear:L0.bloquear.slice()};
+  const Lx={relevante:L0.relevante.filter(fuera),quizas:L0.quizas.filter(fuera),bloquear:L0.bloquear.filter(fuera)}; if(dest) Lx[dest].push(frase);
+  catAplicar(S.perfil||{},S.filtros||{},Lx);
+  const p=enColaCat(async()=>{
+    const r=await api({action:'perfil'}); const pp=r.perfil||{}, fl=r.filtros||{};
+    const L=catListas(pp,fl), antes={relevante:L.relevante.slice(),quizas:L.quizas.slice(),bloquear:L.bloquear.slice()};
+    L.relevante=L.relevante.filter(fuera); L.quizas=L.quizas.filter(fuera); L.bloquear=L.bloquear.filter(fuera); if(dest) L[dest].push(frase);
     const cambiaInactivo=L.bloquear.join('\n')!==antes.bloquear.join('\n');
     await guardarListasCat(L,cambiaInactivo);
-    catAplicar(p,fl,L);
-    const mas=(S.ofertas||[]).filter(x=>nCat(x.titulo).indexOf(f)>=0).length;
-    const msg=!dest?'«'+frase+'» salió de las listas':'«'+frase+'» quedó en '+CAT_NOM[dest]+(dest==='bloquear'&&mas?'. Hay '+mas+' '+pl(mas,'aviso','avisos')+' con esa frase en la bandeja: «Reprocesar» los oculta':'');
-    S.catOcupado=null; pintarCat();
-    toastDeshacer(msg,async()=>{ await guardarListasCat(antes,cambiaInactivo); catAplicar(S.perfil||p,S.filtros||fl,antes); });
-  }catch(e){ toast('No se pudo guardar: '+(e.message||e)); }
-  finally{ S.catOcupado=null; pintarCat(); }
+    if(catPend===1) catAplicar(Object.assign({},S.perfil,pp),Object.assign({},S.filtros,fl),L);
+    return {antes,cambiaInactivo};
+  });
+  p.catch(err=>{ catAplicar(S.perfil||{},S.filtros||{},catRestaurar(catListas(S.perfil,S.filtros),f,antesLocal)); toast('No se pudo guardar «'+frase+'» ('+(err.message||err)+'). Quedó como estaba.'); });
+  const mas=(S.ofertas||[]).filter(x=>nCat(x.titulo).indexOf(f)>=0).length;
+  const msg=!dest?'«'+frase+'» salió de las listas':'«'+frase+'» quedó en '+CAT_NOM[dest]+(dest==='bloquear'&&mas?'. Hay '+mas+' '+pl(mas,'aviso','avisos')+' con esa frase en la bandeja: «Reprocesar» los oculta':'');
+  toastDeshacer(msg,async()=>{
+    let res; try{ res=await p; }catch(e){ return; }   // si no se guardó, ya volvió solo
+    await enColaCat(async()=>{
+      const r=await api({action:'perfil'}); await guardarListasCat(catRestaurar(catListas(r.perfil,r.filtros),f,res.antes),res.cambiaInactivo);
+      catAplicar(S.perfil||{},S.filtros||{},catRestaurar(catListas(S.perfil,S.filtros),f,res.antes));
+    });
+  });
 }
 async function preparar(g,b){
   const o=g.rico; if(o.preparar==='listo'){ toast('El borrador ya está en el detalle.'); return; }
@@ -1576,7 +1608,7 @@ function vAlertas(){
       sw('tg_b_detalle','Mostrar «Calza» y «Brecha»','Por qué calza y qué le falta a tu perfil, debajo de cada B.')+
       sw('tg_b_pedir','Botones «Copiar pedido» y «Abrir Claude»','Para pedirme que postule una B desde Telegram.')+
     '</section>'+
-    '<section class="aj"><h3>Horario y repaso</h3><p class="hint">Fuera de este horario no te llegan recordatorios. El repaso junta las A y las B pendientes.</p>'+
+    '<section class="aj"><h3>Horario y repaso</h3><p class="hint">Fuera de este horario no te llegan recordatorios. El repaso trae solo lo que todavía no te llegó por Telegram (las B nuevas). Lo que ya salió queda aquí, en la Bandeja.</p>'+
       '<div class="fila">'+sel('tg_desde','Recordatorios desde',horas(6*60,12*60),desde)+sel('tg_hasta','Hasta',horas(18*60,23*60+30),hasta)+'</div>'+
       '<label>Horas del repaso</label><div class="pills tg-horas">'+Array.from({length:16},(x,i)=>i+7).map(h=>'<button type="button" class="pill'+(hs.includes(h)?' on':'')+'" data-act="tgHora" data-h="'+h+'" aria-pressed="'+(hs.includes(h)?'true':'false')+'">'+h+':00</button>').join('')+'</div>'+
       (hs.length?'':'<p class="hint">Sin horas marcadas no hay repaso.</p>')+

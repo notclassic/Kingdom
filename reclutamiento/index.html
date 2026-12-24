@@ -93,7 +93,7 @@ svg.i{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; s
 @keyframes spin{to{transform:rotate(360deg);}}
 
 /* ---------- Navegación (abajo en el teléfono, a la izquierda en pantalla grande) ---------- */
-.nav{position:fixed; left:0; right:0; bottom:0; z-index:25; display:grid; grid-template-columns:repeat(4,1fr);
+.nav{position:fixed; left:0; right:0; bottom:0; z-index:25; display:grid; grid-template-columns:repeat(5,1fr);
   background:var(--surface); border-top:1px solid var(--line); padding:4px 6px calc(4px + env(safe-area-inset-bottom));}
 .nav button{position:relative; min-height:56px; border:0; background:none; cursor:pointer; color:var(--muted); font-size:.72rem; font-weight:600;
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; letter-spacing:-.005em; border-radius:12px;}
@@ -333,6 +333,30 @@ select.btn{appearance:none; -webkit-appearance:none; background:var(--surface) v
 @media (max-width:370px){ .c-act4 .btn{padding:0 10px;} .c-act4{gap:5px;} }
 @media (prefers-reduced-motion:reduce){ *{animation-duration:.01ms !important; transition:none !important;} }
 
+
+/* Alertas de Telegram (23-12-2026) */
+.aj label.tg-sw{display:flex; align-items:flex-start; gap:12px; margin:14px 0 0; cursor:pointer; font-weight:400;}
+.aj .tg-sw input{position:absolute; opacity:0; width:1px; height:1px; padding:0; border:0;}
+.tg-sw-ui{flex:none; position:relative; width:42px; height:24px; margin-top:1px; border-radius:999px; background:var(--line3); transition:background .15s;}
+.tg-sw-ui::after{content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#ffffff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:transform .15s;}
+.tg-sw input:checked + .tg-sw-ui{background:var(--ok);}
+.tg-sw input:checked + .tg-sw-ui::after{transform:translateX(18px);}
+.tg-sw input:focus-visible + .tg-sw-ui{box-shadow:0 0 0 3px var(--line2);}
+.tg-sw b{display:block; font-size:.9rem; font-weight:600; color:var(--ink);}
+.tg-sw small{display:block; font-size:.8rem; color:var(--muted); line-height:1.45; margin-top:2px;}
+.tg-dot{display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px; vertical-align:1px;}
+.tg-dot.a{background:#2e9e5b;} .tg-dot.b{background:#2f6fde;}
+.tg-horas{margin:2px 0 4px;}
+.tg-horas .pill{min-height:34px; padding:0 11px; font-family:var(--mono); font-size:.78rem;}
+.tg-pend{list-style:none; margin:6px 0 0; padding:0;}
+.tg-pend li{display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line);}
+.tg-pend li:first-child{border-top:0;}
+.tg-pend .tg-t{flex:1; min-width:0;}
+.tg-pend .tg-t b{display:block; font-size:.88rem; font-weight:600; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.tg-pend .tg-t small{display:block; font-size:.78rem; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.tg-pend .btn{flex:none; min-height:34px;}
+#tg_estado{font-family:var(--mono); font-size:.68rem; color:var(--muted); margin:2px 2px 0;}
+#tg_estado .btn{margin-left:8px; font-family:inherit;}
 </style>
 </head>
 <body>
@@ -354,6 +378,7 @@ select.btn{appearance:none; -webkit-appearance:none; background:var(--surface) v
   <button type="button" data-vista="bandeja"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 13h4.8l1.6 2.6h4.2l1.6-2.6h4.8"/><path d="M6.2 5h11.6l2.7 8v5.2a1.3 1.3 0 0 1-1.3 1.3H4.8a1.3 1.3 0 0 1-1.3-1.3V13z"/></svg></span>Bandeja <b id="nBandeja"></b></button>
   <button type="button" data-vista="seguimiento"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.5 3.5 10 14"/><path d="M20.5 3.5 14 20.5l-4-6.5-6.5-4z"/></svg></span>Seguimiento <b id="nSeguimiento"></b></button>
   <button type="button" data-vista="ocultas"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 3.5l17 17"/><path d="M10.6 6.1A8.7 8.7 0 0 1 12 6c5 0 8.3 4.3 9.2 6a14.6 14.6 0 0 1-2.6 3.3"/><path d="M6.7 6.8C4.6 8.2 3.3 10.4 2.8 12c.9 1.7 4.2 6 9.2 6a8.8 8.8 0 0 0 4.6-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></span>Ocultas <b id="nOcultas"></b></button>
+  <button type="button" data-vista="alertas"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 1 1 12 0c0 4.6 1.8 6.3 1.8 6.3H4.2S6 14.1 6 9.5z"/><path d="M10 19.2a2.1 2.1 0 0 0 4 0"/></svg></span>Alertas</button>
   <button type="button" data-vista="ajustes"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></span>Ajustes <b></b></button>
   <div class="extra">
     <a href="../dashboard.html">← Kingdom</a>
@@ -377,7 +402,7 @@ const BRIDGE_URL='https://script.google.com/macros/s/AKfycbxUIvu79-4qAldjkVG-vZI
 const TOKEN_ARCHIVO='Kingdom_popom';
 const LS={token:'kingdom_recruitment_token',tema:'kingdom_recruitment_theme',dias:'kingdom_recruitment_dias',vista:'kr2_vista',orden:'kr2_orden'};
 const ESTADOS=[['enviada','Enviada'],['contacto','Me contactaron'],['entrevista','Entrevista'],['oferta','Oferta recibida'],['rechazo','Rechazo'],['sin_respuesta','Sin respuesta']];
-const NOMBRE={bandeja:'Bandeja',seguimiento:'Seguimiento',ocultas:'Ocultas',ajustes:'Ajustes'};
+const NOMBRE={bandeja:'Bandeja',seguimiento:'Seguimiento',ocultas:'Ocultas',alertas:'Alertas',ajustes:'Ajustes'};
 const PORTAL={li:'LinkedIn',in:'Indeed',tr:'Trabajando',lb:'Laborum',ct:'Chiletrabajos',ot:'Otro'};
 const PF_LISTAS=['cat_relevante','cat_quizas','incluir','cargos_objetivo','cargos_descartados','rubros_interes','rubros_excluidos','experiencia_clave','competencias','no_tiene','senales_alarma','senales_positivas','herramientas'];
 const DP_MONTOS=['pretension_jefatura','pretension_subgerencia','pretension_gerencia','pretension_country'];
@@ -869,7 +894,8 @@ function render(){
   if(S.vista==='ajustes'){
     if(!$('#pf_form',m)){ m.innerHTML=vAjustes(); S.dpFoto=null; llenarPerfil(); }
     else { const s=$('#salud',m); if(s) s.innerHTML=vSalud(); }
-  } else m.innerHTML=S.vista==='bandeja'?vBandeja():S.vista==='seguimiento'?vSeguimiento():vOcultas();
+  } else if(S.vista==='alertas') m.innerHTML=vAlertas();
+  else m.innerHTML=S.vista==='bandeja'?vBandeja():S.vista==='seguimiento'?vSeguimiento():vOcultas();
   pintarDetalle();
 }
 function pintarDetalle(){
@@ -1503,11 +1529,107 @@ function toastDeshacer(msg,revertir){
   deshacerAhora=b.onclick=async()=>{ deshacerAhora=null; b.disabled=true; b.textContent='…'; try{ await revertir(); toast('Deshecho'); }catch(e){ toast('No se pudo deshacer: '+(e.message||e)); } };
 }
 
+/* ===================== ALERTAS DE TELEGRAM (23-12-2026) ===================== */
+/* Cómo llegan las A y las B a Telegram. Vive en la hoja Perfil (claves tg_…) y claude_avisos.gs la lee cada
+   5 minutos como máximo. Cada cambio se guarda al instante. Arriba, las A y B que siguen sin marcar en la Bandeja. */
+const TG_DEF={tg_a_inmediata:'sí',tg_a_recordar_min:'60',tg_a_recordar_horas:'24',tg_horario:'08:00-22:30',tg_posponer_h:'1',
+  tg_b_modo:'repaso',tg_b_detalle:'sí',tg_b_pedir:'sí',tg_repaso_horas:'9, 14, 20',tg_repaso_dias:'7',tg_por_oferta:'sí',tg_colores:'sí'};
+const tgRaw=k=>{ const p=S.perfil||{}; return p[k]==null?null:String(p[k]).trim(); };
+const tgVal=k=>{ const v=tgRaw(k); return v==null||v===''?TG_DEF[k]:v; };
+const tgSi=k=>{ const v=norm(tgVal(k)); return /^(s|si|1|true|on|yes)$/.test(v); };
+const tgNum=(k,d)=>{ const n=parseInt(tgVal(k),10); return isNaN(n)?d:n; };
+const tgHH=m=>('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2);
+function tgHorario(){ const m=tgVal('tg_horario').match(/(\d{1,2})(?::(\d{2}))?\s*(?:-|–|a)\s*(\d{1,2})(?::(\d{2}))?/);
+  return m?[tgHH(+m[1]*60+(+m[2]||0)),tgHH(+m[3]*60+(+m[4]||0))]:['08:00','22:30']; }
+function tgHorasRepaso(){ const v=tgRaw('tg_repaso_horas'); const s=v==null?TG_DEF.tg_repaso_horas:v;
+  const hs=s.split(/[^\d]+/).filter(x=>x!=='').map(Number).filter(x=>x>=0&&x<=23); return hs.filter((x,i)=>hs.indexOf(x)===i).sort((a,b)=>a-b); }
+function tgPend(nivel){ return (S.grupos||[]).filter(g=>g.cl&&g.cl.tipo==='calza'&&g.cl.nivel===nivel); }
+function vAlertas(){
+  if(S.perfil===null) return S.err.perfil?vError('No se pudo cargar la configuración',S.err.perfil):vCargando('Cargando la configuración…');
+  const op=(v,t,cur)=>'<option value="'+esc(v)+'"'+(String(v)===String(cur)?' selected':'')+'>'+esc(t)+'</option>';
+  const sel=(k,l,ops,cur)=>{ if(!ops.some(o=>String(o[0])===String(cur))) ops=ops.concat([[cur,cur]]);
+    return '<div><label for="'+k+'">'+esc(l)+'</label><select id="'+k+'" class="tg-sel" data-k="'+k+'">'+ops.map(o=>op(o[0],o[1],cur)).join('')+'</select></div>'; };
+  const sw=(k,l,d)=>'<label class="tg-sw"><input type="checkbox" class="tg-chk" data-k="'+k+'"'+(tgSi(k)?' checked':'')+'><span class="tg-sw-ui" aria-hidden="true"></span><span><b>'+esc(l)+'</b>'+(d?'<small>'+esc(d)+'</small>':'')+'</span></label>';
+  const horas=(a,b)=>{ const r=[]; for(let m=a;m<=b;m+=30) r.push([tgHH(m),tgHH(m)]); return r; };
+  const [desde,hasta]=tgHorario(), hs=tgHorasRepaso();
+  const fila=(g,nivel)=>{ const a=g.main;
+    return '<li><div class="tg-t"><b>'+esc(a.titulo||'(sin título)')+'</b><small>'+esc((a.empresa||'Empresa no informada')+(g.d?' · '+fRel(g.d):''))+'</small></div>'+
+      (nivel==='B'&&tgRaw('tg_claude_url')?'<button class="btn" data-act="tgPedir" data-gid="'+esc(g.id)+'" title="Copia el pedido y abre Claude">Pedir a Claude</button>':'')+
+      '<button class="btn" data-act="tgVer" data-gid="'+esc(g.id)+'">Ver</button></li>'; };
+  const lista=(nivel)=>{ if(S.ofertas===null) return '<p class="hint">Cargando la bandeja…</p>'; const ls=tgPend(nivel);
+    if(!ls.length) return '<p class="hint">No hay '+nivel+' sin marcar en la bandeja ('+S.dias+' d).</p>';
+    return '<ul class="tg-pend">'+ls.slice(0,8).map(g=>fila(g,nivel)).join('')+'</ul>'+(ls.length>8?'<p class="hint">Y '+(ls.length-8)+' más en la Bandeja.</p>':''); };
+  const nA=S.ofertas===null?'':tgPend('A').length, nB=S.ofertas===null?'':tgPend('B').length;
+  return '<div id="tg_form"><div class="sec"><h2>Alertas de Telegram</h2></div><p class="sec-hint">Cómo te llegan las A y las B. Cada cambio se guarda al instante y Telegram lo aplica en menos de 5 minutos.</p>'+
+    '<section class="aj"><h3><span class="tg-dot a"></span>A · postulas tú'+(nA!==''?' · '+nA+' sin marcar':'')+'</h3>'+
+      '<p class="hint">Ofertas que calzan y conviene que postules tú.</p>'+lista('A')+
+      sw('tg_a_inmediata','Aviso al instante','Apenas Claude la marca como A. Apagado, llegan en el próximo recordatorio o repaso.')+
+      '<div class="fila">'+sel('tg_a_recordar_min','Recordarme las A sin marcar',[['0','No recordar'],['30','Cada 30 minutos'],['60','Cada 1 hora'],['90','Cada 1 hora y media'],['120','Cada 2 horas']],String(tgNum('tg_a_recordar_min',60)))+
+        sel('tg_a_recordar_horas','Durante',[['12','12 horas desde que llega'],['24','24 horas desde que llega'],['48','48 horas desde que llega']],String(tgNum('tg_a_recordar_horas',24)))+'</div>'+
+      '<div class="fila">'+sel('tg_posponer_h','Botón «Recordar todas»',[['1','Pospone 1 hora'],['2','Pospone 2 horas'],['3','Pospone 3 horas']],String(tgNum('tg_posponer_h',1)))+'</div>'+
+    '</section>'+
+    '<section class="aj"><h3><span class="tg-dot b"></span>B · postulo yo con tu OK'+(nB!==''?' · '+nB+' sin marcar':'')+'</h3>'+
+      '<p class="hint">Ofertas que calzan y puedo postular yo cuando me lo pides en Claude. El OK siempre me lo das en el chat.</p>'+lista('B')+
+      '<div class="fila">'+sel('tg_b_modo','Cuándo llegan',[['repaso','Juntas en el repaso'],['al instante','Al instante, una por una']],/instant/i.test(tgVal('tg_b_modo'))?'al instante':'repaso')+'</div>'+
+      sw('tg_b_detalle','Mostrar «Calza» y «Brecha»','Por qué calza y qué le falta a tu perfil, debajo de cada B.')+
+      sw('tg_b_pedir','Botones «Copiar pedido» y «Abrir Claude»','Para pedirme que postule una B desde Telegram.')+
+    '</section>'+
+    '<section class="aj"><h3>Horario y repaso</h3><p class="hint">Fuera de este horario no te llegan recordatorios. El repaso junta las A y las B pendientes.</p>'+
+      '<div class="fila">'+sel('tg_desde','Recordatorios desde',horas(6*60,12*60),desde)+sel('tg_hasta','Hasta',horas(18*60,23*60+30),hasta)+'</div>'+
+      '<label>Horas del repaso</label><div class="pills tg-horas">'+Array.from({length:16},(x,i)=>i+7).map(h=>'<button type="button" class="pill'+(hs.includes(h)?' on':'')+'" data-act="tgHora" data-h="'+h+'" aria-pressed="'+(hs.includes(h)?'true':'false')+'">'+h+':00</button>').join('')+'</div>'+
+      (hs.length?'':'<p class="hint">Sin horas marcadas no hay repaso.</p>')+
+      '<div class="fila">'+sel('tg_repaso_dias','El repaso cuenta los últimos',[['3','3 días'],['7','7 días'],['14','14 días']],String(tgNum('tg_repaso_dias',7)))+'</div>'+
+    '</section>'+
+    '<section class="aj"><h3>Formato de los mensajes</h3>'+
+      sw('tg_por_oferta','Un mensaje por oferta','Cada oferta con sus botones debajo. Apagado, todas van en un mensaje con botones numerados.')+
+      sw('tg_colores','Puntos de color','Verde para las A y azul para las B.')+
+    '</section>'+
+    '<p class="est" id="tg_estado">'+esc(S.tgEstado||'')+(S.tgFallo?' <button class="btn" data-act="tgReintentar">Reintentar</button>':'')+'</p></div>';
+}
+function tgCambio(t){
+  const k=t.dataset.k;
+  if(t.type==='checkbox'){ tgGuardar({[k]:t.checked?'sí':'no'}); return; }
+  if(k==='tg_desde'||k==='tg_hasta'){ const d=$('#tg_desde').value, h=$('#tg_hasta').value;
+    if(d>=h){ toast('«Desde» tiene que ser antes de «Hasta»'); render(); return; } tgGuardar({tg_horario:d+'-'+h}); return; }
+  tgGuardar({[k]:t.value});
+}
+function tgToggleHora(b){
+  const h=Number(b.dataset.h), hs=tgHorasRepaso(), i=hs.indexOf(h);
+  if(i>=0) hs.splice(i,1); else hs.push(h);
+  tgGuardar({tg_repaso_horas:hs.sort((x,y)=>x-y).join(', ')});
+}
+let tgCola={}, tgT=null;
+function tgGuardar(cambios){
+  if(S.perfil===null){ toast('La configuración todavía no carga'); return; }
+  Object.assign(S.perfil,cambios); Object.assign(tgCola,cambios);
+  S.tgEstado='Guardando…'; S.tgFallo=false; if(S.vista==='alertas') render();
+  clearTimeout(tgT); tgT=setTimeout(tgEnviar,500);
+}
+async function tgEnviar(){
+  const datos=Object.assign({},tgCola); tgCola={}; if(!Object.keys(datos).length) return;
+  try{
+    const res=await fetch(BRIDGE_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:token(),action:'guardarPerfil',datos})});
+    const r=await res.json(); if(!r||r.ok===false) throw new Error((r&&r.error)||'error');
+    Cache.set('perfil',{perfil:S.perfil,filtros:S.filtros});
+    S.tgEstado='Guardado'+(r.cuando?' · '+r.cuando:'')+' · Telegram lo aplica en menos de 5 minutos.'; S.tgFallo=false; toast('Alertas guardadas');
+  }catch(e){ tgCola=Object.assign(datos,tgCola); S.tgEstado='No se pudo guardar: '+(e.message||e)+'.'; S.tgFallo=true; toast('No se pudieron guardar las alertas'); }
+  if(S.vista==='alertas') render();
+}
+/* Un toque: copia el pedido y abre la conversación de Claude (link en la hoja Perfil, clave tg_claude_url). */
+function tgPedir(g){
+  const a=g.main, url=tgRaw('tg_claude_url')||'';
+  if(!/^https:\/\/claude\.ai\//.test(url)){ toast('Falta el link de Claude en la hoja Perfil'); return; }
+  const t='Postula la B: '+(a.titulo||'s/cargo')+(a.empresa?' — '+a.empresa:'')+(a._k?' ('+a._k+')':'')+'. Muéstrame las respuestas antes de enviar.';
+  try{ if(navigator.clipboard) navigator.clipboard.writeText(t).catch(()=>{}); }catch(e){}
+  window.open(url,'_blank','noopener');
+  toast('Pedido copiado: pégalo en Claude y envíalo');
+}
+
 /* ===================== NAVEGACIÓN ===================== */
 async function irA(v){ if(!NOMBRE[v]) return;
   if(S.vista==='ajustes'&&v!=='ajustes'&&ajSucio()&&!await confirmar('Cambios sin guardar','Editaste el perfil, las búsquedas o los datos para postular y no guardaste. Si sales, se pierden.','Salir sin guardar')) return;
   S.vista=v; lsSet(LS.vista,v); S.sel=null; sinHash();
-  render(); window.scrollTo(0,0); if(v==='ajustes'){ if(S.perfil===null||!ajSucio()) cargarPerfil(true); if(!S.version) api({action:'version'}).then(r=>{ S.version=r.version||''; render(); }).catch(()=>{}); } }
+  render(); window.scrollTo(0,0); if(v==='alertas'&&S.perfil===null) cargarPerfil(false); if(v==='ajustes'){ if(S.perfil===null||!ajSucio()) cargarPerfil(true); if(!S.version) api({action:'version'}).then(r=>{ S.version=r.version||''; render(); }).catch(()=>{}); } }
 function abrirDetalle(g){ const ya=!!S.sel; S.sel=g.id; const u='#o='+encodeURIComponent(g.main._k); try{ if(ya&&history.state&&history.state.kr) history.replaceState({kr:1},'',u); else history.pushState({kr:1},'',u); }catch(e){} render(); }
 let cerrando=false;
 const sinHash=()=>{ if(location.hash){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} } };
@@ -1545,6 +1667,10 @@ function actuar(act,b){
   const cont=b.closest('[data-g]'), g=cont?grupo(cont.dataset.g):null;
   switch(act){
     case 'cerrar': cerrarDetalle(); break;
+    case 'tgHora': tgToggleHora(b); break;
+    case 'tgReintentar': tgEnviar(); break;
+    case 'tgVer': { const g2=grupo(b.dataset.gid); if(g2){ S.vista='bandeja'; lsSet(LS.vista,'bandeja'); window.scrollTo(0,0); abrirDetalle(g2); } break; }
+    case 'tgPedir': { const g2=grupo(b.dataset.gid); if(g2) tgPedir(g2); break; }
     case 'postular': if(g) postularGrupo(g); break;
     case 'ocultar': if(g) ocultarGrupo(g,''); break;
     case 'cerrado': if(g) marcarCerrado(g); break;
@@ -1595,6 +1721,7 @@ document.addEventListener('change',e=>{
   if(t.id==='fDias'){ S.dias=parseInt(t.value,10)||3; lsSet(LS.dias,String(S.dias)); S.ofertas=null; S.grupos=[]; S.sel=null; render(); S.cargando++; cargarOfertas().then(()=>{ S.cargando--; pintarEstado(); }); }
   else if(t.id==='fOrigen'){ S.origen=t.value; render(); }
   else if(t.id==='fOrden'){ S.orden=t.value; lsSet(LS.orden,S.orden); render(); }
+  else if(t.classList.contains('tg-sel')||t.classList.contains('tg-chk')) tgCambio(t);
   else if(t.classList.contains('est-sel')) cambiarEstado(t);
   else if(t.classList.contains('mot-sel')&&t.value){ const c=t.closest('[data-g]'), g=c?grupo(c.dataset.g):null; if(g) ocultarGrupo(g,t.value); }
 });

@@ -869,12 +869,13 @@
       "projectId": "p1789512267436793",
       "text": "Pedir a CAVAN potencia del cargador a bordo en monofásico 220 V (32 A / 7 kW o 16 A) en ambas versiones",
       "done": false,
-      "dueDate": "2026-09-18",
+      "dueDate": "2026-09-25",
       "dueTime": "15:00",
       "priority": "high",
       "emailAlert": false,
       "alertSent": false,
-      "driveUrl": ""
+      "driveUrl": "",
+      "mcpUpdatedAt": "2026-12-26T17:24:58.140Z"
     },
     {
       "id": "t1789512267436427",

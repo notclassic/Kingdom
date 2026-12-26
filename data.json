@@ -3174,13 +3174,13 @@
       "projectId": "p1",
       "text": "Comprar iamotriz.cl en NIC Chile (verificar disponibilidad primero) y tomar también el .com aunque no se use. Es lo único de la marca con riesgo real de que lo gane otro. Después: Cloudflare Tunnel para servir en app.iamotriz.cl en vez del link de Tailscale, que lleva el nombre del PC adentro. Antes de facturar, revisar INAPI.",
       "done": false,
-      "dueDate": "2026-09-17",
+      "dueDate": "2026-09-18",
       "dueTime": "16:00",
       "priority": "high",
       "emailAlert": false,
       "alertSent": false,
       "driveUrl": "",
-      "mcpUpdatedAt": "2026-09-15T23:50:02.437Z"
+      "mcpUpdatedAt": "2026-12-26T17:24:59.199Z"
     },
     {
       "id": "t1789516205648803",

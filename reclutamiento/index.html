@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#14161c">
+<meta name="theme-color" content="#0f1c33">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Recruitment">
@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>(function(){try{var t=localStorage.getItem('kingdom_recruitment_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <style>
 /* Recruitment · app. Rediseño 14-12-2026: jerarquía clara (Abrir es la acción principal), etiquetas que se leen
@@ -361,6 +361,141 @@ select.btn{appearance:none; -webkit-appearance:none; background:var(--surface) v
 .tg-pend .btn{flex:none; min-height:34px;}
 #tg_estado{font-family:var(--mono); font-size:.68rem; color:var(--muted); margin:2px 2px 0;}
 #tg_estado .btn{margin-left:8px; font-family:inherit;}
+
+/* Colores y tipografías v2 */
+:root{--bg:#eef1f5; --surface:#ffffff; --surface2:#f6f8fb; --hover:#eef2f8; --ink:#0f1c33; --ink2:#3a475c; --muted:#66728a; --line:#d9dee7; --line2:#e8ecf2; --line3:#c3cad6; --pri:#16356b; --pri-ink:#ffffff; --pri-h:#0f2850; --pri-t:#e9eef8; --rail-bg:#0f1c33; --rail-ink:#c5cfe2; --rail-mut:#8693ad; --rail-acc:#6f9bff; --ok:#0b6b3f; --ok-bg:#e3f2ea; --warn:#8a5a00; --warn-bg:#fdf1cf; --warn-line:#c98a00; --bad:#a8281c; --bad-bg:#fbe9e6; --sh:none; --sans:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; --serif:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; --mono:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; --r:6px; --rb:6px;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b111c; --surface:#121a28; --surface2:#172133; --hover:#1b2740; --ink:#e6ebf5; --ink2:#b4bfd3; --muted:#8592aa; --line:#253149; --line2:#1c2740; --line3:#34425f; --pri:#8fb0f5; --pri-ink:#0b111c; --pri-h:#a9c2f8; --pri-t:#18233a; --rail-bg:#080d17; --rail-ink:#c5cfe2; --rail-mut:#8693ad; --rail-acc:#6f9bff; --ok:#4cc98a; --ok-bg:#12281d; --warn:#e2b45a; --warn-bg:#2b2412; --warn-line:#e2b45a; --bad:#f08576; --bad-bg:#2e1714; --sh:none;}}
+:root[data-theme="dark"]{--bg:#0b111c; --surface:#121a28; --surface2:#172133; --hover:#1b2740; --ink:#e6ebf5; --ink2:#b4bfd3; --muted:#8592aa; --line:#253149; --line2:#1c2740; --line3:#34425f; --pri:#8fb0f5; --pri-ink:#0b111c; --pri-h:#a9c2f8; --pri-t:#18233a; --rail-bg:#080d17; --rail-ink:#c5cfe2; --rail-mut:#8693ad; --rail-acc:#6f9bff; --ok:#4cc98a; --ok-bg:#12281d; --warn:#e2b45a; --warn-bg:#2b2412; --warn-line:#e2b45a; --bad:#f08576; --bad-bg:#2e1714; --sh:none;}
+/* ===== Diseño v2 (30-12-2026): hoja de trabajo ejecutiva. Mismas clases y funciones; cambia solo el aspecto. ===== */
+body{font-size:15.5px; font-feature-settings:"tnum" 1;}
+:focus-visible{outline-color:var(--pri);}
+.top{background:var(--surface); backdrop-filter:none; -webkit-backdrop-filter:none;}
+.tie{color:var(--pri);}
+.brand h1{font-family:var(--serif); font-size:1.28rem; font-weight:600; letter-spacing:-.01em;}
+.brand .sub{font-size:.74rem; letter-spacing:0; text-transform:none; margin-top:2px;}
+.icon,.buscar{border-radius:var(--rb);}
+.buscar:focus{border-color:var(--pri); box-shadow:0 0 0 3px var(--pri-t);}
+.bar select{border-radius:var(--rb); font-weight:500;}
+.resumen{font-size:.84rem;}
+.sec{margin:28px 0 0; padding:0 0 8px; border-bottom:2px solid var(--ink); align-items:baseline;}
+.sec h2{font-family:var(--serif); font-size:1.08rem; letter-spacing:0; text-transform:none; font-weight:600;}
+.sec .n{font-size:.8rem; background:none; padding:0; color:var(--muted); font-weight:500;}
+.sec-hint{margin:8px 0 12px;}
+.pill{border-radius:var(--rb); min-height:34px; font-weight:500;}
+.pill b{font-size:.76rem;}
+.card{border-radius:0; margin:0 0 -1px; padding:16px 16px 8px 18px;}
+.card:has(.chip.cl){box-shadow:inset 3px 0 0 var(--ok);}
+.card:has(.chip.clc){box-shadow:inset 3px 0 0 var(--warn-line);}
+.card.sel{border-color:var(--line); background:var(--pri-t); box-shadow:inset 3px 0 0 var(--pri); z-index:1;}
+.card + .resumen, .card + .sec-vacia{margin-top:14px;}
+.card h3{font-family:var(--serif); font-size:1.1rem; letter-spacing:-.005em; line-height:1.25;}
+.chip{border-radius:4px; font-weight:500; font-size:.74rem;}
+.chip.cl,.chip.clc{font-weight:600;}
+.ia{border-radius:4px; font-size:.74rem; font-weight:600;}
+.btn{font-weight:500;}
+.btn.pri{font-weight:600;}
+.sug{margin-top:28px;}
+.sug > summary h2{font-family:var(--serif); font-size:1rem; letter-spacing:0; text-transform:none; font-weight:600;}
+.sug > summary .n{font-size:.8rem; background:none; padding:0; color:var(--muted); font-weight:500;}
+.sug > summary::after{border-radius:var(--rb);}
+.sec-vacia,.aviso,.cat-aviso{border-radius:var(--rb);}
+.d-top span{font-size:.76rem; letter-spacing:0; text-transform:none;}
+#detalle h2{font-family:var(--serif); font-size:1.42rem; letter-spacing:-.01em;}
+.d-blk{border-radius:var(--r);}
+.d-blk h4{font-size:.78rem; letter-spacing:0; text-transform:none; color:var(--ink); font-weight:600;}
+.aj h3{font-family:var(--serif); font-size:1.1rem; letter-spacing:0;}
+.aj textarea,.aj input,.aj select{border-radius:var(--rb);}
+.aj textarea:focus,.aj input:focus,.aj select:focus{border-color:var(--pri); box-shadow:0 0 0 3px var(--pri-t);}
+.aj textarea.alta{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+.aj .est{font-size:.76rem;}
+.cat-row{border-radius:var(--rb);}
+.cat-n{font-size:.74rem;}
+.seg button{border-radius:4px; font-weight:500;}
+.tabla th{font-size:.74rem; letter-spacing:0; text-transform:none; font-weight:600; border-bottom:1px solid var(--line3);}
+.dlg{border-radius:10px;}
+.dlg h3{font-family:var(--serif); font-size:1.14rem; letter-spacing:0;}
+.dlg .lbl{font-size:.76rem; letter-spacing:0; text-transform:none; font-weight:600;}
+.dlg input{border-radius:var(--rb);}
+.dlg input:focus{border-color:var(--pri);}
+#toast{border-radius:var(--rb);}
+.tg-horas .pill{font-size:.82rem;}
+#tg_estado{font-size:.76rem;}
+@media (hover:hover){
+  .card:not(.quieta):hover{border-color:var(--line); background:var(--surface2);}
+  .card.sel:hover{border-color:var(--line); background:var(--pri-t);}
+}
+@media (max-width:979px){
+  .nav button{font-weight:500; border-radius:0;}
+  .nav button b{font-size:.68rem;}
+  .nav button.on{color:var(--pri);}
+  .nav button.on .ni{background:var(--pri-t);}
+  .nav button.on b{background:var(--pri); color:var(--pri-ink);}
+}
+@media (min-width:980px){
+  .nav{background:var(--rail-bg); border-right:0; padding:20px 12px 18px;}
+  .nav button{color:var(--rail-ink); border-radius:var(--rb);}
+  .nav button b{color:var(--rail-mut); font-size:.78rem;}
+  .nav button.on{background:rgba(255,255,255,.1); color:#ffffff; box-shadow:inset 3px 0 0 var(--rail-acc);}
+  .nav button.on b{color:#ffffff;}
+  .nav .extra{color:var(--rail-mut);}
+  .nav .extra a:hover{color:#ffffff;}
+  .nav .extra kbd{background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.2); color:var(--rail-ink);}
+  .card{padding:18px 20px 8px 22px;}
+}
+@media (min-width:980px) and (hover:hover){
+  .nav button:not(.on):hover{background:rgba(255,255,255,.06);}
+}
+/* ===== Ajuste de diseño (segunda pasada): menos peso por aviso, una sola señal de calce, cabecera en una línea ===== */
+.sec{border-bottom-width:1px;}
+.c-ver{margin:0 0 6px;}
+.chip.cl,.chip.clc{background:none; padding:0; font-size:.78rem; font-weight:600; letter-spacing:0;}
+.chip.cl{color:var(--ok);}
+.chip.clc{color:var(--warn);}
+.card h3{font-size:1.16rem;}
+.c-emp{margin-top:2px; color:var(--muted);}
+.c-res{margin-top:10px; line-height:1.5;}
+.c-res.c-cl{font-weight:400; border-left-color:var(--line3); padding-left:12px;}
+.chips{margin-top:12px;}
+.chip{background:var(--surface2); border:1px solid var(--line2);}
+.chip.src,.chip.plain,.chip.cl,.chip.clc{border:0;}
+.chip.ok,.chip.warn,.chip.bad{border-color:transparent;}
+.ia{font-variant-numeric:tabular-nums; border:1px solid transparent;}
+.btn{border-color:var(--line3);}
+.btn.pri{border-color:var(--pri);}
+.c-act4 .btn-x{border-color:var(--line);}
+.lnk{font-weight:500;}
+.resumen{margin:4px 2px 4px;}
+@media (min-width:980px){
+  .top-in{grid-template-columns:auto auto minmax(220px,1fr) auto auto; column-gap:14px;}
+  .top-in > *{grid-row:1;}
+  .top-in > .tie{grid-column:1;}
+  .top-in > .brand{grid-column:2; padding-right:10px;}
+  .top-in > .buscar{grid-column:3;}
+  .top-in > .estado{grid-column:4;}
+  .top-in > #btnRefrescar{grid-column:5;}
+  .bar{justify-content:flex-start;}
+  .bar select{flex:0 1 190px; min-height:36px;}
+  .card .btn{min-height:36px; font-size:.88rem;}
+  .c-act4 .btn{min-width:0; padding:0 16px;}
+  .c-act4 .c-abrir{min-width:124px;}
+  .c-act4 .btn-x{flex-basis:36px; width:36px; padding:0;}
+  .card{padding:18px 22px 12px 24px;}
+  .c-mej{margin-top:6px;}
+}
+@media (min-width:1180px){
+  body:not(.det) .card:not(.quieta){display:grid; grid-template-columns:minmax(0,1fr) auto; padding-bottom:16px;}
+  body:not(.det) .card:not(.quieta) > *{grid-column:1 / -1; min-width:0;}
+  body:not(.det) .card:not(.quieta) > .c-act4{grid-column:1;}
+  body:not(.det) .card:not(.quieta) > .c-act4 + .c-mej{grid-column:2; margin-top:12px; padding-top:12px; border-top:1px solid var(--line2); justify-content:flex-end; align-self:stretch;}
+}
+:root[data-theme="dark"] .chip.cl{color:var(--ok);}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .chip.cl{color:var(--ok);} }
+/* Tipografía (tercera pasada): una sola familia, Geist. Los títulos se distinguen por peso y tamaño. */
+.brand h1{font-size:1.2rem; font-weight:700; letter-spacing:-.025em;}
+.card h3{font-size:1.08rem; font-weight:600; letter-spacing:-.018em; line-height:1.3;}
+.sec h2,.sug > summary h2{font-size:1rem; font-weight:600; letter-spacing:-.012em;}
+#detalle h2{font-size:1.36rem; font-weight:600; letter-spacing:-.025em;}
+.aj h3,.dlg h3{font-weight:600; letter-spacing:-.015em;}
 </style>
 </head>
 <body>

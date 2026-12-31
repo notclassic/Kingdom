@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>(function(){try{var t=localStorage.getItem('kingdom_recruitment_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <style>
 /* Recruitment · app. Rediseño 14-12-2026: jerarquía clara (Abrir es la acción principal), etiquetas que se leen
@@ -363,7 +363,7 @@ select.btn{appearance:none; -webkit-appearance:none; background:var(--surface) v
 #tg_estado .btn{margin-left:8px; font-family:inherit;}
 
 /* Colores y tipografías v2 */
-:root{--bg:#eef1f5; --surface:#ffffff; --surface2:#f6f8fb; --hover:#eef2f8; --ink:#0f1c33; --ink2:#3a475c; --muted:#66728a; --line:#d9dee7; --line2:#e8ecf2; --line3:#c3cad6; --pri:#16356b; --pri-ink:#ffffff; --pri-h:#0f2850; --pri-t:#e9eef8; --rail-bg:#0f1c33; --rail-ink:#c5cfe2; --rail-mut:#8693ad; --rail-acc:#6f9bff; --ok:#0b6b3f; --ok-bg:#e3f2ea; --warn:#8a5a00; --warn-bg:#fdf1cf; --warn-line:#c98a00; --bad:#a8281c; --bad-bg:#fbe9e6; --sh:none; --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; --serif:"Source Serif 4","Source Serif Pro",Georgia,"Times New Roman",serif; --mono:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; --r:6px; --rb:6px;}
+:root{--bg:#eef1f5; --surface:#ffffff; --surface2:#f6f8fb; --hover:#eef2f8; --ink:#0f1c33; --ink2:#3a475c; --muted:#66728a; --line:#d9dee7; --line2:#e8ecf2; --line3:#c3cad6; --pri:#16356b; --pri-ink:#ffffff; --pri-h:#0f2850; --pri-t:#e9eef8; --rail-bg:#0f1c33; --rail-ink:#c5cfe2; --rail-mut:#8693ad; --rail-acc:#6f9bff; --ok:#0b6b3f; --ok-bg:#e3f2ea; --warn:#8a5a00; --warn-bg:#fdf1cf; --warn-line:#c98a00; --bad:#a8281c; --bad-bg:#fbe9e6; --sh:none; --sans:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; --serif:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; --mono:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; --r:6px; --rb:6px;}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b111c; --surface:#121a28; --surface2:#172133; --hover:#1b2740; --ink:#e6ebf5; --ink2:#b4bfd3; --muted:#8592aa; --line:#253149; --line2:#1c2740; --line3:#34425f; --pri:#8fb0f5; --pri-ink:#0b111c; --pri-h:#a9c2f8; --pri-t:#18233a; --rail-bg:#080d17; --rail-ink:#c5cfe2; --rail-mut:#8693ad; --rail-acc:#6f9bff; --ok:#4cc98a; --ok-bg:#12281d; --warn:#e2b45a; --warn-bg:#2b2412; --warn-line:#e2b45a; --bad:#f08576; --bad-bg:#2e1714; --sh:none;}}
 :root[data-theme="dark"]{--bg:#0b111c; --surface:#121a28; --surface2:#172133; --hover:#1b2740; --ink:#e6ebf5; --ink2:#b4bfd3; --muted:#8592aa; --line:#253149; --line2:#1c2740; --line3:#34425f; --pri:#8fb0f5; --pri-ink:#0b111c; --pri-h:#a9c2f8; --pri-t:#18233a; --rail-bg:#080d17; --rail-ink:#c5cfe2; --rail-mut:#8693ad; --rail-acc:#6f9bff; --ok:#4cc98a; --ok-bg:#12281d; --warn:#e2b45a; --warn-bg:#2b2412; --warn-line:#e2b45a; --bad:#f08576; --bad-bg:#2e1714; --sh:none;}
 /* ===== Diseño v2 (30-12-2026): hoja de trabajo ejecutiva. Mismas clases y funciones; cambia solo el aspecto. ===== */
@@ -490,6 +490,12 @@ body{font-size:15.5px; font-feature-settings:"tnum" 1;}
 }
 :root[data-theme="dark"] .chip.cl{color:var(--ok);}
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .chip.cl{color:var(--ok);} }
+/* Tipografía (tercera pasada): una sola familia, Geist. Los títulos se distinguen por peso y tamaño. */
+.brand h1{font-size:1.2rem; font-weight:700; letter-spacing:-.025em;}
+.card h3{font-size:1.08rem; font-weight:600; letter-spacing:-.018em; line-height:1.3;}
+.sec h2,.sug > summary h2{font-size:1rem; font-weight:600; letter-spacing:-.012em;}
+#detalle h2{font-size:1.36rem; font-weight:600; letter-spacing:-.025em;}
+.aj h3,.dlg h3{font-weight:600; letter-spacing:-.015em;}
 </style>
 </head>
 <body>

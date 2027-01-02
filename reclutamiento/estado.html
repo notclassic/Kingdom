@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Estado · Recruitment</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem('kingdom_recruitment_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<style>
+:root{--bg:#eef1f5; --surface:#ffffff; --surface2:#f6f8fb; --hover:#eef2f8; --ink:#0f1c33; --ink2:#3a475c; --muted:#66728a; --line:#d9dee7; --line2:#e8ecf2; --line3:#c3cad6; --pri:#16356b; --pri-ink:#ffffff; --pri-h:#0f2850; --pri-t:#e9eef8; --ok:#0b6b3f; --ok-bg:#e3f2ea; --warn:#8a5a00; --warn-bg:#fdf1cf; --warn-line:#c98a00; --bad:#a8281c; --bad-bg:#fbe9e6; --sh:none; --sans:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; --serif:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; --mono:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; --r:6px; --rb:6px;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b111c; --surface:#121a28; --surface2:#172133; --hover:#1b2740; --ink:#e6ebf5; --ink2:#b4bfd3; --muted:#8592aa; --line:#253149; --line2:#1c2740; --line3:#34425f; --pri:#8fb0f5; --pri-ink:#0b111c; --pri-h:#a9c2f8; --pri-t:#18233a; --ok:#4cc98a; --ok-bg:#12281d; --warn:#e2b45a; --warn-bg:#2b2412; --warn-line:#e2b45a; --bad:#f08576; --bad-bg:#2e1714; --sh:none;}}
+:root[data-theme="dark"]{--bg:#0b111c; --surface:#121a28; --surface2:#172133; --hover:#1b2740; --ink:#e6ebf5; --ink2:#b4bfd3; --muted:#8592aa; --line:#253149; --line2:#1c2740; --line3:#34425f; --pri:#8fb0f5; --pri-ink:#0b111c; --pri-h:#a9c2f8; --pri-t:#18233a; --ok:#4cc98a; --ok-bg:#12281d; --warn:#e2b45a; --warn-bg:#2b2412; --warn-line:#e2b45a; --bad:#f08576; --bad-bg:#2e1714; --sh:none;}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:.875rem;line-height:1.25rem;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul{margin:0;padding:0}
+ul{list-style:none}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:24px}
+.volver{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font-weight:600;text-decoration:none}
+.volver:hover{border-color:var(--line3)}
+button.volver{font:inherit;font-weight:600;color:inherit;cursor:pointer}
+button.volver:disabled{color:var(--muted);cursor:default}
+.botones{display:flex;flex-wrap:wrap;gap:8px}
+.cab{display:flex;flex-direction:column;gap:8px}
+.pregunta{color:var(--muted);font-size:.875rem;font-weight:500;margin-top:8px}
+.veredicto{font-size:1.75rem;line-height:2.25rem;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.veredicto.ok{color:var(--ok)}
+.veredicto.warn{color:var(--warn)}
+.veredicto.bad{color:var(--bad)}
+.sub{color:var(--ink2);font-size:1rem;line-height:1.5rem}
+.fresco{color:var(--muted);font-size:.75rem;line-height:1rem}
+.sec{display:flex;flex-direction:column;gap:8px}
+.sec>h2{font-size:1rem;line-height:1.5rem;font-weight:600}
+.sec>.nota{color:var(--muted)}
+.caja{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.ficha{display:flex;flex-direction:column;gap:4px;scroll-margin-top:16px}
+.ficha h3{font-size:1rem;line-height:1.5rem;font-weight:600;text-wrap:balance}
+.ficha .efecto{color:var(--ink2)}
+.ficha dl{margin:12px 0 0;display:flex;flex-direction:column}
+.ficha dl>div{display:grid;grid-template-columns:160px 1fr;gap:4px 16px;padding:12px 0;border-top:1px solid var(--line2)}
+.ficha dl>div:last-child{padding-bottom:0}
+.ficha dt{font-weight:600;color:var(--ink2)}
+.ficha dd{margin:0;display:flex;flex-direction:column;gap:8px;min-width:0;max-width:78ch;overflow-wrap:anywhere}
+.ficha .diag .nivel{font-size:.75rem;line-height:1rem;font-weight:600;padding:2px 8px;border-radius:var(--r);background:var(--surface2);border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.ficha .diag .nivel.confirmada{background:var(--ok-bg);border-color:transparent;color:var(--ok)}
+.ficha .firma{color:var(--muted);font-size:.75rem;line-height:1rem}
+.ficha ul{display:flex;flex-direction:column;gap:8px}
+.ficha .hecho .cuando-h{font-weight:600}
+.ficha .sol li{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:start}
+.ficha .sol .q{font-size:.75rem;line-height:1rem;font-weight:600;padding:2px 0;text-align:center;border-radius:var(--r);margin-top:1px}
+.ficha .sol .q.tu{background:var(--warn-bg);color:var(--warn)}
+.ficha .sol .q.claude{background:var(--pri-t);color:var(--pri)}
+.ficha .sol .q.nadie{background:var(--surface2);color:var(--ink2);border:1px solid var(--line)}
+.ficha .sol .prop{color:var(--muted)}
+.quien{align-self:flex-start;font-size:.75rem;line-height:1rem;font-weight:600;padding:4px 8px;border-radius:var(--r)}
+.quien.tu{background:var(--warn-bg);color:var(--warn)}
+.quien.claude{background:var(--pri-t);color:var(--pri)}
+.quien.nadie{background:var(--surface2);color:var(--ink2);border:1px solid var(--line)}
+.quien.listo{background:var(--ok-bg);color:var(--ok)}
+.vacio{color:var(--ok);font-weight:600}
+.portal{display:flex;flex-direction:column;gap:12px}
+.portal-cab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.portal-cab h3{font-size:1.125rem;line-height:1.5rem;font-weight:700}
+.estado{font-size:.75rem;line-height:1rem;font-weight:600;padding:4px 8px;border-radius:var(--r)}
+.estado.ok{background:var(--ok-bg);color:var(--ok)}
+.estado.warn{background:var(--warn-bg);color:var(--warn)}
+.estado.bad{background:var(--bad-bg);color:var(--bad)}
+.estado.info{background:var(--surface2);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line)}
+.portal-cab .ultima{color:var(--muted);margin-left:auto}
+.vias{display:flex;flex-direction:column}
+.via{display:grid;grid-template-columns:20px 1fr auto;gap:8px 12px;align-items:start;padding:8px 0;border-top:1px solid var(--line2)}
+.via .ico{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;line-height:1}
+.via .ico.ok{background:var(--ok-bg);color:var(--ok)}
+.via .ico.warn{background:var(--warn-bg);color:var(--warn)}
+.via .ico.bad{background:var(--bad-bg);color:var(--bad)}
+.via .ico.info{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.via .nom{font-weight:500}
+.via .que{display:block;color:var(--muted);font-size:.75rem;line-height:1rem;font-weight:400}
+.via .motivo{display:block;margin-top:4px;font-weight:400}
+.via .ver{display:inline-block;margin-top:4px;font-weight:600;color:var(--pri);text-decoration:underline;text-underline-offset:2px}
+.via .cuando{color:var(--ink2);text-align:right;white-space:nowrap}
+.via.mal .cuando{color:var(--ink);font-weight:600;white-space:normal;max-width:14rem}
+details.motor{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+details.motor>summary{list-style:none;cursor:pointer;padding:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+details.motor>summary::-webkit-details-marker{display:none}
+details.motor>summary h2{font-size:1rem;line-height:1.5rem;font-weight:600}
+details.motor>summary .abre{margin-left:auto;color:var(--muted)}
+details.motor[open]>summary .abre::after{content:"Ocultar"}
+details.motor:not([open])>summary .abre::after{content:"Ver detalle"}
+.motor-in{padding:0 16px 16px;display:flex;flex-direction:column;gap:16px}
+.grupo h3{font-size:.875rem;line-height:1.25rem;font-weight:600;color:var(--ink2);padding:8px 0 4px}
+.pie{color:var(--muted);font-size:.75rem;line-height:1rem}
+.aviso{background:var(--surface2);color:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px}
+.pendiente{background:var(--warn-bg);color:var(--warn);border-radius:var(--r);padding:12px 16px;display:flex;flex-direction:column;gap:4px}
+.pendiente[hidden]{display:none}
+.pendiente a{font-weight:600;text-underline-offset:2px}
+.cargando{color:var(--muted)}
+#resumen,.portal,.via{scroll-margin-top:16px}
+.leyenda{display:flex;flex-wrap:wrap;gap:8px}
+.tabla-caja{padding:0;overflow:hidden}
+.tabla-scroll{overflow-x:auto}
+table.resumen{border-collapse:collapse;width:100%;min-width:920px;font-size:.75rem;line-height:1rem}
+table.resumen th,table.resumen td{padding:12px 8px;text-align:left;vertical-align:top;border-top:1px solid var(--line2)}
+table.resumen thead th{border-top:0;color:var(--ink2);font-weight:600;white-space:nowrap}
+table.resumen th:first-child{padding-left:16px}
+table.resumen th:last-child,table.resumen td:last-child{padding-right:16px;background:var(--surface2)}
+table.resumen tbody th{font-size:.875rem;line-height:1.25rem;font-weight:700;white-space:nowrap}
+table.resumen tbody th small{display:block;color:var(--muted);font-weight:400;font-size:.75rem;line-height:1rem}
+table.resumen td.vacio{color:var(--muted)}
+table.resumen .notita{display:block;color:var(--muted);max-width:18ch}
+.celdas{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.celda{display:flex;flex-direction:column;gap:4px;align-items:flex-start;min-width:104px;padding:8px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);text-decoration:none}
+.celda:hover{border-color:var(--line3)}
+.celda.warn{border-color:var(--warn-line)}
+.celda.bad{border-color:var(--bad)}
+.celda .rot{font-weight:600}
+.celda .estado{padding:2px 8px}
+.celda .cuando{color:var(--ink2)}
+.resumen-m{display:none;flex-direction:column}
+.resumen-m .pm{display:flex;flex-direction:column;gap:8px;padding:12px 16px;border-top:1px solid var(--line2)}
+.resumen-m .pm:first-child{border-top:0}
+.resumen-m .pm strong{font-size:.875rem;line-height:1.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:4px 12px;border-radius:var(--r);font-size:.75rem;line-height:1rem;font-weight:600;text-decoration:none}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}
+.chip.warn{background:var(--warn-bg);color:var(--warn)}
+.chip.bad{background:var(--bad-bg);color:var(--bad)}
+.chip.info{background:var(--surface2);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line)}
+.dest{outline:2px solid var(--pri);outline-offset:4px;border-radius:var(--r)}
+.al-cuadro{align-self:flex-start;margin-top:12px;color:var(--muted);font-size:.75rem;line-height:1rem;text-underline-offset:2px}
+@media (max-width:700px){
+  .tabla-scroll{display:none}
+  .resumen-m{display:flex}
+}
+@media (max-width:520px){
+  .ficha dl>div{grid-template-columns:1fr}
+  .veredicto{font-size:1.5rem;line-height:2rem}
+  .via{grid-template-columns:20px 1fr}
+  .via .cuando{grid-column:2;text-align:left;white-space:normal}
+  .portal-cab .ultima{margin-left:0;flex-basis:100%}
+}
+
+</style>
+</head>
+<body>
+<div class="wrap" id="estado-raiz"><p class="cargando">Leyendo el estado…</p></div>
+<script>
+window.__L={};window.__C={};window.__D={};
+window.dash={loader:function(id,o){__L[id]=o;},calc:function(id,o){__C[id]=o;},draw:function(n,f){__D[n]=f;},onData:function(){},data:function(){return {status:'loading'};},params:function(){return {};},setParams:function(){},setLink:function(){},colors:[]};
+</script>
+<script>
+
+// Cortes informados por Eduardo: mientras caen dentro del lapso que se evalúa, lo que ese corte explica no se marca.
+const PS_CORTES_INFORMADOS = [
+  {desde: '2026-12-29T21:59:00-03:00', hasta: '2026-12-30T21:43:00-03:00', motivo: 'el PC estuvo apagado'}
+];
+const psCorteMs = (desdeMs, hastaMs) => PS_CORTES_INFORMADOS.reduce((s, c) => {
+  const a = Math.max(Date.parse(c.desde), desdeMs), b = Math.min(Date.parse(c.hasta), hastaMs);
+  return s + (b > a ? b - a : 0);
+}, 0);
+const psCorteMotivo = (desdeMs, hastaMs) => (PS_CORTES_INFORMADOS.find((c) => Math.min(Date.parse(c.hasta), hastaMs) > Math.max(Date.parse(c.desde), desdeMs)) || {}).motivo || '';
+
+dash.loader('salud', {
+  description: 'Lee la sección SALUD del archivo: activadores, feed, hook, relevo de avisos, lector de Trabajando, el último aviso por portal contando lo oculto y el último visible por fuente. Pasa las horas de Chile a hora universal.',
+  fn: ({answer}) => {
+    const crudo = answer && typeof answer === 'object' ? (answer.fileContent ?? answer.content ?? answer.text ?? '') : (answer ?? '');
+    const txt = String(crudo).replace(/\\([#_&*()\[\]])/g, '$1');
+    if (!/SALUD/.test(txt)) throw new Error('El archivo de salud no trae la sección SALUD.');
+    const desfase = (ms) => {
+      const p = new Intl.DateTimeFormat('en-US', {timeZone: 'America/Santiago', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'}).formatToParts(new Date(ms));
+      const g = (t) => +p.find((x) => x.type === t).value;
+      return Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute')) - ms;
+    };
+    const chile = (s) => {
+      const m = /(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(s || '');
+      if (!m) return '';
+      const base = Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
+      return new Date(base - desfase(base + 3 * 3600e3)).toISOString();
+    };
+    const linea = (re) => (txt.match(re) || [''])[0];
+    const dato = (s, re) => ((s.match(re) || [])[1] || '');
+    const clave = (pre, s) => pre + s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    const foto = chile(dato(txt, /Último cambio:\s*(\d{4}-\d{2}-\d{2} \d{2}:\d{2})/));
+    const filas = [];
+    const add = (r) => filas.push(Object.assign({chequeo: '', captura: '', detalle: '', origen: '', solo_fecha: false, fallos: 0, presente: true, max_horas: 0, ceros: 0, procesado: true, foto}, r));
+    add({clave: 'puente', grupo: 'sistema', orden: 1, tipo: 'puente', componente: 'Archivo de salud', origen: 'Lo escribe tu script del puente cada hora', chequeo: foto, detalle: 'De él salen los datos de portales y de procesos de Apps Script.'});
+    const act = linea(/Activadores:[^\n]*/);
+    add({clave: 'activadores', grupo: 'sistema', orden: 2, tipo: 'activadores', componente: 'Activadores de Apps Script', origen: 'Disparadores programados del proyecto', chequeo: foto, presente: /todos presentes/i.test(act) && !/FALTA/.test(act), detalle: act.replace(/^Activadores:\s*/, '').trim() || 'sin dato'});
+    const feed = linea(/Feed para Claude:[^\n]*/);
+    add({clave: 'feed', grupo: 'sistema', orden: 3, tipo: 'feed', componente: 'Feed para Claude', origen: 'Apps Script, cada 30 minutos', chequeo: chile(dato(feed, /última corrida (\d{4}-\d{2}-\d{2} \d{2}:\d{2})/)), captura: chile(dato(feed, /archivo escrito (\d{4}-\d{2}-\d{2} \d{2}:\d{2})/)), detalle: 'Arma la lista de avisos que revisan las tareas de Claude.'});
+    const hook = linea(/Hook:[^\n]*/);
+    const fallos = +(dato(hook, /fallos seguidos (\d+)/) || 0);
+    add({clave: 'hook', grupo: 'sistema', orden: 4, tipo: 'hook', componente: 'Hook (alerta inmediata)', origen: 'Apps Script, revisa avisos nuevos varias veces por hora', chequeo: chile(dato(hook, /última vuelta (\d{4}-\d{2}-\d{2} \d{2}:\d{2})/)), captura: chile(dato(hook, /último disparo correcto (\d{4}-\d{2}-\d{2} \d{2}:\d{2})/)), fallos, detalle: 'Fallos seguidos: ' + fallos + ' · último error: ' + (dato(hook, /último error ([^·\n]*)/).trim() || 'sin dato')});
+    const relevo = linea(/Hoja Claude[^\n]*/);
+    add({clave: 'relevo', grupo: 'sistema', orden: 5, tipo: 'info', componente: 'Relevo de avisos (hoja Claude)', origen: 'Recibe los correos [CALZA] de las tareas de Claude', captura: chile(dato(relevo, /última fila (\d{4}-\d{2}-\d{2} \d{2}:\d{2})/)), detalle: 'Pasa a tu app y a Telegram lo que calza; solo escribe cuando algo calza.'});
+    const preg = linea(/Hoja Preguntas[^\n]*/);
+    add({clave: 'preguntas', grupo: 'sistema', orden: 6, tipo: 'info', componente: 'Lector de preguntas de Trabajando', origen: 'Apps Script', captura: chile(dato(preg, /última fila (\d{4}-\d{2}-\d{2} \d{2}:\d{2})/)), detalle: 'Guarda las preguntas de los avisos de Trabajando; solo escribe cuando hay avisos con preguntas.'});
+    const visibles = {};
+    linea(/Último aviso por fuente[^\n]*/).replace(/^[^:]*\):\s*/, '').split(' · ').forEach((p) => {
+      const m = /^(.+?)\s+(\d{4}-\d{2}-\d{2})/.exec(p.trim());
+      if (!m || /limpieza|rescatad/i.test(m[1])) return;
+      const portal = m[1].split('(')[0].trim().toLowerCase();
+      const via = (m[1].match(/\(([^)]*)\)/) || [])[1] || m[1];
+      (visibles[portal] = visibles[portal] || []).push(via + ' ' + m[2].slice(8, 10) + '/' + m[2].slice(5, 7));
+    });
+    const portales = linea(/Último aviso por portal[^\n]*/).replace(/^[^:]*\):\s*/, '').split('. Dice')[0];
+    portales.split(' · ').forEach((p, i) => {
+      const m = /^(.+?)\s+(\d{4}-\d{2}-\d{2})/.exec(p.trim());
+      if (!m) return;
+      const vis = visibles[m[1].trim().toLowerCase()];
+      add({clave: clave('portal-', m[1]), grupo: 'fuentes', orden: 10 + i, tipo: 'portal', componente: m[1], origen: 'Todas sus fuentes juntas (radar, correos, publicaciones, conector)', captura: chile(m[2]), solo_fecha: true, detalle: vis ? 'Último visible en tu Listado, por fuente: ' + vis.join(' · ') + '. Lo posterior lo ocultaron tus filtros o tú.' : 'Sin avisos visibles en tu Listado en este período.'});
+    });
+    return filas;
+  }
+});
+
+dash.loader('pc', {
+  description: 'Lee el JSON que la tarea «Panel — estado de fuentes» deja en la descripción del archivo: radar del PC por portal, alertas por correo de tu Gmail, procesos del PC y último registro de cada tarea de Claude.',
+  fn: ({answer}) => {
+    const desc = answer && typeof answer === 'object' ? answer.description : '';
+    if (!desc) throw new Error('El archivo del panel todavía no tiene datos en su descripción.');
+    const d = JSON.parse(desc);
+    const foto = d.generado || '';
+    const filas = [];
+    const add = (r) => filas.push(Object.assign({chequeo: '', captura: '', detalle: '', origen: '', solo_fecha: false, fallos: 0, presente: true, max_horas: 0, ceros: 0, procesado: true, foto}, r));
+    const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0) + ' %';
+    const pl = (n, uno, varios) => (n ?? 0) + ' ' + ((n ?? 0) === 1 ? uno : varios);
+    const sinPc = !d.radar;
+    const fotoTxt = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(foto) ? ' del ' + foto.slice(8, 10) + '/' + foto.slice(5, 7) + ' a las ' + foto.slice(11, 16) : '';
+    const rp = sinPc ? (d.radar_previo || null) : null;
+    const fch = (iso) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(iso || '') ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + ' ' + iso.slice(11, 16) : '';
+    const ultLect = rp ? fch(rp.ultima_corrida) : '';
+    const cortoSinPc = ultLect ? 'última lectura ' + ultLect : 'sin lectura del PC';
+    const notaSinPc = ultLect ? ' La última lectura del radar que se conoce es del ' + ultLect.replace(' ', ' a las ') + '.' : '';
+    const r = d.radar || {};
+    const nombres = {chiletrabajos: 'Chiletrabajos', trabajando: 'Trabajando', laborum: 'Laborum', indeed: 'Indeed', linkedin: 'LinkedIn'};
+    Object.entries(r.portales || {}).forEach(([k, p], i) => add({
+      clave: 'radar-' + k, grupo: 'fuente', orden: 1 + i, tipo: 'fuente_radar', depende_pc: true,
+      componente: (nombres[k] || k),
+      origen: 'El radar entra al sitio con ' + pl(p.semillas, 'búsqueda guardada', 'búsquedas guardadas') + ', cada 20 minutos',
+      chequeo: r.ultima_corrida || '', captura: p.ultimo_nuevo || '', ceros: p.ceros_seguidos || 0,
+      detalle: pl(p.vistos, 'aviso visto', 'avisos vistos') + ' en la última corrida' + (p.nuevos_7d != null ? ' · ' + pl(p.nuevos_7d, 'nuevo', 'nuevos') + ' en 7 días, ' + pct(p.filtrados_7d, p.nuevos_7d) + ' filtrados por tus reglas · ' + pl(p.enviados_7d, 'te llegó', 'te llegaron') + ' a Telegram' : ' · ' + pl(p.nuevos_24h, 'nuevo', 'nuevos') + ' en 24 h') + (p.ceros_seguidos ? ' · ' + pl(p.ceros_seguidos, 'corrida seguida', 'corridas seguidas') + ' sin ver avisos' : '')
+    }));
+    if (sinPc) ['trabajando', 'laborum', 'chiletrabajos'].forEach((k, i) => add({
+      clave: 'radar-' + k, grupo: 'fuente', orden: 1 + i, tipo: 'fuente_radar', componente: nombres[k], corto: cortoSinPc,
+      origen: 'El radar entra al sitio con tus búsquedas guardadas, cada 20 minutos',
+      detalle: 'La toma de datos' + fotoTxt + ' no pudo leer tu PC: no se sabe si el radar revisó este portal.' + notaSinPc + ' El radar solo corre con el PC encendido.'
+    }));
+    const ALERTAS_BASE = [
+      ['correo-linkedin', 'Alertas de LinkedIn', 'Correos de alertas de empleo de LinkedIn que llegan a tu Gmail'],
+      ['correo-indeed', 'Alertas de Indeed', 'Correos de alertas de empleo de Indeed que llegan a tu Gmail'],
+      ['correo-laborum', 'Alertas de Laborum', 'Correos de alertas de Laborum que llegan a tu Gmail'],
+      ['correo-trabajando', 'Alertas de Trabajando', 'Correos de alertas de Trabajando que llegan a tu Gmail'],
+      ['correo-chiletrabajos', 'Alertas de Chiletrabajos', 'Correos de «Ofertas en el correo» de Chiletrabajos que llegan a tu Gmail (cuenta también los que están en la papelera)'],
+      ['correo-google', 'Google Alerts', 'Correos de Google Alerts que llegan a tu Gmail']
+    ];
+    const alertas = Array.isArray(d.alertas) ? d.alertas : ALERTAS_BASE.map(([clave, nombre, origen]) => ({clave, nombre, origen, revisado: false, pendiente: true}));
+    const BASE = Object.fromEntries(ALERTAS_BASE.map(([c, n, o]) => [c, {n, o}]));
+    alertas.forEach((a, i) => add({
+      clave: a.clave, grupo: 'fuente', orden: 10 + i, tipo: 'fuente_correo',
+      componente: (BASE[a.clave] || {}).n || a.nombre, origen: (BASE[a.clave] || {}).o || a.origen || 'Correos de alerta en tu Gmail',
+      chequeo: a.revisado === false ? '' : (a.revisado_en || foto), captura: a.ultima || '', max_horas: a.max_horas || 48, procesado: a.clave === 'correo-chiletrabajos' || a.procesado !== false,
+      detalle: a.pendiente ? 'Todavía no se revisa: falta aprobar en tu PC la nueva versión de la toma de datos.' : a.revisado === false ? 'No se pudo revisar el correo en esta toma de datos (Chrome no disponible).' : pl(a.en_24h, 'correo', 'correos') + ' en 24 h · ' + (a.en_7d ?? 0) + (a.mas ? ' o más' : '') + ' en 7 días · ' + (!a.ultima ? 'ninguno en 30 días' : a.clave === 'correo-chiletrabajos' ? 'el último llegó el ' + a.ultima.slice(8, 10) + '/' + a.ultima.slice(5, 7) + (a.papelera ? ' y está en la papelera' : '') : 'el último ' + (a.procesado === false ? 'todavía no está marcado como procesado' : 'ya está marcado como procesado'))
+    }));
+    const t = (d.tareas || []);
+    const fuenteTarea = {'tarea-jobs': 'Tarea de Claude en tu Chrome: busca avisos en LinkedIn con tu sesión, 09:11, 14:11 y 18:11', 'tarea-lector': 'Tarea de Claude en tu Chrome: abre los avisos que llegaron sin descripción para leerlos, cada hora', 'tarea-pub1': 'Tarea de Claude en tu Chrome: tu red y consultoras en LinkedIn, 13:23 y 19:23', 'tarea-pub2': 'Tarea de Claude en tu Chrome: cargos y consultoras que la principal no cubre, 10:17 y 17:17', 'tarea-indeed': 'Tarea de Claude en la nube con el conector oficial de Indeed, 09:07, 13:07 y 18:07', 'tarea-indeed2': 'Tarea de Claude en la nube con el conector oficial de Indeed: los cargos que la principal no busca, 10:37, 15:37 y 20:37'};
+    const tareasPc = ['tarea-jobs', 'tarea-lector', 'tarea-pub1', 'tarea-pub2', 'tarea-seguir', 'tarea-consultoras', 'tarea-autores'];
+    t.forEach((x, i) => add({
+      clave: x.clave, grupo: fuenteTarea[x.clave] ? 'fuente' : 'tareas', orden: 20 + i, tipo: 'tarea', depende_pc: tareasPc.includes(x.clave),
+      componente: x.nombre, origen: fuenteTarea[x.clave] || (x.clave === 'tarea-reportadas' ? 'Lista que escriben las tareas de Claude cada vez que te avisan una oferta' : 'Tarea de Claude · corre ' + (x.horario || '')),
+      chequeo: x.corrida || x.ultimo_registro || '', corrida: x.corrida || '', registro: x.ultimo_registro || '', fallo: x.corrida_estado === 'fallo',
+      captura: x.ultima_captura || '', max_horas: x.max_horas || 0, reg_horas: x.reg_horas || 0, detalle: x.detalle || ''
+    }));
+    const lp = r.linkedin_publica;
+    if (lp) add({
+      clave: 'radar-linkedin', grupo: 'fuente', orden: 4, tipo: 'fuente_li_publica',
+      componente: 'LinkedIn (búsqueda pública)', origen: 'El radar consulta la búsqueda pública de empleos de LinkedIn, sin tu sesión, en pares de cargos',
+      chequeo: lp.ultima || '', pausa: lp.pausa_hasta || '',
+      detenida: !!lp.detenida, frenada: !lp.detenida && (lp.frenos_seguidos || 0) > 0,
+      corto: lp.detenida ? 'desde ' + (fch(lp.detenida_desde) || fch(lp.ultima) || 'fecha sin dato') : (lp.frenos_seguidos || 0) > 0 ? 'LinkedIn la frenó ' + fch(lp.ultima) : '',
+      detalle: (lp.detenida ? 'El radar la dejó detenida' + (fch(lp.detenida_desde) ? ' el ' + fch(lp.detenida_desde).replace(' ', ' a las ') : '') + ': LinkedIn rechazó varias consultas seguidas' + (lp.detenida_motivo ? ' (' + String(lp.detenida_motivo).replace('codigo', 'código') + ')' : '') + '. No consulta hasta que se reactive: doble clic en REACTIVAR_LINKEDIN.bat (carpeta C:\\radar-empleos) o pídeselo a Claude · ' : '') + (!lp.detenida && (lp.frenos_seguidos || 0) > 0 ? 'LinkedIn rechazó la última consulta' + (fch(lp.ultima) ? ' (' + fch(lp.ultima) + ')' : '') + ': lleva ' + pl(lp.frenos_seguidos, 'rechazo seguido', 'rechazos seguidos') + ' (código 429). El radar sigue intentando más espaciado y, si se repite, la deja detenida · ' : '') + (lp.pausa_hasta ? 'LinkedIn frena las consultas (código 429): en pausa hasta ' + lp.pausa_hasta.slice(8, 10) + '/' + lp.pausa_hasta.slice(5, 7) + ' ' + lp.pausa_hasta.slice(11, 16) + ' · ' : '') + pl(lp.consultas_24h, 'consulta', 'consultas') + ' en 24 h · ' + pl(lp.avisos_24h, 'aviso visto', 'avisos vistos') + ' · ' + pl(lp.nuevos_24h, 'nuevo que calza', 'nuevos que calzan') + ' con tus filtros'
+    });
+    if (sinPc) add({
+      clave: 'radar-linkedin', grupo: 'fuente', orden: 4, tipo: 'fuente_li_publica', componente: 'LinkedIn (búsqueda pública)', detenida: !!(rp && rp.linkedin_publica && rp.linkedin_publica.detenida), frenada: !!(rp && rp.linkedin_publica && !rp.linkedin_publica.detenida && rp.linkedin_publica.frenos_seguidos > 0), corto: rp && rp.linkedin_publica && rp.linkedin_publica.detenida ? 'desde ' + (fch(rp.linkedin_publica.detenida_desde) || fch(rp.linkedin_publica.ultima) || 'fecha sin dato') : rp && rp.linkedin_publica && rp.linkedin_publica.frenos_seguidos > 0 ? 'LinkedIn la frenó ' + fch(rp.linkedin_publica.ultima) : rp && rp.linkedin_publica && fch(rp.linkedin_publica.ultima) ? 'última lectura ' + fch(rp.linkedin_publica.ultima) : 'sin lectura del PC',
+      origen: 'El radar consulta la búsqueda pública de empleos de LinkedIn, sin tu sesión, en pares de cargos',
+      detalle: rp && rp.linkedin_publica && rp.linkedin_publica.detenida ? 'En la última lectura del PC que se conoce' + (fch(rp.ultima_corrida) ? ' (' + fch(rp.ultima_corrida) + ')' : '') + ' el radar la tenía detenida: LinkedIn rechazó varias consultas seguidas. La toma de datos' + fotoTxt + ' no pudo leer tu PC para confirmar si sigue así.' : rp && rp.linkedin_publica && rp.linkedin_publica.frenos_seguidos > 0 ? 'En la última lectura del PC que se conoce' + (fch(rp.ultima_corrida) ? ' (' + fch(rp.ultima_corrida) + ')' : '') + ' LinkedIn había rechazado la última consulta (código 429). La toma de datos' + fotoTxt + ' no pudo leer tu PC para confirmar si sigue así.' : 'La toma de datos' + fotoTxt + ' no pudo leer tu PC: no se sabe cuándo fue la última consulta.'
+    });
+    (d.portales_detectados || []).forEach((x, i) => add({
+      clave: 'detectado-' + String(x.portal || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''),
+      grupo: 'fuente', orden: 40 + i, tipo: 'detectado', componente: x.portal || 'Portal nuevo',
+      origen: 'Lo encontró la revisión semanal de cobertura: tu sistema todavía no lo revisa',
+      chequeo: /^\d{4}-\d{2}-\d{2}$/.test(x.fecha || '') ? x.fecha + 'T12:00:00-03:00' : '', solo_fecha: true,
+      detalle: 'Ahí aparecieron ' + (x.ofertas ?? '?') + ' de ' + (x.total ?? '?') + ' ofertas que calzaban en la revisión del ' + (x.fecha ? x.fecha.slice(8, 10) + '/' + x.fecha.slice(5, 7) : '?') + '; pídele a Claude sumarlo'
+    }));
+    const n = d.notif_linkedin || {};
+    add({clave: 'notif-linkedin', grupo: 'fuente', orden: 30, tipo: 'notif', depende_pc: true, componente: 'Notificaciones de LinkedIn', origen: 'El radar lee las notificaciones de la app de LinkedIn en tu PC', chequeo: n.ultima || '', corto: sinPc ? 'sin lectura del PC' : '', detalle: sinPc ? 'La toma de datos' + fotoTxt + ' no pudo leer tu PC.' : pl(n.con_empleo_24h, 'notificación', 'notificaciones') + ' con avisos de empleo en 24 h'});
+    const s = r.salud || {};
+    add({clave: 'recolector', grupo: 'pc', orden: 0, tipo: 'recolector', componente: 'Toma de datos del PC y del correo', origen: 'Tarea «Panel — estado de fuentes», 08:35, 14:35 y 20:35', chequeo: foto, incompleta: sinPc, detalle: sinPc ? 'La última toma no pudo leer tu PC: faltan los datos del radar y de las notificaciones de LinkedIn.' : 'Junta los datos del radar, del correo y de las tareas para este panel.'});
+    const faltan = sinPc ? 0 : Math.max(0, 72 - (r.corridas_24h ?? 72));
+    const finLapso = Date.parse(d.radar_leido || foto) || Date.now();
+    const explicadas = Math.round(psCorteMs(finLapso - 864e5, finLapso) / 1200e3);
+    const motivoCorte = psCorteMotivo(finLapso - 864e5, finLapso);
+    const sinMotivo = Math.max(0, faltan - explicadas);
+    add({clave: 'radar', grupo: 'pc', orden: 1, tipo: sinPc ? 'radar_sin_pc' : 'radar', componente: 'Radar de empleos', origen: 'Programa en tu PC, cada 20 minutos', chequeo: r.ultima_corrida || '', depende_pc: true, pocas: sinMotivo >= 18,
+      detalle: sinPc ? 'No se pudo leer tu PC en la toma de datos' + fotoTxt + ': no se sabe si el radar está corriendo.' + notaSinPc + ' Con el PC apagado o suspendido, el radar no corre.' : pl(r.corridas_24h, 'corrida', 'corridas') + ' en 24 h' + (faltan >= 18 ? ' de 72 esperadas' + (sinMotivo < 18 && motivoCorte ? ' (' + motivoCorte + ', informado por ti)' : '') : '') + ' · ' + pl(r.nuevos_24h, 'aviso nuevo', 'avisos nuevos') + ' · ' + pl(r.avisados_24h, 'enviado', 'enviados') + ' a Telegram'});
+    if (r.salud) {
+      add({clave: 'telegram', grupo: 'pc', orden: 2, tipo: 'telegram', componente: 'Envío a Telegram', origen: 'El radar manda los avisos a tu bot', chequeo: r.ultima_corrida || '', fallos: s.telegram_24h || 0, captura: s.telegram_ultimo || '', detalle: pl(s.telegram_24h, 'fallo', 'fallos') + ' en 24 h' + (s.telegram_ultimo ? ' (la «última llegada» es el último fallo)' : '')});
+      add({clave: 'ia', grupo: 'pc', orden: 3, tipo: 'ia', componente: 'Puntaje con IA', origen: 'El radar puntúa cada aviso con IA (Groq); si falla, el aviso igual llega', chequeo: r.ultima_corrida || '', fallos: s.ia_24h || 0, captura: s.ia_ultimo || '', detalle: pl(s.ia_24h, 'fallo o pausa', 'fallos o pausas') + ' por límite de uso en 24 h (la «última llegada» es el último fallo)'});
+      add({clave: 'lector-correo', grupo: 'pc', orden: 4, tipo: 'lector_correo', depende_pc: true, componente: 'Lector de correos del radar', origen: 'Completa con ficha y puntaje los avisos que llegan por correo', chequeo: s.correo_ok_ultimo || '', detalle: pl(s.correo_ok_24h, 'aviso de correo completado', 'avisos de correo completados') + ' en 24 h · ' + pl(s.puente_marca_24h, 'vez', 'veces') + ' el puente no los dejó marcados y el radar no los repitió'});
+    }
+    add({clave: 'radar-errores', grupo: 'pc', orden: 5, tipo: 'info', componente: 'Errores del radar (24 h)', origen: 'Registro del radar', detalle: sinPc ? 'Sin datos: no se pudo leer tu PC en esta toma.' : pl(r.errores_24h, 'error', 'errores') + (r.ultimo_error ? ' · último: ' + String(r.ultimo_error).slice(0, 140) : '')});
+    return filas;
+  }
+});
+
+const psEvaluar = (filas) => {
+  const ahora = Date.now(), MIN = 60e3, H = 3600e3, DIA = 864e5;
+  const fHora = new Intl.DateTimeFormat('es-CL', {timeZone: 'America/Santiago', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+  const fDia = new Intl.DateTimeFormat('es-CL', {timeZone: 'America/Santiago', day: '2-digit', month: '2-digit'});
+  const diaCl = (ms) => Date.parse(new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Santiago'}).format(new Date(ms)));
+  const hace = (ms) => { const m = Math.max(0, Math.round((ahora - ms) / MIN)); return m < 60 ? 'hace ' + m + ' min' : m < 2880 ? 'hace ' + Math.round(m / 60) + ' h' : 'hace ' + Math.round(m / 1440) + ' días'; };
+  const texto = (iso, soloFecha) => {
+    const ms = iso ? Date.parse(iso) : NaN;
+    if (isNaN(ms)) return '—';
+    if (soloFecha) { const d = Math.round((diaCl(ahora) - diaCl(ms)) / DIA); return fDia.format(new Date(ms)) + (d === 0 ? ' · hoy' : d === 1 ? ' · ayer' : ' · hace ' + d + ' días'); }
+    return fHora.format(new Date(ms)).replace(',', '') + ' · ' + hace(ms);
+  };
+  const porEdad = (edad, ok, atencion) => edad == null ? 'sin_datos' : edad <= ok ? 'ok' : edad <= atencion ? 'atencion' : 'caido';
+  const peor = (...e) => { const o = ['caido', 'atencion', 'sin_datos', 'ok', 'info']; return e.reduce((a, b) => (o.indexOf(a) <= o.indexOf(b) ? a : b)); };
+  const nombre = {ok: 'Funciona', atencion: 'Atención', caido: 'Caído', info: 'Info', sin_datos: 'Sin datos'};
+  return (filas || []).map((f) => {
+    const foto = Date.parse(f.foto) || ahora;
+    const ch = f.chequeo ? Date.parse(f.chequeo) : NaN;
+    const ca = f.captura ? Date.parse(f.captura) : NaN;
+    const dsc = (ms) => (f.depende_pc && !isNaN(ms) ? psCorteMs(ms, foto) : 0);
+    const edad = isNaN(ch) ? null : Math.max(0, foto - ch - dsc(ch));
+    const edadCa = isNaN(ca) ? null : Math.max(0, foto - ca - dsc(ca));
+    let e = 'info';
+    if (f.tipo === 'puente') e = porEdad(isNaN(ch) ? null : ahora - ch, 90 * MIN, 3 * H);
+    else if (f.tipo === 'recolector') e = peor(porEdad(isNaN(ch) ? null : ahora - ch, 13 * H, 24 * H), f.incompleta ? 'atencion' : 'ok');
+    else if (f.tipo === 'activadores') e = f.presente ? 'ok' : 'caido';
+    else if (f.tipo === 'feed') e = porEdad(edad, 90 * MIN, 6 * H);
+    else if (f.tipo === 'hook') e = peor(porEdad(edad, 30 * MIN, 3 * H), f.fallos >= 3 ? 'caido' : f.fallos >= 1 ? 'atencion' : 'ok');
+    else if (f.tipo === 'radar_sin_pc') e = 'atencion';
+    else if (f.tipo === 'radar') e = peor(porEdad(edad, 45 * MIN, 3 * H), f.pocas ? 'atencion' : 'ok');
+    else if (f.tipo === 'notif') e = porEdad(edad, 45 * MIN, 3 * H);
+    else if (f.tipo === 'fuente_radar') e = peor(porEdad(edad, 45 * MIN, 3 * H), f.ceros >= 3 ? 'caido' : f.ceros >= 1 ? 'atencion' : 'ok', porEdad(edadCa, 48 * H, 96 * H));
+    else if (f.tipo === 'fuente_li_publica') e = (f.detenida || f.frenada) ? 'atencion' : (f.pausa && Date.parse(f.pausa) > foto) ? (edad != null && edad > 48 * H ? 'caido' : 'atencion') : porEdad(edad, 10 * H, 24 * H);
+    else if (f.tipo === 'detectado') e = 'atencion';
+    else if (f.tipo === 'fuente_correo') e = !f.captura ? (f.chequeo ? 'caido' : 'sin_datos') : peor(porEdad(edadCa, f.max_horas * H, 2 * f.max_horas * H), !f.procesado && edadCa != null && edadCa > 2 * H ? 'atencion' : 'ok');
+    else if (f.tipo === 'telegram') e = f.fallos >= 5 ? 'caido' : (!isNaN(ca) && foto - ca <= 2 * H) ? 'atencion' : 'ok';
+    else if (f.tipo === 'ia') e = (!isNaN(ca) && foto - ca <= 2 * H) ? 'atencion' : 'ok';
+    else if (f.tipo === 'lector_correo') e = porEdad(edad, 6 * H, 24 * H);
+    else if (f.tipo === 'portal') { const d = isNaN(ca) ? null : Math.round((diaCl(foto) - diaCl(ca)) / DIA); e = d == null ? 'sin_datos' : d <= 1 ? 'ok' : d <= 3 ? 'atencion' : 'caido'; }
+    else if (f.tipo === 'tarea' && f.max_horas && f.corrida) {
+      const corrida = Math.max(0, foto - Date.parse(f.corrida) - dsc(Date.parse(f.corrida)));
+      const reg = f.registro ? Math.max(0, foto - Date.parse(f.registro) - dsc(Date.parse(f.registro))) : null;
+      const e1 = f.fallo ? 'caido' : porEdad(corrida, f.max_horas * H, 2 * f.max_horas * H);
+      const e2 = f.reg_horas ? porEdad(reg, f.reg_horas * H, 2 * f.reg_horas * H) : 'ok';
+      e = peor(e1, e2 === 'sin_datos' ? 'atencion' : e2);
+    }
+    else if (f.tipo === 'tarea') e = f.max_horas ? porEdad(edad, f.max_horas * H, 2 * f.max_horas * H) : 'info';
+    let detalle = f.detalle || '';
+    if (f.tipo === 'tarea' && f.corrida) detalle = (f.fallo ? 'La última corrida falló. ' : '') + detalle + (f.reg_horas || f.registro ? ' · último registro: ' + texto(f.registro, false) : '');
+    else if (f.tipo === 'tarea' && f.max_horas && f.chequeo) detalle += ' · sin dato de corridas: la hora es la de su último registro';
+    return {clave: f.clave, grupo: f.grupo, orden: f.orden, tipo: f.tipo, con_corrida: !!f.corrida, componente: f.componente, origen: f.origen || '', corto_fijo: f.corto || '', estado: e, estado_txt: f.detenida && e === 'atencion' ? 'Detenida' : nombre[e], chequeo_txt: texto(f.chequeo, f.tipo === 'detectado'), captura_txt: texto(f.captura, f.solo_fecha), detalle};
+  });
+};
+
+dash.calc('estado_salud', {title: 'Estado de portales y procesos de Apps Script', description: 'Compara la hora de cada chequeo o llegada del archivo de salud con lo esperado y dice si funciona.', inputs: ['salud'], fn: psEvaluar});
+dash.calc('estado_pc', {title: 'Estado de cada fuente, del PC y de las tareas', description: 'Compara la hora de cada chequeo o llegada de la toma de datos con lo esperado y dice si funciona.', inputs: ['pc'], fn: psEvaluar});
+dash.calc('conteo', {
+  title: 'Componentes por estado',
+  description: 'Cuántos componentes hay en cada estado, sumando fuentes, portales, procesos y tareas, y cuáles hay que revisar.',
+  inputs: ['estado_salud', 'estado_pc'],
+  fn: (salud, pc) => {
+    const filas = [...(salud || []), ...(pc || [])];
+    const n = (e) => filas.filter((f) => f.estado === e).length;
+    const rotulo = (f) => f.componente + (f.tipo === 'fuente_radar' ? ' por web (radar)' : f.tipo === 'portal' ? ' (llegadas a tu planilla)' : '');
+    const revisar = filas.filter((f) => f.estado === 'caido').concat(filas.filter((f) => f.estado === 'atencion')).map(rotulo).join(', ');
+    const sin_datos_cuales = filas.filter((f) => f.estado === 'sin_datos').map(rotulo).join(', ');
+    const g = (arr, grupo) => (arr || []).filter((f) => f.grupo === grupo).length;
+    const pz = (k, uno, varios) => (k ? k + ' ' + (k === 1 ? uno : varios) : '');
+    const partes = [pz(g(pc, 'fuente'), 'canal que te trae ofertas', 'canales que te traen ofertas'), pz(g(salud, 'fuentes'), 'portal (lo que llega a tu planilla)', 'portales (lo que llega a tu planilla)'), pz(g(pc, 'pc'), 'proceso del PC', 'procesos del PC'), pz(g(salud, 'sistema'), 'proceso de Apps Script', 'procesos de Apps Script'), pz(g(pc, 'tareas'), 'tarea de apoyo de Claude', 'tareas de apoyo de Claude')].filter(Boolean);
+    const contadas = g(pc, 'fuente') + g(salud, 'fuentes') + g(pc, 'pc') + g(salud, 'sistema') + g(pc, 'tareas');
+    if (filas.length > contadas) partes.push(pz(filas.length - contadas, 'pieza más', 'piezas más'));
+    const desglose = partes.length > 1 ? partes.slice(0, -1).join(', ') + ' y ' + partes[partes.length - 1] : partes.join('');
+    return [{ok: n('ok'), atencion: n('atencion'), caido: n('caido'), info: n('info') + n('sin_datos'), sin_datos: n('sin_datos'), revisar, sin_datos_cuales, total: filas.length, desglose}];
+  }
+});
+
+const PS_ICONOS = {"radar": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><path d=\"M12 12l6.4-6.4\"/><circle cx=\"12\" cy=\"12\" r=\"1.3\" fill=\"currentColor\"/>", "correo": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3.5 7l8.5 6 8.5-6\"/>", "publicacion": "<path d=\"M4 4.5h16v11.5H10l-5 4v-4H4z\"/><path d=\"M8 9h8M8 12.5h5\"/>", "conector": "<path d=\"M9 3v5M15 3v5\"/><path d=\"M6 8h12v3a6 6 0 0 1-12 0z\"/><path d=\"M12 17v4\"/>", "campana": "<path d=\"M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z\"/><path d=\"M10 20.5a2 2 0 0 0 4 0\"/>", "globo": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c3.2 3.6 3.2 14.4 0 18M12 3c-3.2 3.6-3.2 14.4 0 18\"/>", "pc": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M8 20h8M12 16v4\"/>", "codigo": "<path d=\"M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14\"/>", "reloj": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "datos": "<ellipse cx=\"12\" cy=\"5.5\" rx=\"7.5\" ry=\"2.8\"/><path d=\"M4.5 5.5v13c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8v-13M4.5 12c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8\"/>", "enviar": "<path d=\"M3.5 11.5L20.5 4l-7.5 17-2.5-7z\"/><path d=\"M10.5 14L20.5 4\"/>", "chispa": "<path d=\"M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z\"/><path d=\"M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z\"/>", "alerta": "<path d=\"M12 3.5l9.5 16.5h-19z\"/><path d=\"M12 10v4.5M12 17.2v.3\"/>", "archivo": "<path d=\"M6 3h8.5L19 7.5V21H6z\"/><path d=\"M14 3v5h5M9 13h7M9 16.5h5\"/>", "lista": "<path d=\"M9 6.5h11M9 12h11M9 17.5h11\"/><path d=\"M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01\" stroke-width=\"2.6\"/>", "rayo": "<path d=\"M13 2.5L4.5 13.5H11l-1 8L18.5 10H12z\"/>", "relevo": "<path d=\"M4 8h14l-3.5-3.5M20 16H6l3.5 3.5\"/>", "pregunta": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.6 9.2a2.5 2.5 0 1 1 3.6 2.3c-.7.4-1.2.9-1.2 1.8M12 16.8v.4\"/>", "persona": "<circle cx=\"10\" cy=\"8\" r=\"3.6\"/><path d=\"M3.5 20a6.5 6.5 0 0 1 13 0M19 8.5v6M16 11.5h6\"/>", "edificio": "<path d=\"M4 21V5.5l8-2.5v18M12 9h8v12M3 21h18M7 8.5h2M7 12h2M7 15.5h2M15 12.5h2M15 16h2\"/>", "grafico": "<path d=\"M3 20.5h18M6 20.5v-6M11 20.5V9M16 20.5v-9M20 5l-5 4-4-2.5L5 11\"/>", "web": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 8.5h18M6 6.3h.01M8.5 6.3h.01\"/><circle cx=\"11.5\" cy=\"14\" r=\"2.7\"/><path d=\"M13.6 16.1l2.4 2.4\"/>", "bandeja": "<path d=\"M3.5 13.5L6 5h12l2.5 8.5V19h-17z\"/><path d=\"M3.5 13.5H8l1.5 2.5h5l1.5-2.5h4.5\"/>"};
+const psIcono = (k) => {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24');
+  s.setAttribute('class', 'ps-ico');
+  s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = PS_ICONOS[k] || PS_ICONOS.reloj;
+  const w = document.createElement('span');
+  w.className = 'ps-ico-wrap';
+  w.append(s);
+  return w;
+};
+const PS_SITIOS = {chiletrabajos: 'chiletrabajos.cl', trabajando: 'trabajando.cl', laborum: 'laborum.cl', linkedin: 'linkedin.com', indeed: 'indeed.com', google: 'google.com'};
+const psIdent = (f) => {
+  const k = f.clave || '';
+  const s = (x) => PS_SITIOS[x] || x;
+  if (f.tipo === 'fuente_radar') return {ico: 'web', canal: 'Por web (radar)', sitio: s(k.slice(6))};
+  if (k === 'correo-google') return {ico: 'web', canal: 'Por web (Google Alerts)', sitio: 'google.com → linkedin.com/jobs'};
+  if (k === 'radar-linkedin') return {ico: 'web', canal: 'Por web (radar)', sitio: 'linkedin.com'};
+  if (f.tipo === 'detectado') return {ico: 'globo', canal: 'Portal nuevo detectado', sitio: 'sin canal todavía'};
+  if (f.tipo === 'fuente_correo') return {ico: 'correo', canal: 'Por correo', sitio: s(k.slice(7))};
+  if (k === 'tarea-pub1' || k === 'tarea-pub2') return {ico: 'publicacion', canal: 'Por publicaciones', sitio: 'linkedin.com'};
+  if (k === 'tarea-indeed' || k === 'tarea-indeed2') return {ico: 'conector', canal: 'Por conector oficial', sitio: 'indeed.com'};
+  if (k === 'notif-linkedin') return {ico: 'campana', canal: 'Por notificación', sitio: 'app de LinkedIn'};
+  if (f.tipo === 'portal') return {ico: 'bandeja', canal: 'Llegadas por portal', sitio: s(k.slice(7))};
+  if (f.grupo === 'pc') {
+    const m = {recolector: ['datos', 'para este panel'], radar: ['radar', 'tu PC'], telegram: ['enviar', 'Telegram'], ia: ['chispa', 'Groq'], 'lector-correo': ['correo', 'Gmail'], 'radar-errores': ['alerta', 'registro del radar']}[k] || ['pc', ''];
+    return {ico: m[0], canal: 'Proceso del PC', sitio: m[1]};
+  }
+  if (f.grupo === 'sistema') return {ico: {puente: 'archivo', activadores: 'reloj', feed: 'lista', hook: 'rayo', relevo: 'relevo', preguntas: 'pregunta'}[k] || 'codigo', canal: 'Apps Script', sitio: 'tu cuenta de Google'};
+  return {ico: {'tarea-seguir': 'persona', 'tarea-consultoras': 'edificio', 'tarea-autores': 'persona', 'tarea-mejora': 'grafico', 'tarea-resumen': 'lista', 'tarea-reportadas': 'lista'}[k] || 'reloj', canal: 'Tarea de apoyo', sitio: 'Claude'};
+};
+
+const PS_PORTALES = [['linkedin', 'LinkedIn', 'linkedin.com'], ['indeed', 'Indeed', 'indeed.com'], ['trabajando', 'Trabajando', 'trabajando.cl'], ['laborum', 'Laborum', 'laborum.cl'], ['chiletrabajos', 'Chiletrabajos', 'chiletrabajos.cl']];
+const PS_COLUMNAS = [['correo', 'Por correo', 'correo'], ['web', 'Por web (radar)', 'web'], ['publicaciones', 'Por publicaciones', 'publicacion'], ['conector', 'Por conector', 'conector'], ['notificacion', 'Por notificación', 'campana'], ['total', 'Llegó a tu planilla', 'bandeja']];
+const PS_NOTAS = {'indeed|web': 'el radar no busca aquí desde el 4-10; lo cubre el conector'};
+const psUbic = (f) => {
+  const k = f.clave || '';
+  if (f.tipo === 'fuente_radar') return {portal: k.slice(6), col: 'web'};
+  if (k === 'correo-google') return {portal: 'linkedin', col: 'web', sub: 'Google Alerts'};
+  if (k === 'radar-linkedin') return {portal: 'linkedin', col: 'web', sub: 'Búsqueda pública'};
+  if (f.tipo === 'detectado') return {portal: k.slice(10), col: 'total', nombre: f.componente};
+  if (f.tipo === 'fuente_correo') return {portal: k.slice(7), col: 'correo'};
+  if (k === 'tarea-jobs') return {portal: 'linkedin', col: 'sesion', sub: 'Búsqueda'};
+  if (k === 'tarea-lector') return {portal: 'linkedin', col: 'sesion', sub: 'Lector'};
+  if (k === 'tarea-pub1') return {portal: 'linkedin', col: 'publicaciones', sub: 'Principal'};
+  if (k === 'tarea-pub2') return {portal: 'linkedin', col: 'publicaciones', sub: 'Complemento'};
+  if (k === 'tarea-indeed') return {portal: 'indeed', col: 'conector', sub: 'Principal'};
+  if (k === 'tarea-indeed2') return {portal: 'indeed', col: 'conector', sub: 'Complemento'};
+  if (k === 'notif-linkedin') return {portal: 'linkedin', col: 'notificacion'};
+  if (f.tipo === 'portal') return {portal: k.slice(7), col: 'total'};
+  return null;
+};
+const psRango = (f) => {
+  const u = psUbic(f);
+  if (!u) return 1000 + (f.orden || 0);
+  const pi = PS_PORTALES.findIndex(([p]) => p === u.portal);
+  const ci = PS_COLUMNAS.findIndex(([c]) => c === u.col);
+  return (pi < 0 ? 90 : pi) * 10 + (ci < 0 ? 9 : ci) + (u.sub === 'Complemento' ? 0.5 : 0);
+};
+const psCorto = (txt) => { if (!txt || txt === '—') return ''; const p = String(txt).split(' · '); return p[p.length - 1]; };
+const psIrAFila = (clave) => {
+  const tr = document.querySelector('tr[data-key="' + CSS.escape(clave) + '"]');
+  if (!tr) return;
+  tr.scrollIntoView({behavior: 'smooth', block: 'center'});
+  tr.classList.add('ps-flash');
+  setTimeout(() => tr.classList.remove('ps-flash'), 1800);
+};
+
+const PS_SECCIONES = [
+  {grupo: 'fuente', de: 'pc', titulo: 'Canales que te traen ofertas'},
+  {grupo: 'fuentes', de: 'salud', titulo: 'Llegadas por portal'},
+  {grupo: 'pc', de: 'pc', titulo: 'Procesos del PC'},
+  {grupo: 'sistema', de: 'salud', titulo: 'Procesos de Apps Script'},
+  {grupo: 'tareas', de: 'pc', titulo: 'Tareas de apoyo de Claude'}
+];
+dash.calc('mapa', {
+  title: 'Mapa del sistema',
+  description: 'Cada canal, portal, proceso y tarea con su estado, su tipo de canal, el sitio de donde viene y su descripción, agrupados para el mapa visual.',
+  inputs: ['estado_salud', 'estado_pc'],
+  fn: (salud, pc) => {
+    const filas = [];
+    PS_SECCIONES.forEach((s, i) => {
+      ((s.de === 'salud' ? salud : pc) || []).filter((f) => f.grupo === s.grupo).forEach((f) => {
+        const llegada = f.captura_txt !== '—' && f.tipo !== 'telegram' && f.tipo !== 'ia';
+        const sinHoras = f.captura_txt === '—' && f.chequeo_txt === '—';
+        const cuando = f.clave === 'radar-errores' && /^\d/.test(String(f.detalle)) ? String(f.detalle).split(' · último')[0] + ' en 24 h' : sinHoras ? f.detalle : llegada ? 'Última llegada: ' + f.captura_txt : (f.tipo === 'tarea' ? (f.con_corrida ? 'Última corrida: ' : 'Último registro: ') : 'Último chequeo: ') + f.chequeo_txt;
+        const id = psIdent(f);
+        const u = psUbic(f);
+        const corto = f.corto_fijo ? f.corto_fijo : f.tipo === 'fuente_radar' && f.chequeo_txt !== '—' ? (f.estado === 'ok' ? 'leyó ' + psCorto(f.chequeo_txt) : 'última lectura ' + String(f.chequeo_txt).split(' · ')[0]) : f.tipo === 'detectado' ? 'detectado el ' + String(f.chequeo_txt).split(' · ')[0] : f.tipo === 'fuente_li_publica' && f.chequeo_txt !== '—' ? 'consultó ' + psCorto(f.chequeo_txt) : sinHoras ? 'sin datos' : f.tipo === 'tarea' ? (f.con_corrida ? 'corrió ' : 'registró ') + psCorto(f.chequeo_txt) : llegada ? 'llegó ' + psCorto(f.captura_txt) : 'revisado ' + psCorto(f.chequeo_txt);
+        filas.push({seccion: s.titulo, seccion_orden: i, orden: f.orden, rango: psRango(f), clave: f.clave, icono: id.ico, canal: id.canal, sitio: id.sitio, portal: u ? u.portal : '', col: u ? u.col : '', sub: u && u.sub ? u.sub : '', nombre_portal: u && u.nombre ? u.nombre : '', componente: f.componente, origen: f.origen, estado: f.estado, estado_txt: f.estado_txt, corto, cuando: cuando.length > 110 ? cuando.slice(0, 107) + '…' : cuando});
+      });
+    });
+    return filas;
+  }
+});
+
+const PS_ORDEN = {caido: 0, atencion: 1, sin_datos: 2, ok: 3, info: 4};
+const psSpan = (cls, txt) => { const e = document.createElement('span'); e.className = cls; e.textContent = txt; return e; };
+dash.draw('mapa', (el) => {
+  const d = dash.data('mapa');
+  el.replaceChildren();
+  if (d.status !== 'ok') {
+    if (d.status === 'error') el.append(psSpan('ps-err', 'No se pudo armar el mapa: falta leer el archivo de salud o los datos del PC.'));
+    return;
+  }
+  const secciones = new Map();
+  for (const f of d.data || []) {
+    if (f.portal) continue;
+    if (!secciones.has(f.seccion)) secciones.set(f.seccion, []);
+    secciones.get(f.seccion).push(f);
+  }
+  for (const [titulo, filas] of secciones) {
+    const n = (...e) => filas.filter((x) => e.includes(x.estado)).length;
+    const partes = [[n('ok'), 'funciona', 'funcionan'], [n('atencion'), 'en atención', 'en atención'], [n('caido'), 'caído', 'caídos'], [n('info', 'sin_datos'), 'informativo o sin datos', 'informativos o sin datos']].filter(([k]) => k).map(([k, uno, varios]) => k + ' ' + (k === 1 ? uno : varios));
+    const grupo = document.createElement('div');
+    grupo.className = 'ps-map-grupo';
+    const h = document.createElement('h3');
+    h.append(document.createTextNode(titulo), psSpan('ps-map-cuenta', filas.length + ' en total · ' + partes.join(' · ')));
+    const grid = document.createElement('div');
+    grid.className = 'ps-map-grid';
+    filas.sort((a, b) => a.orden - b.orden).forEach((f) => {
+      const t = document.createElement('button');
+      t.type = 'button';
+      t.className = 'ps-tile ps-e-' + f.estado;
+      t.dataset.key = f.clave;
+      t.title = f.canal + (f.sitio ? ' · ' + f.sitio : '');
+      const top = document.createElement('span');
+      top.className = 'ps-tile-top';
+      const ident = document.createElement('span');
+      ident.className = 'ps-tile-id';
+      ident.append(psSpan('ps-canal', f.canal), psSpan('ps-sitio', f.sitio || ' '));
+      top.append(psIcono(f.icono), ident, psSpan('ps-pill', f.estado_txt));
+      t.append(top, psSpan('ps-tile-n', f.componente), psSpan('ps-tile-d', f.origen), psSpan('ps-tile-w', f.cuando));
+      t.addEventListener('click', () => psIrAFila(f.clave));
+      grid.append(t);
+    });
+    grupo.append(h, grid);
+    el.append(grupo);
+  }
+});
+dash.draw('matriz', (el) => {
+  const d = dash.data('mapa');
+  el.replaceChildren();
+  if (d.status !== 'ok') {
+    if (d.status === 'error') el.append(psSpan('ps-err', 'No se pudo armar la tabla de canales: falta leer el archivo de salud o los datos del PC.'));
+    return;
+  }
+  const celdas = {};
+  for (const f of d.data || []) {
+    if (!f.portal) continue;
+    const k = f.portal + '|' + f.col;
+    (celdas[k] = celdas[k] || []).push(f);
+  }
+  const tabla = document.createElement('table');
+  tabla.className = 'ps-mx';
+  const thead = document.createElement('thead');
+  const trh = document.createElement('tr');
+  const th0 = document.createElement('th');
+  th0.textContent = 'Portal';
+  trh.append(th0);
+  for (const [c, titulo, ico] of PS_COLUMNAS) {
+    const th = document.createElement('th');
+    th.scope = 'col';
+    if (c === 'total') th.className = 'ps-mx-total';
+    const w = document.createElement('div');
+    w.className = 'ps-mx-h';
+    w.append(psIcono(ico), psSpan('', titulo));
+    th.append(w);
+    trh.append(th);
+  }
+  thead.append(trh);
+  const tbody = document.createElement('tbody');
+  const filasMx = PS_PORTALES.slice();
+  for (const f of d.data || []) {
+    if (f.portal && !filasMx.some(([p]) => p === f.portal)) filasMx.push([f.portal, f.nombre_portal || (f.portal.charAt(0).toUpperCase() + f.portal.slice(1)), f.col === 'total' && f.canal === 'Portal nuevo detectado' ? 'detectado, sin canal' : '']);
+  }
+  for (const [p, nombre, dominio] of filasMx) {
+    const tr = document.createElement('tr');
+    const th = document.createElement('th');
+    th.scope = 'row';
+    th.append(psSpan('ps-mx-portal', nombre), psSpan('ps-sitio', dominio));
+    tr.append(th);
+    for (const [c] of PS_COLUMNAS) {
+      const td = document.createElement('td');
+      if (c === 'total') td.className = 'ps-mx-total';
+      const items = (celdas[p + '|' + c] || []).sort((a, b) => a.rango - b.rango);
+      if (!items.length) td.append(psSpan('ps-mx-vacio', PS_NOTAS[p + '|' + c] || '—'));
+      for (const f of items) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ps-mx-item ps-e-' + f.estado;
+        b.title = f.componente + ': ' + f.origen;
+        if (f.sub) b.append(psSpan('ps-mx-sub', f.sub));
+        b.append(psSpan('ps-pill', f.estado_txt), psSpan('ps-mx-t', f.corto));
+        b.addEventListener('click', () => psIrAFila(f.clave));
+        td.append(b);
+      }
+      tr.append(td);
+    }
+    tbody.append(tr);
+  }
+  tabla.append(thead, tbody);
+  el.append(tabla);
+});
+const psTabla = (id, grupo, aviso) => (tb) => {
+  const d = dash.data(id);
+  tb.replaceChildren();
+  if (d.status !== 'ok') {
+    if (d.status === 'error') {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 6;
+      td.className = 'ps-err';
+      td.textContent = aviso;
+      tr.append(td);
+      tb.append(tr);
+    }
+    return;
+  }
+  const filas = (d.data || []).filter((f) => f.grupo === grupo).sort((a, b) => psRango(a) - psRango(b));
+  for (const f of filas) {
+    const tr = document.createElement('tr');
+    tr.dataset.key = f.clave;
+    tr.className = 'ps-e-' + f.estado;
+    const st = document.createElement('td');
+    st.append(psSpan('ps-pill', f.estado_txt));
+    const nom = document.createElement('td');
+    const idf = psIdent(f);
+    const cel = document.createElement('div');
+    cel.className = 'ps-cell-id';
+    const txt = document.createElement('div');
+    txt.className = 'ps-cell-txt';
+    txt.append(psSpan('ps-cell-n', f.componente), psSpan('ps-cell-sub', idf.canal + (idf.sitio ? ' · ' + idf.sitio : '')));
+    cel.append(psIcono(idf.ico), txt);
+    nom.append(cel);
+    const celdas = [[f.origen, 'ps-ori'], [f.chequeo_txt, 'ps-when'], [f.captura_txt, 'ps-when'], [f.detalle, 'ps-det']].map(([v, cls]) => { const td = document.createElement('td'); td.className = cls; td.textContent = v; return td; });
+    tr.append(st, nom, ...celdas);
+    tb.append(tr);
+  }
+};
+dash.draw('t-fuente', psTabla('estado_pc', 'fuente', 'No se pudieron leer los datos de las fuentes.'));
+dash.draw('t-portales', psTabla('estado_salud', 'fuentes', 'No se pudo leer el archivo de salud.'));
+dash.draw('t-pc', psTabla('estado_pc', 'pc', 'No se pudieron leer los datos del PC.'));
+dash.draw('t-sistema', psTabla('estado_salud', 'sistema', 'No se pudo leer el archivo de salud.'));
+dash.draw('t-tareas', psTabla('estado_pc', 'tareas', 'No se pudieron leer los datos de las tareas.'));
+
+['ok', 'atencion', 'caido', 'info'].forEach((k) => dash.draw('n-' + k, (el) => {
+  const c = dash.data('conteo');
+  el.textContent = c.status === 'ok' && c.data && c.data[0] ? String(c.data[0][k]) : '—';
+}));
+dash.draw('n-total', (el) => {
+  const c = dash.data('conteo');
+  el.textContent = c.status === 'ok' && c.data && c.data[0] ? String(c.data[0].total) : '—';
+});
+dash.draw('desglose', (el) => {
+  const c = dash.data('conteo');
+  el.textContent = c.status === 'ok' && c.data && c.data[0] && c.data[0].desglose ? c.data[0].desglose : '—';
+});
+Object.entries({ok: ['Funciona', 'Funcionan'], caido: ['Caída', 'Caídas'], info: ['Solo informa', 'Solo informan']}).forEach(([k, r]) => dash.draw('l-' + k, (el) => {
+  const c = dash.data('conteo');
+  el.textContent = c.status === 'ok' && c.data && c.data[0] && c.data[0][k] === 1 ? r[0] : r[1];
+}));
+dash.draw('revisar', (el) => {
+  const c = dash.data('conteo');
+  el.textContent = c.status === 'ok' && c.data && c.data[0] && c.data[0].revisar ? c.data[0].revisar : '—';
+});
+dash.draw('lista-revisar', (ul) => {
+  const a = dash.data('estado_salud'), b = dash.data('estado_pc');
+  ul.replaceChildren();
+  const filas = [...(a.status === 'ok' ? a.data || [] : []), ...(b.status === 'ok' ? b.data || [] : [])].filter((f) => f.estado === 'caido' || f.estado === 'atencion').sort((x, y) => PS_ORDEN[x.estado] - PS_ORDEN[y.estado]);
+  for (const f of filas) {
+    const li = document.createElement('li');
+    const bt = document.createElement('button');
+    bt.type = 'button';
+    bt.className = 'ps-rev-item ps-e-' + f.estado;
+    const id = psIdent(f);
+    const nom = psSpan('ps-rev-n', f.componente);
+    nom.append(psSpan('ps-rev-c', id.canal + (id.sitio ? ' · ' + id.sitio : '')));
+    bt.append(psSpan('ps-pill', f.estado_txt), nom, psSpan('ps-rev-d', f.detalle));
+    bt.addEventListener('click', () => psIrAFila(f.clave));
+    li.append(bt);
+    ul.append(li);
+  }
+});
+dash.draw('sin-datos', (el) => {
+  const c = dash.data('conteo');
+  el.textContent = c.status === 'ok' && c.data && c.data[0] && c.data[0].sin_datos_cuales ? c.data[0].sin_datos_cuales : '—';
+});
+const psHora = (id, clave) => (el) => {
+  const d = dash.data(id);
+  const f = d.status === 'ok' ? (d.data || []).find((x) => x.clave === clave) : null;
+  el.textContent = f ? f.chequeo_txt : '—';
+};
+dash.draw('f-salud', psHora('estado_salud', 'puente'));
+dash.draw('f-pc', psHora('estado_pc', 'recolector'));
+
+dash.onData(() => {
+  document.querySelectorAll('[data-wrap]').forEach((el) => {
+    if (dash.data(el.dataset.wrap).status !== 'loading') el.classList.remove('dash-skeleton');
+  });
+  const c = dash.data('conteo');
+  const fila = c.status === 'ok' && c.data ? c.data[0] : null;
+  const malos = fila ? fila.caido + fila.atencion : null;
+  document.querySelectorAll('.ps-lead-wait').forEach((el) => { el.hidden = c.status !== 'loading'; });
+  document.querySelectorAll('.ps-lead-ok').forEach((el) => { el.hidden = malos !== 0; });
+  document.querySelectorAll('.ps-lead-bad').forEach((el) => { el.hidden = !(malos > 0); });
+  const sd = fila ? fila.sin_datos || 0 : 0;
+  document.querySelectorAll('#revisar-ahora').forEach((el) => { el.hidden = !(malos > 0 || sd > 0); });
+  document.querySelectorAll('.ps-rev-sd').forEach((el) => { el.hidden = !(sd > 0); });
+});
+
+</script>
+<script>
+// Página «Estado» de Recruitment (rediseño del 01-01-2027, segunda versión). Ordena todo por portal:
+// arriba una respuesta (¿me están llegando las ofertas?), después una ficha por cada problema
+// (qué pasa, por qué, cuánto alcanzó a leer, cuándo vuelve a intentar, qué se hizo y qué se puede hacer),
+// una tarjeta por portal con sus vías, y al final el motor (PC, planilla y tareas).
+(function () {
+  'use strict';
+  let RAIZ = document;
+  const $ = (s) => RAIZ.querySelector(s);
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const PORTALES = [['linkedin', 'LinkedIn', 'linkedin.com'], ['indeed', 'Indeed', 'indeed.com'], ['trabajando', 'Trabajando', 'trabajando.cl'], ['laborum', 'Laborum', 'laborum.cl'], ['chiletrabajos', 'Chiletrabajos', 'chiletrabajos.cl']];
+  // Columnas del cuadro de canales (las mismas de la página anterior, más la búsqueda con tu sesión).
+  const COLS = [['correo', 'Por correo', 'Correo'], ['web', 'Por web (radar)', 'Radar'], ['sesion', 'Con tu sesión', 'Con tu sesión'], ['publicaciones', 'Por publicaciones', 'Publicaciones'], ['conector', 'Por conector', 'Conector'], ['notificacion', 'Por notificación', 'Notificaciones'], ['total', 'Llegó a tu planilla', 'Llegó a tu planilla']];
+  const NOTA_CELDA = { 'indeed|web': 'El radar no busca aquí desde el 4-10; lo cubre el conector.' };
+  const PILL = { ok: ['ok', 'Funciona', '✓'], atencion: ['warn', 'Atención', '!'], caido: ['bad', 'Caído', '✕'], info: ['info', 'Solo informa', 'i'], sin_datos: ['info', 'Sin datos', '?'] };
+  // Nombre simple de cada vía y qué es, en una línea.
+  const VIA = {
+    'correo-linkedin': ['Correos de alertas de LinkedIn', 'LinkedIn te los manda a tu Gmail; el sistema los lee solo.'],
+    'correo-google': ['Google Alerts', 'Avisos de LinkedIn que encuentra Google y te manda por correo.'],
+    'tarea-jobs': ['Búsqueda en LinkedIn con tu sesión', 'Claude busca avisos en tu Chrome a las 09:11, 14:11 y 18:11.'],
+    'tarea-pub1': ['Publicaciones de tu red y de consultoras', 'Claude las revisa en tu Chrome a las 13:23 y 19:23.'],
+    'tarea-pub2': ['Publicaciones, búsqueda complementaria', 'Claude revisa otros cargos y consultoras a las 10:17 y 17:17.'],
+    'tarea-lector': ['Lector de avisos sin descripción', 'Claude abre el aviso en tu Chrome para leerlo antes de avisarte.'],
+    'radar-linkedin': ['Búsqueda anónima del radar', 'Tu PC consulta LinkedIn sin tu cuenta, como cualquier visitante.'],
+    'notif-linkedin': ['Notificaciones de LinkedIn en tu PC', 'El radar lee las notificaciones que LinkedIn muestra en Windows.'],
+    'correo-indeed': ['Correos de alertas de Indeed', 'Indeed te los manda a tu Gmail; el sistema los lee solo.'],
+    'tarea-indeed': ['Búsqueda de Claude en Indeed', 'Con el conector oficial, a las 09:07, 13:07 y 18:07.'],
+    'tarea-indeed2': ['Búsqueda de Claude en Indeed, otros cargos', 'Con el conector oficial, a las 10:37, 15:37 y 20:37.'],
+    'correo-laborum': ['Correos de alertas de Laborum', 'Laborum te los manda a tu Gmail; el sistema los lee solo.'],
+    'radar-laborum': ['Radar de tu PC', 'Revisa las búsquedas de Laborum cada 20 minutos.'],
+    'correo-trabajando': ['Correos de alertas de Trabajando', 'Trabajando te los manda a tu Gmail; el sistema los lee solo.'],
+    'radar-trabajando': ['Radar de tu PC', 'Revisa las búsquedas de Trabajando cada 20 minutos.'],
+    'correo-chiletrabajos': ['Correos de Chiletrabajos', 'El sitio te manda un correo con ofertas cuando decide enviarlo.'],
+    'radar-chiletrabajos': ['Radar de tu PC', 'Revisa las búsquedas de Chiletrabajos cada 20 minutos.']
+  };
+  const MOTOR = {
+    'radar': ['El radar', 'Programa de tu PC que revisa Trabajando, Laborum y Chiletrabajos cada 20 minutos.'],
+    'recolector': ['Datos de este panel', 'Una tarea de Claude junta estos datos a las 08:35, 14:35 y 20:35.'],
+    'telegram': ['Avisos a Telegram', 'El radar te manda a Telegram los avisos que pasan tus filtros.'],
+    'ia': ['Puntaje automático', 'Le pone nota a cada aviso antes de mandártelo.'],
+    'lector-correo': ['Lectura de correos', 'Completa la ficha de los avisos que llegan por correo.'],
+    'radar-errores': ['Errores del radar', 'Lo que el radar anotó como error en 24 horas.'],
+    'puente': ['Planilla de ofertas', 'Se actualiza cada hora con todo lo que entra.'],
+    'activadores': ['Relojes de la planilla', 'Hacen que la planilla, la lista para Claude y la alerta inmediata corran solas.'],
+    'feed': ['Lista de ofertas para Claude', 'Lo que Claude lee para decidir qué te avisa.'],
+    'hook': ['Alerta inmediata', 'Avisa a Claude apenas entra una oferta de un cargo «Relevante».'],
+    'relevo': ['Paso de avisos a tu app', 'Lleva a tu app y a Telegram lo que Claude marcó como calce.'],
+    'preguntas': ['Preguntas de Trabajando', 'Guarda las preguntas que hacen los avisos de Trabajando.'],
+    'tarea-seguir': ['Seguir en LinkedIn', 'Claude sigue de a uno a headhunters y gente de selección.'],
+    'tarea-consultoras': ['Consultoras nuevas', 'Claude busca la página de LinkedIn de consultoras que publican ofertas.'],
+    'tarea-autores': ['Autores de ofertas', 'Claude anota a quienes publican ofertas que calzan contigo.'],
+    'tarea-mejora': ['Mejora continua', 'Claude ajusta las reglas con lo que postulas y lo que ocultas.'],
+    'tarea-resumen': ['Resumen diario', 'Claude te manda una vez al día las ofertas «Quizás».'],
+    'tarea-reportadas': ['Ofertas ya avisadas', 'Lista que evita avisarte dos veces la misma oferta.']
+  };
+  const ICO = { ok: ['ok', '✓'], atencion: ['warn', '!'], caido: ['bad', '✕'], sin_datos: ['info', '?'], info: ['info', 'i'] };
+  const mala = (e) => e === 'caido' || e === 'atencion';
+  const QUIEN = { tu: 'Necesita de ti', claude: 'Lo está viendo Claude', nadie: 'No depende de ti ni de Claude', listo: 'Ya corre normal' };
+  const QCORTO = { tu: 'Tú', claude: 'Claude', nadie: 'Nadie', radar: 'El radar', sitio: 'El sitio' };
+  const QSOL = { tu: 'Tú', claude: 'Claude', nadie: 'Esperar' };
+  const NIVEL = { confirmada: 'Causa confirmada', probable: 'Causa probable', sin_confirmar: 'Causa sin confirmar' };
+
+  // ---- fechas: los datos vienen en hora de Chile («2027-01-01T21:19-03:00»); se leen tal cual.
+  const P2 = (n) => String(n).padStart(2, '0');
+  const ms = (s) => { const t = Date.parse(s); return isNaN(t) ? null : t; };
+  function partes(s) {
+    const m = /^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d))?/.exec(String(s || '')); if (!m) return null;
+    return { h: m[4] ? m[4] + ':' + m[5] : '', dm: m[3] + '/' + m[2], key: m[1] + m[2] + m[3] };
+  }
+  function diaKey(desfase) { const t = new Date(Date.now() - 3 * 3600e3 + (desfase || 0) * 864e5); return t.getUTCFullYear() + P2(t.getUTCMonth() + 1) + P2(t.getUTCDate()); }
+  function cuando(s) { const p = partes(s); if (!p) return 'sin fecha'; const d = p.key === diaKey(0) ? 'hoy' : p.key === diaKey(-1) ? 'ayer' : 'el ' + p.dm; return p.h ? d + ' a las ' + p.h : d; }
+  function fch(s) { const p = partes(s); return p ? (p.dm + ' ' + p.h).trim() : 'sin fecha'; }
+  const hora = (s) => { const p = partes(s); return p && p.h ? p.h : '—'; };
+  function sumaMin(s, min) { const t = ms(s); if (t == null) return '—'; const d = new Date(t + min * 60e3 - 3 * 3600e3); return P2(d.getUTCHours()) + ':' + P2(d.getUTCMinutes()); }
+  const pct = (a, b) => (b ? Math.round(100 * a / b) : 0) + '%';
+  const lista = (xs) => xs.length <= 1 ? xs.join('') : xs.slice(0, -1).join(', ') + ' y ' + xs[xs.length - 1];
+  const dur = (min) => min < 60 ? min + ' minutos' : Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + (min % 60) + ' min' : '');
+  const pl = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
+
+  // Arma la estructura de la página dentro de la raíz (una sola vez) y deja andando los enlaces internos.
+  function esqueleto(root, opts) {
+    if (root.querySelector('#veredicto')) return;
+    root.replaceChildren();
+    const cab = el('header', 'cab'), pv = el('p'), a = el('a', 'volver', '← Volver a Recruitment');
+    a.href = opts.volver || './'; if (opts.nuevaPestana) { a.target = '_blank'; a.rel = 'noopener'; }
+    pv.className = 'botones'; pv.append(a);
+    if (opts.alActualizar) { const b = el('button', 'volver actualizar', 'Actualizar'); b.type = 'button'; b.addEventListener('click', () => opts.alActualizar()); pv.append(b); }
+    cab.append(pv);
+    if (opts.nota) cab.append(el('p', 'aviso', opts.nota));
+    const v = el('h1', 'veredicto', 'Leyendo el estado…'); v.id = 'veredicto';
+    const sub = el('p', 'sub'); sub.id = 'sub';
+    const pen = el('div', 'pendiente'); pen.id = 'pendiente'; pen.hidden = true;
+    const fr = el('p', 'fresco'); fr.id = 'fresco';
+    cab.append(el('p', 'pregunta', '¿Me están llegando las ofertas?'), v, sub, pen, fr);
+    root.append(cab);
+    ['resumen', 'acciones', 'portales', 'motor'].forEach((id) => { const s = el('section', 'sec'); s.id = id; root.append(s); });
+    root.append(el('p', 'pie', 'Cada canal es una forma distinta de traer avisos del mismo portal. Mientras uno funcione, los avisos de ese portal siguen llegando.'));
+    root.addEventListener('click', (ev) => {
+      const a2 = ev.target.closest ? ev.target.closest('a[href^="#"]') : null; if (!a2 || !root.contains(a2)) return;
+      let d = null; try { d = root.querySelector('#' + CSS.escape(a2.getAttribute('href').slice(1))); } catch (e) { d = null; }
+      if (!d) return;
+      ev.preventDefault();
+      const det = d.closest('details'); if (det) det.open = true;
+      const calmo = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      d.scrollIntoView({ behavior: calmo ? 'auto' : 'smooth', block: 'start' });
+      d.classList.add('dest'); setTimeout(() => d.classList.remove('dest'), 2600);
+    });
+  }
+
+  // Para la app y la vista previa: recibe los dos textos tal como vienen y calcula todo.
+  window.pintarEstado = function (saludTxt, panelJson, opts) {
+    const es = window.__C.estado_salud.fn(window.__L.salud.fn({ answer: { fileContent: saludTxt } }));
+    const ep = window.__C.estado_pc.fn(window.__L.pc.fn({ answer: { description: panelJson } }));
+    let panel = {}; try { panel = JSON.parse(panelJson) || {}; } catch (e) { panel = {}; }
+    window.pintarEstadoDatos(document.querySelector('#estado-raiz'), es, ep, window.__C.mapa.fn(es, ep), panel, opts);
+  };
+
+  window.pintarEstadoDatos = function (root, es, ep, mapa, panel, opts) {
+    RAIZ = root; esqueleto(root, opts || {});
+    panel = panel || {};
+    // La lectura ampliada del PC solo se usa si es reciente; las explicaciones escritas van siempre, con su fecha.
+    const fresca = panel.x && ms(panel.x.generado) != null && Math.abs(Date.now() - ms(panel.x.generado)) < 90 * 60e3;
+    const X = fresca ? panel.x : {}, DG = panel.diagnosticos || {};
+    const todas = [...es, ...ep];
+    const fila = (k) => todas.find((f) => f.clave === k);
+    const alerta = (k) => (panel.alertas || []).find((a) => a.clave === k) || {};
+
+    // De la lectura del PC solo se usan los apagados y reinicios, para explicar las pausas del radar.
+    const pcE = X.pc && !X.pc.error ? X.pc : null;
+
+    const portales = PORTALES.map(([k, nombre]) => {
+      const total = mapa.find((m) => m.clave === 'portal-' + k);
+      const vias = mapa.filter((m) => m.portal === k && m.col !== 'total');
+      const llegando = total ? total.estado === 'ok' : vias.some((v) => v.estado === 'ok');
+      return { k, nombre, total, vias, llegando, malas: vias.filter((v) => mala(v.estado)) };
+    });
+
+    // ---- La ficha de cada problema
+    function explicar(f) {
+      const m = mapa.find((x) => x.clave === f.clave) || {};
+      const P = portales.find((p) => p.k === m.portal);
+      const otras = P ? P.vias.filter((v) => v.clave !== f.clave && v.estado === 'ok').length : 0;
+      const efectoVia = P ? (otras > 0 ? 'No pierdes avisos: ' + P.nombre + ' te llega por ' + otras + (otras === 1 ? ' canal más.' : ' canales más.') : 'Puedes estar perdiendo avisos de ' + P.nombre + '.') : '';
+      const k = f.clave, r = panel.radar || {};
+
+      if (k === 'radar') {
+        const x = X.radar_x || null, n = x ? x.terminadas_24h : r.corridas_24h, o = { quien: 'claude', titulo: 'El radar de tu PC corrió menos de lo normal', rotulos: { reintento: 'Cómo va ahora' } };
+        o.efecto = 'Cuando el radar corre menos, los avisos de Trabajando, Laborum y Chiletrabajos te llegan con atraso.';
+        o.pasa = ['Terminó ' + n + ' corridas en 24 horas, de 72 esperadas (' + pct(n, 72) + '). En cada corrida lee Trabajando, Laborum y Chiletrabajos.'];
+        o.alcanzo = ['En esas corridas encontró ' + pl(r.nuevos_24h || 0, 'aviso nuevo', 'avisos nuevos') + '. La última terminó ' + cuando(x ? x.ultima : r.ultima_corrida) + '.'];
+        o.corto = 'Terminó ' + n + ' de 72 corridas en 24 horas.';
+        o.soluciones = [];
+        if (x) {
+          const porq = [], lentas = (x.por_hora || []).filter((h) => h[2] >= 5);
+          if (lentas.length) {
+            const h1 = +lentas[0][0].slice(-2), h2 = (+lentas[lentas.length - 1][0].slice(-2) + 1) % 24;
+            porq.push('Entre las ' + P2(h1) + ':00 y las ' + P2(h2) + ':00 corrió lento: terminó ' + lentas.reduce((a, h) => a + h[1], 0) + ' corridas en ' + lentas.length + ' horas (lo normal son ' + lentas.length * 3 + ') y falló ' + lentas.reduce((a, h) => a + h[2], 0) + ' clics en Trabajando. Los clics fallan cuando la página tarda más de 8 segundos en responder.');
+          }
+          const p24 = (x.pausas_36h || []).filter((p) => ms(p.hasta) > Date.now() - 864e5).sort((a, b) => b.min - a.min);
+          if (p24.length && p24[0].min >= 60) porq.push('La pausa más larga duró ' + dur(p24[0].min) + ': entre las ' + hora(p24[0].desde) + ' y las ' + hora(p24[0].hasta) + ' no terminó ninguna corrida.');
+          const ap = ((pcE || {}).apagados_48h || []).filter((a) => ms(a.cuando) > Date.now() - 864e5);
+          if (ap.length) {
+            const t = (a) => a.tipo === 'reinicio' ? 'se reinició a las ' + hora(a.cuando) : a.tipo === 'sin_cierre_limpio' ? 'volvió a encender a las ' + hora(a.cuando) + ' sin haber cerrado bien' : (a.origen === 'sistema' ? 'se apagó solo a las ' : 'se apagó a las ') + hora(a.cuando);
+            const menu = ap.filter((a) => a.tipo !== 'sin_cierre_limpio'), todoMenu = menu.length && menu.every((a) => a.origen === 'menu_inicio');
+            porq.push('En esas 24 horas el PC ' + lista(ap.map(t)) + (todoMenu ? ' (los apagados y reinicios se pidieron desde el menú Inicio)' : '') + '. Cada apagado o reinicio corta la corrida que está en curso.');
+          }
+          if (porq.length) o.porque = porq;
+          const dn = x.desde_normal;
+          const bien = x.normal_desde && dn && dn.corridas >= 6 && dn.errores_clic === 0 && Date.now() - ms(x.ultima) < 45 * 60e3;
+          o.reintento = ['Corre solo cada 20 minutos.' + (x.normal_desde && dn ? ' Desde las ' + hora(x.normal_desde) + ' lleva ' + pl(dn.corridas, 'corrida', 'corridas') + ' y ' + pl(dn.errores_clic, 'clic fallido', 'clics fallidos') + '.' : '')];
+          if (bien) {
+            o.quien = 'listo'; o.corto += ' Desde las ' + hora(x.normal_desde) + ' corre normal.';
+            o.soluciones.push({ q: 'nadie', t: 'Hoy no hay que hacer nada: ya corre normal. El panel lo vuelve a mostrar en «Funciona» cuando junte 24 horas con sus corridas completas.' });
+          } else o.soluciones.push({ q: 'claude', t: 'Si sigue corriendo menos, pedirle a Claude que revise el registro del radar: ahí queda la hora exacta en que empezó a fallar.' });
+        } else o.reintento = ['Corre solo cada 20 minutos mientras el PC esté encendido.'];
+        return o;
+      }
+
+      if (k === 'recolector') return { quien: 'tu', titulo: 'Este panel no pudo leer tu PC', corto: 'La toma de datos no pudo leer tu PC.', efecto: 'Los datos del radar que ves aquí pueden estar atrasados.', pasa: ['La tarea de Claude que junta estos datos no logró abrir la carpeta del radar en tu PC.'], porque: ['La tarea necesita permiso para leer la carpeta C:\\radar-empleos, y ese permiso se da en la app de Claude del PC.'], soluciones: [{ q: 'tu', t: 'En la app de Claude del PC, abre la tarea «Panel — estado de fuentes» y permite la carpeta C:\\radar-empleos.' }] };
+
+      if (k === 'radar-linkedin') {
+        const lp = r.linkedin_publica || {}, x = X.li_pub || null, det = !!lp.detenida, n = lp.frenos_seguidos || 0, N = x ? x.frenos_para_detener : 3;
+        const o = { quien: det ? 'tu' : 'nadie', titulo: det ? 'La búsqueda anónima de LinkedIn está detenida' : 'LinkedIn está rechazando la búsqueda anónima del radar', efecto: efectoVia };
+        o.pasa = [det ? 'El radar la dejó detenida ' + cuando(lp.detenida_desde || lp.ultima) + ', después de ' + N + ' rechazos seguidos de LinkedIn. No consulta hasta que alguien la reactive.'
+          : 'LinkedIn rechazó ' + (n === 1 ? 'la última consulta' : 'las ' + n + ' últimas consultas') + ' (código 429, que significa «demasiadas consultas»). La última fue ' + cuando(lp.ultima) + '.'];
+        o.porque = ['LinkedIn limita cuántas consultas acepta sin cuenta desde una misma conexión a internet. No informa cuál es el límite ni cuánto dura el bloqueo.'];
+        o.corto = det ? 'Detenida ' + cuando(lp.detenida_desde || lp.ultima) + '.' : 'LinkedIn rechazó ' + (n === 1 ? 'la última consulta' : 'las ' + n + ' últimas consultas') + '.';
+        o.soluciones = [];
+        if (x) {
+          const h = x.h24 || { buenas: 0, rechazos: 0, avisos: 0, nuevos: 0 }, tot = h.buenas + h.rechazos, a = [];
+          a.push(h.buenas ? 'En 24 horas logró leer ' + h.buenas + ' de ' + pl(tot, 'intento', 'intentos') + ' (' + pct(h.buenas, tot) + '): ' + h.avisos + ' avisos, de los que ' + h.nuevos + ' eran nuevos, calzaban con tus filtros y quedaron en tu Bandeja.' : 'En 24 horas no logró leer nada: ' + pl(h.rechazos, 'intento, rechazado', 'intentos, todos rechazados') + '.');
+          if (x.ultima_buena) a.push('Última lectura buena: ' + cuando(x.ultima_buena.cuando) + ' («' + x.ultima_buena.consulta + '»: ' + x.ultima_buena.avisos + ' avisos, ' + x.ultima_buena.nuevos + ' nuevos).');
+          const viejas = (x.consultas || []).filter((c) => !c.ultima_buena || Date.now() - ms(c.ultima_buena) > 48 * 3600e3);
+          if (viejas.length) a.push('De sus ' + x.consultas.length + ' búsquedas, ' + viejas.length + (viejas.length === 1 ? ' no se lee' : ' no se leen') + ' hace más de 2 días: ' + lista(viejas.map((c) => '«' + c.nombre + '»')) + '.');
+          o.alcanzo = a;
+          const rec = new Set([0, -1, -2].map((d) => { const k2 = diaKey(d); return k2.slice(6) + '-' + k2.slice(4, 6); }));
+          const suma = (xs) => xs.reduce((s, d) => [s[0] + d[1], s[1] + d[2]], [0, 0]);
+          const nue = suma((x.por_dia || []).filter((d) => rec.has(d[0]))), ant = suma((x.por_dia || []).filter((d) => !rec.has(d[0])));
+          if (nue[0] + nue[1] > 0 && ant[0] + ant[1] > 0) o.porque.push('En los últimos 3 días rechazó ' + nue[1] + ' de ' + pl(nue[0] + nue[1], 'intento', 'intentos') + ' (' + pct(nue[1], nue[0] + nue[1]) + '). En los días anteriores rechazaba el ' + pct(ant[1], ant[0] + ant[1]) + '.');
+          if (det) o.reintento = ['No vuelve a intentar sola: hay que reactivarla.'];
+          else if (x.proximo_intento) {
+            o.reintento = ['Entre las ' + hora(x.proximo_intento) + ' y las ' + sumaMin(x.proximo_intento, 20) + ': hace un intento cada ' + x.hueco_min + ' minutos, en la corrida del radar que toque.',
+              n >= N - 1 ? 'Si LinkedIn lo rechaza será el ' + N + '.º rechazo seguido: el radar la deja detenida y te avisa una sola vez por Telegram.' : 'Lleva ' + n + ' de ' + N + ' rechazos seguidos; al ' + N + '.º el radar la deja detenida.'];
+            o.corto += ' Vuelve a intentar a las ' + hora(x.proximo_intento) + '.';
+          }
+        }
+        if (det) o.soluciones.push({ q: 'tu', t: 'Reactivarla: doble clic en REACTIVAR_LINKEDIN.bat (carpeta C:\\radar-empleos), o pídeselo a Claude.' });
+        else o.soluciones.push({ q: 'nadie', t: 'Mientras no junte ' + N + ' rechazos seguidos, reintenta sola' + (x ? ' cada ' + x.hueco_min + ' minutos' : '') + '.' }, { q: 'tu', t: 'Si queda detenida, reactivarla: doble clic en REACTIVAR_LINKEDIN.bat (carpeta C:\\radar-empleos), o pídeselo a Claude.' });
+        return o;
+      }
+
+      if (k === 'correo-chiletrabajos') {
+        const a = alerta(k), rp = (r.portales || {}).chiletrabajos || {}, dias = ms(a.ultima) ? Math.round((Date.now() - ms(a.ultima)) / 864e5) : null;
+        const o = { quien: 'nadie', titulo: 'Chiletrabajos no está enviando correos con ofertas', efecto: efectoVia, rotulos: { alcanzo: 'Cuánto llegó', reintento: 'Cuándo se vuelve a revisar' } };
+        o.pasa = ['El último correo con ofertas llegó ' + cuando(a.ultima) + (dias != null ? ' (hace ' + pl(dias, 'día', 'días') + ')' : '') + (a.papelera ? ' y está en la papelera de tu Gmail' : '') + '. En los últimos 7 días: ' + (a.en_7d || 0) + '.'];
+        o.corto = 'Sin correos con ofertas' + (dias != null ? ' hace ' + pl(dias, 'día', 'días') : '') + '.';
+        o.alcanzo = ['Por correo, ' + (a.en_7d ? a.en_7d + ' en 7 días' : 'nada en 7 días') + '.' + (rp.nuevos_7d != null ? ' Por la web sí llega: el radar leyó ' + pl(rp.nuevos_24h || 0, 'aviso nuevo', 'avisos nuevos') + ' en 24 horas y ' + rp.nuevos_7d + ' en 7 días.' : '')];
+        o.porque = ['El sitio decide cuándo envía el correo. No depende de tu Gmail ni de este sistema.'];
+        o.reintento = ['Este panel mira tu correo a las 08:35, 14:35 y 20:35.'];
+        o.soluciones = [{ q: 'nadie', t: 'El próximo envío depende del sitio.' }, { q: 'tu', t: 'Revisar en chiletrabajos.cl, en «Ofertas en el correo», que las alertas diarias sigan en «Sí».' }];
+        return o;
+      }
+
+      if (k === 'telegram') {
+        const s = r.salud || {}, n = s.telegram_24h || 0, muchos = n >= 5;
+        return { quien: muchos ? 'claude' : 'nadie', titulo: muchos ? 'El radar no logra conectarse con Telegram' : 'El radar falló ' + pl(n, 'vez', 'veces') + ' al conectarse con Telegram',
+          rotulos: { alcanzo: 'Qué pasa con los avisos' },
+          corto: 'Falló ' + pl(n, 'conexión', 'conexiones') + ' con Telegram en 24 horas; la última, ' + cuando(s.telegram_ultimo) + '.',
+          efecto: 'Los avisos no se pierden: quedan pendientes y salen cuando Telegram vuelve a responder.',
+          pasa: ['Al empezar cada corrida el radar prueba la conexión con Telegram. En 24 horas esa prueba falló ' + pl(n, 'vez', 'veces') + '; la última, ' + cuando(s.telegram_ultimo) + '.'],
+          porque: [muchos ? 'Cuando falla muchas veces puede ser que el PC esté sin internet o que la clave del bot de Telegram haya dejado de servir.' : 'Un fallo aislado suele ser un corte breve de internet en tu PC: Telegram no alcanzó a responder a tiempo.'],
+          alcanzo: ['El radar sigue registrando los avisos y los manda en la primera corrida en que Telegram responda.'],
+          reintento: ['En la próxima corrida del radar, que corre cada 20 minutos. Este aviso desaparece solo 2 horas después del último fallo.'],
+          soluciones: muchos ? [{ q: 'claude', t: 'Pedirle a Claude que revise la conexión del radar con Telegram y la clave del bot.' }]
+            : [{ q: 'nadie', t: 'Si fue un corte de internet, se arregla solo en la corrida siguiente.' }, { q: 'claude', t: 'Si se repite en varias corridas seguidas, pedirle a Claude que revise la conexión del radar con Telegram.' }] };
+      }
+
+      if (k === 'ia') {
+        const s = r.salud || {}, n = s.ia_24h || 0;
+        return { quien: 'nadie', titulo: 'El puntaje automático se pausó', rotulos: { alcanzo: 'Qué pasa con los avisos' },
+          corto: pl(n, 'pausa', 'pausas') + ' del puntaje en 24 horas; la última, ' + cuando(s.ia_ultimo) + '.',
+          efecto: 'Los avisos llegan igual; solo van sin nota mientras dura la pausa.',
+          pasa: ['El servicio que le pone nota a cada aviso falló o se pausó ' + pl(n, 'vez', 'veces') + ' en 24 horas; la última, ' + cuando(s.ia_ultimo) + '.'],
+          porque: ['Ese servicio tiene un tope de uso. Cuando el radar lo alcanza, espera y sigue trabajando sin poner nota.'],
+          alcanzo: ['Ningún aviso se descarta por esto: el puntaje solo ordena, no filtra.'],
+          reintento: ['Solo, en la corrida siguiente. Este aviso desaparece 2 horas después de la última pausa.'],
+          soluciones: [{ q: 'nadie', t: 'El tope se repone solo.' }, { q: 'claude', t: 'Si pasa todos los días, pedirle a Claude que mida cuántos avisos están quedando sin nota.' }] };
+      }
+
+      const POR_GRUPO = {
+        pc: 'Es una parte del programa que corre en tu PC. Suele fallar cuando el PC está lento, sin internet o estuvo apagado.',
+        sistema: 'Es un proceso que corre solo en la planilla de Google. Falla cuando Google no lo ejecuta a su hora o cuando el script da error; queda anotado en las ejecuciones de Apps Script.',
+        tareas: 'Es una tarea programada de Claude. Corre cuando tu PC está encendido, con la app de Claude y Chrome abiertos.' };
+      const gen = (quien, titulo, paso, efecto) => ({ quien, titulo, corto: f.detalle ? String(f.detalle).split(' · ')[0] + '.' : '', efecto: efecto || efectoVia, pasa: f.detalle ? [String(f.detalle).replace(/\.$/, '') + '.'] : [], porque: POR_GRUPO[f.grupo] ? [POR_GRUPO[f.grupo]] : [], soluciones: [{ q: quien === 'tu' ? 'tu' : 'claude', t: paso }] });
+      if (f.tipo === 'fuente_correo') return gen('claude', 'No llegan correos de ' + (P ? P.nombre : f.componente), 'Pedirle a Claude que revise las alertas de ese portal.');
+      if (f.tipo === 'fuente_radar') return gen('claude', 'El radar no está leyendo ' + (P ? P.nombre : f.componente), 'Pedirle a Claude que revise el registro del radar.');
+      if (f.tipo === 'tarea') return gen('claude', 'Tarea atrasada: ' + ((VIA[k] || MOTOR[k] || [f.componente])[0]), 'Corre sola cuando tu PC y tu Chrome están abiertos; si pierde una corrida, el vigía la relanza.', efectoVia || 'No afecta la llegada de avisos.');
+      if (f.tipo === 'portal') return gen('claude', 'No entran avisos nuevos de ' + f.componente, 'Pedirle a Claude que revise ese portal.', 'Ningún canal de ese portal trajo avisos en los últimos días.');
+      if (f.tipo === 'notif') return gen('claude', 'El radar no está leyendo las notificaciones de LinkedIn', 'Pedirle a Claude que lo revise.');
+      return gen('claude', ((MOTOR[k] || [f.componente])[0]) + ' necesita revisión', 'Es una pieza interna del sistema: pedirle a Claude que la revise.', '');
+    }
+
+    function conDiagnostico(f, o) {
+      const d = DG[f.clave];
+      o.hecho = []; o.clave = f.clave; o.f = f;
+      if (!d) return o;
+      if (d.porque && d.porque.txt) o.diag = { txt: d.porque.txt, nivel: d.porque.nivel, fecha: d.fecha };
+      if (d.hecho) o.hecho = d.hecho.slice();
+      if (d.soluciones) o.soluciones = (o.soluciones || []).concat(d.soluciones);
+      if (d.reintento) o.reintento = (o.reintento || []).concat(d.reintento);
+      return o;
+    }
+
+    const malasFilas = todas.filter((f) => mala(f.estado) && !(f.tipo === 'portal' && portales.find((p) => 'portal-' + p.k === f.clave && p.llegando)));
+    const items = malasFilas.map((f) => conDiagnostico(f, explicar(f)));
+    const ficha = (k) => items.find((x) => x.clave === k);
+
+    // 1) La respuesta
+    const nOk = portales.filter((p) => p.llegando).length;
+    const v = $('#veredicto');
+    v.textContent = nOk === portales.length ? 'Sí, de los ' + portales.length + ' portales' : nOk === 0 ? 'No está entrando ningún aviso' : 'De ' + nOk + ' de los ' + portales.length + ' portales';
+    v.className = 'veredicto ' + (nOk === portales.length ? 'ok' : nOk === 0 ? 'bad' : 'warn');
+    const sin = portales.filter((p) => !p.llegando).map((p) => p.nombre);
+    const conFalla = portales.filter((p) => p.llegando && p.malas.length).map((p) => p.nombre);
+    $('#sub').textContent = sin.length ? 'Sin avisos nuevos de ' + sin.join(', ') + '.' : conFalla.length ? 'Entran avisos de todos. ' + lista(conFalla) + (conFalla.length === 1 ? ' tiene' : ' tienen') + ' un canal con problemas, pero llegan por los otros.' : 'Todos los canales de cada portal están funcionando.';
+    const fs = fila('puente'), fp = fila('recolector');
+    $('#fresco').textContent = 'Datos de la planilla: ' + (fs ? fs.chequeo_txt : '—') + ' · Correos y tareas de Claude: ' + (fp ? fp.chequeo_txt : '—') + (panel.radar_leido ? ' · Lectura del PC: ' + fch(panel.radar_leido).replace(/^0?(\d+)\/0?(\d+)/, '$1/$2') : '');
+
+    const pen = $('#pendiente');
+    if (pen) { pen.replaceChildren(); const mios = items.filter((x) => x.quien === 'tu'); pen.hidden = !mios.length; mios.forEach((x) => { const a = el('a', null, x.titulo); a.href = '#f-' + x.clave; const p = el('p'); p.append(el('strong', null, 'Necesita de ti: '), a); pen.append(p); }); }
+
+
+    // 2) El cuadro de canales: cada estado lleva a su explicación más abajo.
+    const sr = $('#resumen');
+    if (sr) {
+      sr.replaceChildren(el('h2', null, 'Canales que te traen ofertas'), el('p', 'nota', 'Cada fila es un portal, de más a menos importante, y cada columna es una forma en que te llegan sus ofertas. Un «—» significa que ese portal no tiene ese camino. La última columna junta todo lo que entró de ese portal a tu planilla. Toca un estado para ver su explicación más abajo.'));
+      const ley = el('p', 'leyenda'); ['ok', 'atencion', 'caido', 'info'].forEach((e) => ley.append(el('span', 'estado ' + PILL[e][0], e === 'info' ? 'Solo informa o sin datos' : PILL[e][1]))); sr.append(ley);
+      const enCuadro = mapa.filter((m) => m.portal && m.clave !== 'tarea-lector');
+      const destino = (m) => ficha(m.clave) ? '#f-' + m.clave : m.col === 'total' ? '#p-' + m.portal : '#v-' + m.clave;
+      const txtEstado = (m) => m.estado_txt === 'Detenida' ? 'Detenida' : (PILL[m.estado] || PILL.info)[1];
+      const txtCuando = (m) => String(m.corto || '').replace(/^LinkedIn la frenó /, 'la frenó ');
+      const caja = el('div', 'caja tabla-caja'), sc = el('div', 'tabla-scroll'), tb = el('table', 'resumen'), th = el('thead'), trh = el('tr'), bd = el('tbody'), mov = el('div', 'resumen-m');
+      const cols = COLS.filter((c) => enCuadro.some((m) => m.col === c[0]));
+      trh.append(el('th', null, 'Portal')); cols.forEach((c) => trh.append(el('th', null, c[1]))); th.append(trh);
+      PORTALES.forEach(([k, nombre, sitio]) => {
+        const tr = el('tr'), h = el('th'); h.scope = 'row'; h.append(document.createTextNode(nombre), el('small', null, sitio)); tr.append(h);
+        const pm = el('div', 'pm'), chips = el('div', 'chips'); pm.append(el('strong', null, nombre), chips);
+        cols.forEach((c) => {
+          const td = el('td'), ms2 = enCuadro.filter((m) => m.portal === k && m.col === c[0]).sort((a, b) => a.rango - b.rango);
+          if (!ms2.length) { if (NOTA_CELDA[k + '|' + c[0]]) td.append(el('span', 'notita', NOTA_CELDA[k + '|' + c[0]])); else { td.className = 'vacio'; td.textContent = '—'; } }
+          else {
+            const grupo = el('div', 'celdas');
+            ms2.forEach((m) => {
+              const pi = PILL[m.estado] || PILL.info, a = el('a', 'celda ' + pi[0]); a.href = destino(m);
+              if (m.sub) a.append(el('span', 'rot', m.sub));
+              a.append(el('span', 'estado ' + pi[0], txtEstado(m)), el('span', 'cuando', txtCuando(m)));
+              grupo.append(a);
+              const ch = el('a', 'chip ' + pi[0]); ch.href = destino(m);
+              const ic = el('span', 'ci', pi[2]); ic.setAttribute('aria-hidden', 'true');
+              const rot = m.sub ? (c[0] === 'publicaciones' || c[0] === 'conector' ? c[2] + ': ' + m.sub.toLowerCase() : c[0] === 'sesion' ? c[2] : m.sub) : c[2];
+              ch.append(ic, document.createTextNode(rot)); ch.setAttribute('aria-label', rot + ': ' + txtEstado(m)); chips.append(ch);
+            });
+            td.append(grupo);
+          }
+          tr.append(td);
+        });
+        bd.append(tr); mov.append(pm);
+      });
+      tb.append(th, bd); sc.append(tb); caja.append(sc, mov); sr.append(caja);
+    }
+
+    // 3) Los problemas, cada uno con su porqué y sus salidas
+    const sec = $('#acciones'); sec.replaceChildren();
+    sec.append(el('h2', null, 'Problemas de hoy: por qué pasan y qué se puede hacer'));
+    const tuyos = items.filter((x) => x.quien === 'tu');
+    if (!items.length) sec.append(el('p', 'caja vacio', 'Ninguno. Todo está funcionando.'));
+    else sec.append(el('p', 'nota', tuyos.length ? 'De ' + pl(items.length, 'problema', 'problemas') + ', ' + (tuyos.length === 1 ? '1 necesita' : tuyos.length + ' necesitan') + ' de ti: ' + lista(tuyos.map((x) => x.titulo.split(':')[0].toLowerCase())) + '.' : 'Ninguno necesita de ti por ahora.'));
+    const parrafos = (dd, xs, cls) => (xs || []).forEach((t) => dd.append(el('p', cls || null, t)));
+    const filaDl = (dl, rotulo, llenar) => { const d = el('div'), dd = el('dd'); d.append(el('dt', null, rotulo), dd); llenar(dd); if (dd.childNodes.length) dl.append(d); };
+    for (const q of ['tu', 'claude', 'nadie', 'listo']) {
+      for (const x of items.filter((y) => y.quien === q)) {
+        const c = el('article', 'caja ficha'); c.id = 'f-' + x.clave;
+        c.append(el('span', 'quien ' + q, QUIEN[q]), el('h3', null, x.titulo));
+        if (x.efecto) c.append(el('p', 'efecto', x.efecto));
+        const dl = el('dl'), R = x.rotulos || {};
+        filaDl(dl, 'Qué pasa', (dd) => parrafos(dd, x.pasa));
+        filaDl(dl, 'Por qué', (dd) => {
+          parrafos(dd, x.porque);
+          if (x.diag) { const p = el('p', 'diag'); p.append(el('span', 'nivel ' + (x.diag.nivel || ''), NIVEL[x.diag.nivel] || 'Explicación'), document.createTextNode(' ' + x.diag.txt)); dd.append(p); if (x.diag.fecha) dd.append(el('p', 'firma', 'Explicación escrita por Claude ' + cuando(x.diag.fecha) + '.')); }
+        });
+        filaDl(dl, R.alcanzo || 'Cuánto alcanzó a leer', (dd) => parrafos(dd, x.alcanzo));
+        filaDl(dl, R.reintento || 'Cuándo vuelve a intentar', (dd) => parrafos(dd, x.reintento));
+        filaDl(dl, 'Qué se hizo', (dd) => { if (!x.hecho.length) return; const ul = el('ul', 'hecho'); x.hecho.forEach((h) => { const li = el('li'); li.append(el('span', 'cuando-h', fch(h.cuando) + ' · ' + (QCORTO[h.quien] || h.quien || '')), document.createTextNode(' ' + h.txt)); ul.append(li); }); dd.append(ul); });
+        filaDl(dl, 'Qué se puede hacer', (dd) => { if (!(x.soluciones || []).length) return; const ul = el('ul', 'sol'); x.soluciones.forEach((s) => { const li = el('li'), t = el('span', 'txt', s.t); if (s.estado === 'propuesta') t.append(el('span', 'prop', ' Propuesta: falta tu OK.')); li.append(el('span', 'q ' + s.q, QSOL[s.q] || s.q), t); ul.append(li); }); dd.append(ul); });
+        const vu = el('a', 'al-cuadro', '↑ Volver al cuadro'); vu.href = '#resumen'; c.append(dl, vu); sec.append(c);
+      }
+    }
+
+    // Fila de una vía o de una pieza del motor; si tiene problema, dice el motivo y enlaza a su ficha.
+    function filaVia(clave, nombre, que, estado, cuandoTxt) {
+      const esMala = mala(estado), fi = esMala ? ficha(clave) : null;
+      const li = el('li', 'via' + (esMala ? ' mal' : '')); li.id = 'v-' + clave;
+      const ic = ICO[estado] || ICO.info;
+      const i = el('span', 'ico ' + ic[0], ic[1]); i.setAttribute('aria-hidden', 'true');
+      const n = el('span', 'nom', nombre);
+      if (que) n.append(el('span', 'que', que));
+      if (fi) {
+        const mo = el('span', 'motivo', fi.corto || fi.titulo + '.'); n.append(mo);
+        const a = el('a', 'ver', 'Ver por qué y qué se puede hacer'); a.href = '#f-' + clave; n.append(a);
+      }
+      li.append(i, n, el('span', 'cuando', cuandoTxt || ''));
+      return li;
+    }
+
+    // 4) Qué es cada canal, portal por portal
+    const sp = $('#portales'); sp.replaceChildren(el('h2', null, 'Qué es cada canal'), el('p', 'nota', 'Lo mismo del cuadro, portal por portal, con una línea que dice qué es cada canal.'));
+    for (const p of portales) {
+      const c = el('div', 'caja portal'); c.id = 'p-' + p.k;
+      const cab = el('div', 'portal-cab');
+      const est = !p.llegando ? ['bad', 'Sin avisos nuevos'] : p.malas.length ? ['warn', 'Llegando, con ' + p.malas.length + (p.malas.length === 1 ? ' canal con problemas' : ' canales con problemas')] : ['ok', 'Llegando'];
+      cab.append(el('h3', null, p.nombre), el('span', 'estado ' + est[0], est[1]));
+      if (p.total) cab.append(el('span', 'ultima', 'Último aviso: ' + String(p.total.corto || '').replace(/^llegó /, '')));
+      const ul = el('ul', 'vias');
+      const orden = { caido: 0, atencion: 1, sin_datos: 2, ok: 3, info: 4 };
+      p.vias.slice().sort((a, b) => orden[a.estado] - orden[b.estado]).forEach((m) => {
+        const d = VIA[m.clave] || [m.componente, m.origen || ''];
+        ul.append(filaVia(m.clave, d[0], d[1], m.estado, m.corto));
+      });
+      c.append(cab, ul); sp.append(c);
+    }
+
+    // 5) El motor
+    const mot = $('#motor'); mot.replaceChildren();
+    const piezas = mapa.filter((m) => !m.portal);
+    const buenas = piezas.filter((m) => m.estado === 'ok' || m.estado === 'info').length;
+    const det = el('details', 'motor');
+    const sum = el('summary');
+    sum.append(el('h2', null, 'El motor: tu PC, la planilla y las tareas de Claude'), el('span', 'estado ' + (buenas === piezas.length ? 'ok' : 'warn'), buenas === piezas.length ? 'Funciona' : pl(piezas.length - buenas, 'pieza con problemas', 'piezas con problemas')), el('span', 'abre'));
+    const inn = el('div', 'motor-in');
+    [['Procesos del PC', 'En tu PC'], ['Procesos de Apps Script', 'En la planilla de Google'], ['Tareas de apoyo de Claude', 'Tareas de Claude']].forEach(([secc, titulo]) => {
+      const g = el('div', 'grupo'); g.append(el('h3', null, titulo));
+      const ul = el('ul', 'vias');
+      piezas.filter((m) => m.seccion === secc).forEach((m) => {
+        const d = MOTOR[m.clave] || [m.componente, m.origen || ''];
+        const cuandoTxt = m.clave === 'radar-errores' ? m.cuando : m.corto;
+        ul.append(filaVia(m.clave, d[0], d[1], m.estado, cuandoTxt));
+      });
+      g.append(ul); inn.append(g);
+    });
+    det.append(sum, inn); mot.append(det);
+    det.open = piezas.some((m) => mala(m.estado));
+  };
+})();
+
+</script>
+<script>
+// Página «Estado» dentro de la app Recruitment: lee del mismo puente que usa la app.
+// La dirección y la clave del puente no están escritas aquí: se toman de la propia app (index.html) al abrir.
+(function () {
+  'use strict';
+  const raiz = document.getElementById('estado-raiz');
+  let ultima = 0, ocupado = false;
+  function jsonp(url) {
+    return new Promise((resolve, reject) => {
+      const cb = 'cb_' + Math.random().toString(36).slice(2), s = document.createElement('script'); let fin = false;
+      const tm = setTimeout(() => { if (!fin) { limpiar(); reject(new Error('Sin conexión con el puente.')); } }, 60000);
+      function limpiar() { fin = true; clearTimeout(tm); delete window[cb]; if (s.parentNode) s.parentNode.removeChild(s); }
+      window[cb] = (d) => { limpiar(); resolve(d); };
+      s.src = url + '&callback=' + cb;
+      s.onerror = () => { limpiar(); reject(new Error('Sin conexión con el puente.')); };
+      document.body.appendChild(s);
+    });
+  }
+  async function leer() {
+    let src = '';
+    try { src = await fetch('./index.html', { cache: 'no-store' }).then((r) => r.text()); }
+    catch (e) { throw new Error('Sin conexión: no pude abrir la app para leer la dirección del puente.'); }
+    const u = /const BRIDGE_URL\s*=\s*'([^']+)'/.exec(src), k = /const TOKEN_ARCHIVO\s*=\s*'([^']*)'/.exec(src);
+    if (!u) throw new Error('No encontré la dirección del puente en la app.');
+    let tok = ''; try { tok = localStorage.getItem('kingdom_recruitment_token') || ''; } catch (e) { tok = ''; }
+    tok = tok || (k ? k[1] : '');
+    const url = u[1] + '?action=estado&token=' + encodeURIComponent(tok);
+    let r;
+    try { r = await fetch(url, { credentials: 'omit', cache: 'no-store' }).then((x) => x.json()); }
+    catch (e) { if (e && e.name === 'TypeError') r = await jsonp(url); else throw new Error('El puente no devolvió datos válidos.'); }
+    if (!r || r.ok === false) {
+      const c = String((r && r.error) || '');
+      throw new Error(c === 'token_invalido' ? 'La clave de este dispositivo no coincide con la del puente (en la app: Ajustes → Este dispositivo).'
+        : c.indexOf('accion_desconocida') === 0 ? 'El puente todavía no tiene la consulta de estado.' : 'El puente respondió con un error.');
+    }
+    return r;
+  }
+  function error(msg) {
+    if (raiz.querySelector('#veredicto')) { const f = raiz.querySelector('#fresco'); if (f) f.textContent = 'No se pudo actualizar: ' + msg + ' Se muestran los últimos datos que se alcanzaron a leer.'; return; }
+    raiz.replaceChildren();
+    const p = document.createElement('p'); p.className = 'aviso'; p.textContent = 'No se pudo leer el estado. ' + msg;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'volver'; b.textContent = 'Reintentar'; b.addEventListener('click', cargar);
+    const a = document.createElement('a'); a.className = 'volver'; a.href = './'; a.textContent = '← Volver a Recruitment';
+    const fila = document.createElement('p'); fila.className = 'botones'; fila.append(a, b);
+    raiz.append(fila, p);
+  }
+  async function cargar() {
+    if (ocupado) return; ocupado = true;
+    const boton = raiz.querySelector('.actualizar'); if (boton) { boton.disabled = true; boton.textContent = 'Actualizando…'; }
+    try {
+      const r = await leer();
+      let panel = String(r.panel || '');
+      if (!r.salud) throw new Error('El puente no pudo leer el archivo de salud de la planilla.');
+      if (!panel) throw new Error('El puente no pudo leer los datos del panel.');
+      try { const p = JSON.parse(panel), e = r.extra ? JSON.parse(r.extra) : {}; if (e.x) p.x = e.x; if (e.diagnosticos) p.diagnosticos = e.diagnosticos; panel = JSON.stringify(p); } catch (e) { /* sin explicaciones */ }
+      window.pintarEstado(r.salud, panel, { volver: './', alActualizar: cargar });
+      ultima = Date.now();
+    } catch (e) { error(String((e && e.message) || e)); }
+    ocupado = false;
+    const b2 = raiz.querySelector('.actualizar'); if (b2) { b2.disabled = false; b2.textContent = 'Actualizar'; }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ultima && Date.now() - ultima > 5 * 60e3) cargar(); });
+  cargar();
+})();
+
+</script>
+</body>
+</html>

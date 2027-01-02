@@ -284,7 +284,7 @@ dash.loader('pc', {
       chequeo: lp.ultima || '', pausa: lp.pausa_hasta || '',
       detenida: !!lp.detenida, frenada: !lp.detenida && (lp.frenos_seguidos || 0) > 0,
       corto: lp.detenida ? 'desde ' + (fch(lp.detenida_desde) || fch(lp.ultima) || 'fecha sin dato') : (lp.frenos_seguidos || 0) > 0 ? 'LinkedIn la frenó ' + fch(lp.ultima) : '',
-      detalle: (lp.detenida ? 'El radar la dejó detenida' + (fch(lp.detenida_desde) ? ' el ' + fch(lp.detenida_desde).replace(' ', ' a las ') : '') + ': LinkedIn rechazó varias consultas seguidas' + (lp.detenida_motivo ? ' (' + String(lp.detenida_motivo).replace('codigo', 'código') + ')' : '') + '. No consulta hasta que se reactive: doble clic en REACTIVAR_LINKEDIN.bat (carpeta C:\\radar-empleos) o pídeselo a Claude · ' : '') + (!lp.detenida && (lp.frenos_seguidos || 0) > 0 ? 'LinkedIn rechazó la última consulta' + (fch(lp.ultima) ? ' (' + fch(lp.ultima) + ')' : '') + ': lleva ' + pl(lp.frenos_seguidos, 'rechazo seguido', 'rechazos seguidos') + ' (código 429). El radar sigue intentando más espaciado y, si se repite, la deja detenida · ' : '') + (lp.pausa_hasta ? 'LinkedIn frena las consultas (código 429): en pausa hasta ' + lp.pausa_hasta.slice(8, 10) + '/' + lp.pausa_hasta.slice(5, 7) + ' ' + lp.pausa_hasta.slice(11, 16) + ' · ' : '') + pl(lp.consultas_24h, 'consulta', 'consultas') + ' en 24 h · ' + pl(lp.avisos_24h, 'aviso visto', 'avisos vistos') + ' · ' + pl(lp.nuevos_24h, 'nuevo que calza', 'nuevos que calzan') + ' con tus filtros'
+      detalle: (lp.detenida ? 'El radar la dejó detenida' + (fch(lp.detenida_desde) ? ' el ' + fch(lp.detenida_desde).replace(' ', ' a las ') : '') + ': LinkedIn rechazó varias consultas seguidas' + (lp.detenida_motivo ? ' (' + String(lp.detenida_motivo).replace('codigo', 'código') + ')' : '') + '. No consulta por 24 horas y después prueba de nuevo sola; para adelantarla, doble clic en REACTIVAR_LINKEDIN.bat (carpeta C:\\radar-empleos) · ' : '') + (!lp.detenida && (lp.frenos_seguidos || 0) > 0 ? 'LinkedIn rechazó la última consulta' + (fch(lp.ultima) ? ' (' + fch(lp.ultima) + ')' : '') + ': lleva ' + pl(lp.frenos_seguidos, 'rechazo seguido', 'rechazos seguidos') + ' (código 429). El radar sigue intentando más espaciado y, si se repite, la deja detenida 24 horas · ' : '') + (lp.pausa_hasta ? 'LinkedIn frena las consultas (código 429): en pausa hasta ' + lp.pausa_hasta.slice(8, 10) + '/' + lp.pausa_hasta.slice(5, 7) + ' ' + lp.pausa_hasta.slice(11, 16) + ' · ' : '') + pl(lp.consultas_24h, 'consulta', 'consultas') + ' en 24 h · ' + pl(lp.avisos_24h, 'aviso visto', 'avisos vistos') + ' · ' + pl(lp.nuevos_24h, 'nuevo que calza', 'nuevos que calzan') + ' con tus filtros'
     });
     if (sinPc) add({
       clave: 'radar-linkedin', grupo: 'fuente', orden: 4, tipo: 'fuente_li_publica', componente: 'LinkedIn (búsqueda pública)', detenida: !!(rp && rp.linkedin_publica && rp.linkedin_publica.detenida), frenada: !!(rp && rp.linkedin_publica && !rp.linkedin_publica.detenida && rp.linkedin_publica.frenos_seguidos > 0), corto: rp && rp.linkedin_publica && rp.linkedin_publica.detenida ? 'desde ' + (fch(rp.linkedin_publica.detenida_desde) || fch(rp.linkedin_publica.ultima) || 'fecha sin dato') : rp && rp.linkedin_publica && rp.linkedin_publica.frenos_seguidos > 0 ? 'LinkedIn la frenó ' + fch(rp.linkedin_publica.ultima) : rp && rp.linkedin_publica && fch(rp.linkedin_publica.ultima) ? 'última lectura ' + fch(rp.linkedin_publica.ultima) : 'sin lectura del PC',
@@ -778,7 +778,8 @@ dash.onData(() => {
     return { h: m[4] ? m[4] + ':' + m[5] : '', dm: m[3] + '/' + m[2], key: m[1] + m[2] + m[3] };
   }
   function diaKey(desfase) { const t = new Date(Date.now() - 3 * 3600e3 + (desfase || 0) * 864e5); return t.getUTCFullYear() + P2(t.getUTCMonth() + 1) + P2(t.getUTCDate()); }
-  function cuando(s) { const p = partes(s); if (!p) return 'sin fecha'; const d = p.key === diaKey(0) ? 'hoy' : p.key === diaKey(-1) ? 'ayer' : 'el ' + p.dm; return p.h ? d + ' a las ' + p.h : d; }
+  function cuando(s) { const p = partes(s); if (!p) return 'sin fecha'; const d = p.key === diaKey(0) ? 'hoy' : p.key === diaKey(-1) ? 'ayer' : p.key === diaKey(1) ? 'mañana' : 'el ' + p.dm; return p.h ? d + ' a las ' + p.h : d; }
+  function isoMas(s, min) { const t = ms(s); if (t == null) return ''; const d = new Date(t + min * 60e3 - 3 * 3600e3); return d.getUTCFullYear() + '-' + P2(d.getUTCMonth() + 1) + '-' + P2(d.getUTCDate()) + 'T' + P2(d.getUTCHours()) + ':' + P2(d.getUTCMinutes()) + '-03:00'; }
   function fch(s) { const p = partes(s); return p ? (p.dm + ' ' + p.h).trim() : 'sin fecha'; }
   const hora = (s) => { const p = partes(s); return p && p.h ? p.h : '—'; };
   function sumaMin(s, min) { const t = ms(s); if (t == null) return '—'; const d = new Date(t + min * 60e3 - 3 * 3600e3); return P2(d.getUTCHours()) + ':' + P2(d.getUTCMinutes()); }
@@ -890,11 +891,12 @@ dash.onData(() => {
 
       if (k === 'radar-linkedin') {
         const lp = r.linkedin_publica || {}, x = X.li_pub || null, det = !!lp.detenida, n = lp.frenos_seguidos || 0, N = x ? x.frenos_para_detener : 3;
-        const o = { quien: det ? 'tu' : 'nadie', titulo: det ? 'La búsqueda anónima de LinkedIn está detenida' : 'LinkedIn está rechazando la búsqueda anónima del radar', efecto: efectoVia };
-        o.pasa = [det ? 'El radar la dejó detenida ' + cuando(lp.detenida_desde || lp.ultima) + ', después de ' + N + ' rechazos seguidos de LinkedIn. No consulta hasta que alguien la reactive.'
+        const H = (x && x.reactiva_sola_h) || 24, desdeDet = lp.detenida_desde || lp.ultima, vuelve = det ? isoMas(desdeDet, H * 60) : '';
+        const o = { quien: 'nadie', titulo: det ? 'La búsqueda anónima de LinkedIn está detenida por un día' : 'LinkedIn está rechazando la búsqueda anónima del radar', efecto: efectoVia };
+        o.pasa = [det ? 'El radar la dejó detenida ' + cuando(desdeDet) + ', después de ' + N + ' rechazos seguidos de LinkedIn. Mientras está detenida no consulta.'
           : 'LinkedIn rechazó ' + (n === 1 ? 'la última consulta' : 'las ' + n + ' últimas consultas') + ' (código 429, que significa «demasiadas consultas»). La última fue ' + cuando(lp.ultima) + '.'];
         o.porque = ['LinkedIn limita cuántas consultas acepta sin cuenta desde una misma conexión a internet. No informa cuál es el límite ni cuánto dura el bloqueo.'];
-        o.corto = det ? 'Detenida ' + cuando(lp.detenida_desde || lp.ultima) + '.' : 'LinkedIn rechazó ' + (n === 1 ? 'la última consulta' : 'las ' + n + ' últimas consultas') + '.';
+        o.corto = det ? 'Detenida ' + cuando(desdeDet) + (vuelve ? '; se reactiva sola ' + cuando(vuelve) : '') + '.' : 'LinkedIn rechazó ' + (n === 1 ? 'la última consulta' : 'las ' + n + ' últimas consultas') + '.';
         o.soluciones = [];
         if (x) {
           const h = x.h24 || { buenas: 0, rechazos: 0, avisos: 0, nuevos: 0 }, tot = h.buenas + h.rechazos, a = [];
@@ -907,15 +909,17 @@ dash.onData(() => {
           const suma = (xs) => xs.reduce((s, d) => [s[0] + d[1], s[1] + d[2]], [0, 0]);
           const nue = suma((x.por_dia || []).filter((d) => rec.has(d[0]))), ant = suma((x.por_dia || []).filter((d) => !rec.has(d[0])));
           if (nue[0] + nue[1] > 0 && ant[0] + ant[1] > 0) o.porque.push('En los últimos 3 días rechazó ' + nue[1] + ' de ' + pl(nue[0] + nue[1], 'intento', 'intentos') + ' (' + pct(nue[1], nue[0] + nue[1]) + '). En los días anteriores rechazaba el ' + pct(ant[1], ant[0] + ant[1]) + '.');
-          if (det) o.reintento = ['No vuelve a intentar sola: hay que reactivarla.'];
+          if (det) o.reintento = [];
           else if (x.proximo_intento) {
             o.reintento = ['Entre las ' + hora(x.proximo_intento) + ' y las ' + sumaMin(x.proximo_intento, 20) + ': hace un intento cada ' + x.hueco_min + ' minutos, en la corrida del radar que toque.',
-              n >= N - 1 ? 'Si LinkedIn lo rechaza será el ' + N + '.º rechazo seguido: el radar la deja detenida y te avisa una sola vez por Telegram.' : 'Lleva ' + n + ' de ' + N + ' rechazos seguidos; al ' + N + '.º el radar la deja detenida.'];
+              n >= N - 1 ? 'Si LinkedIn lo rechaza será el ' + N + '.º rechazo seguido: el radar la deja detenida ' + H + ' horas y después prueba de nuevo sola.' : 'Lleva ' + n + ' de ' + N + ' rechazos seguidos; al ' + N + '.º el radar la deja detenida ' + H + ' horas.'];
             o.corto += ' Vuelve a intentar a las ' + hora(x.proximo_intento) + '.';
           }
         }
-        if (det) o.soluciones.push({ q: 'tu', t: 'Reactivarla: doble clic en REACTIVAR_LINKEDIN.bat (carpeta C:\\radar-empleos), o pídeselo a Claude.' });
-        else o.soluciones.push({ q: 'nadie', t: 'Mientras no junte ' + N + ' rechazos seguidos, reintenta sola' + (x ? ' cada ' + x.hueco_min + ' minutos' : '') + '.' }, { q: 'tu', t: 'Si queda detenida, reactivarla: doble clic en REACTIVAR_LINKEDIN.bat (carpeta C:\\radar-empleos), o pídeselo a Claude.' });
+        if (det) {
+          o.reintento = ['Sola, ' + (vuelve ? cuando(vuelve).replace(' a las ', ' después de las ') : 'al día siguiente') + ': el radar la reactiva ' + H + ' horas después de detenerla y hace hasta ' + N + ' intentos.', 'Si LinkedIn los rechaza queda detenida otro día, sin avisarte de nuevo. Cuando vuelva a leer bien de forma sostenida, el radar te avisa por Telegram.'];
+          o.soluciones.push({ q: 'nadie', t: 'Se reactiva sola una vez al día.' }, { q: 'tu', t: 'Si quieres adelantarla: doble clic en REACTIVAR_LINKEDIN.bat (carpeta C:\\radar-empleos), o pídeselo a Claude.' });
+        } else o.soluciones.push({ q: 'nadie', t: 'Mientras no junte ' + N + ' rechazos seguidos, reintenta sola' + (x ? ' cada ' + x.hueco_min + ' minutos' : '') + '. Si los junta, se detiene ' + H + ' horas y después prueba de nuevo sola.' });
         return o;
       }
 
@@ -1044,7 +1048,7 @@ dash.onData(() => {
     sec.append(el('h2', null, 'Problemas de hoy: por qué pasan y qué se puede hacer'));
     const tuyos = items.filter((x) => x.quien === 'tu');
     if (!items.length) sec.append(el('p', 'caja vacio', 'Ninguno. Todo está funcionando.'));
-    else sec.append(el('p', 'nota', tuyos.length ? 'De ' + pl(items.length, 'problema', 'problemas') + ', ' + (tuyos.length === 1 ? '1 necesita' : tuyos.length + ' necesitan') + ' de ti: ' + lista(tuyos.map((x) => x.titulo.split(':')[0].toLowerCase())) + '.' : 'Ninguno necesita de ti por ahora.'));
+    else sec.append(el('p', 'nota', tuyos.length ? 'De ' + pl(items.length, 'problema', 'problemas') + ', ' + (tuyos.length === 1 ? '1 necesita' : tuyos.length + ' necesitan') + ' de ti: ' + lista(tuyos.map((x) => { const s = x.titulo.split(':')[0]; return s.charAt(0).toLowerCase() + s.slice(1); })) + '.' : 'Ninguno necesita de ti por ahora.'));
     const parrafos = (dd, xs, cls) => (xs || []).forEach((t) => dd.append(el('p', cls || null, t)));
     const filaDl = (dl, rotulo, llenar) => { const d = el('div'), dd = el('dd'); d.append(el('dt', null, rotulo), dd); llenar(dd); if (dd.childNodes.length) dl.append(d); };
     for (const q of ['tu', 'claude', 'nadie', 'listo']) {

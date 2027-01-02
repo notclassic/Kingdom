@@ -231,17 +231,23 @@ dash.loader('pc', {
     const add = (r) => filas.push(Object.assign({chequeo: '', captura: '', detalle: '', origen: '', solo_fecha: false, fallos: 0, presente: true, max_horas: 0, ceros: 0, procesado: true, foto}, r));
     const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0) + ' %';
     const pl = (n, uno, varios) => (n ?? 0) + ' ' + ((n ?? 0) === 1 ? uno : varios);
-    const sinPc = !d.radar;
+    // 02-01-2027: el PC manda su propia lectura cada 20 minutos (pc_vivo, la pieza panel_pc). Si deja de llegar
+    // por más de 50 minutos, los datos del radar se tratan como «sin lectura del PC» y se muestra la última que llegó.
+    const vivo = d.pc_vivo && !isNaN(Date.parse(d.pc_vivo.generado || '')) ? d.pc_vivo : null;
+    const pcMudo = !!vivo && Date.now() - Date.parse(vivo.generado) > 50 * 60e3;
+    const sinPc = !d.radar || pcMudo;
+    const fotoPc = vivo ? (pcMudo ? new Date().toISOString() : vivo.generado) : foto;   // contra qué hora se mide lo que viene del PC
     const fotoTxt = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(foto) ? ' del ' + foto.slice(8, 10) + '/' + foto.slice(5, 7) + ' a las ' + foto.slice(11, 16) : '';
-    const rp = sinPc ? (d.radar_previo || null) : null;
+    const rp = sinPc ? ((pcMudo ? d.radar : null) || d.radar_previo || null) : null;
     const fch = (iso) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(iso || '') ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + ' ' + iso.slice(11, 16) : '';
     const ultLect = rp ? fch(rp.ultima_corrida) : '';
     const cortoSinPc = ultLect ? 'última lectura ' + ultLect : 'sin lectura del PC';
     const notaSinPc = ultLect ? ' La última lectura del radar que se conoce es del ' + ultLect.replace(' ', ' a las ') + '.' : '';
-    const r = d.radar || {};
+    const motivoSinPc = pcMudo ? 'Tu PC no manda datos desde el ' + fch(vivo.generado).replace(' ', ' a las ') : 'La toma de datos' + fotoTxt + ' no pudo leer tu PC';
+    const r = sinPc ? {} : (d.radar || {});
     const nombres = {chiletrabajos: 'Chiletrabajos', trabajando: 'Trabajando', laborum: 'Laborum', indeed: 'Indeed', linkedin: 'LinkedIn'};
     Object.entries(r.portales || {}).forEach(([k, p], i) => add({
-      clave: 'radar-' + k, grupo: 'fuente', orden: 1 + i, tipo: 'fuente_radar', depende_pc: true,
+      clave: 'radar-' + k, grupo: 'fuente', orden: 1 + i, tipo: 'fuente_radar', depende_pc: true, foto: fotoPc,
       componente: (nombres[k] || k),
       origen: 'El radar entra al sitio con ' + pl(p.semillas, 'búsqueda guardada', 'búsquedas guardadas') + ', cada 20 minutos',
       chequeo: r.ultima_corrida || '', captura: p.ultimo_nuevo || '', ceros: p.ceros_seguidos || 0,
@@ -250,7 +256,7 @@ dash.loader('pc', {
     if (sinPc) ['trabajando', 'laborum', 'chiletrabajos'].forEach((k, i) => add({
       clave: 'radar-' + k, grupo: 'fuente', orden: 1 + i, tipo: 'fuente_radar', componente: nombres[k], corto: cortoSinPc,
       origen: 'El radar entra al sitio con tus búsquedas guardadas, cada 20 minutos',
-      detalle: 'La toma de datos' + fotoTxt + ' no pudo leer tu PC: no se sabe si el radar revisó este portal.' + notaSinPc + ' El radar solo corre con el PC encendido.'
+      detalle: motivoSinPc + ': no se sabe si el radar revisó este portal.' + notaSinPc + ' El radar solo corre con el PC encendido.'
     }));
     const ALERTAS_BASE = [
       ['correo-linkedin', 'Alertas de LinkedIn', 'Correos de alertas de empleo de LinkedIn que llegan a tu Gmail'],
@@ -279,7 +285,7 @@ dash.loader('pc', {
     }));
     const lp = r.linkedin_publica;
     if (lp) add({
-      clave: 'radar-linkedin', grupo: 'fuente', orden: 4, tipo: 'fuente_li_publica',
+      clave: 'radar-linkedin', grupo: 'fuente', orden: 4, tipo: 'fuente_li_publica', foto: fotoPc,
       componente: 'LinkedIn (búsqueda pública)', origen: 'El radar consulta la búsqueda pública de empleos de LinkedIn, sin tu sesión, en pares de cargos',
       chequeo: lp.ultima || '', pausa: lp.pausa_hasta || '',
       detenida: !!lp.detenida, frenada: !lp.detenida && (lp.frenos_seguidos || 0) > 0,
@@ -289,7 +295,7 @@ dash.loader('pc', {
     if (sinPc) add({
       clave: 'radar-linkedin', grupo: 'fuente', orden: 4, tipo: 'fuente_li_publica', componente: 'LinkedIn (búsqueda pública)', detenida: !!(rp && rp.linkedin_publica && rp.linkedin_publica.detenida), frenada: !!(rp && rp.linkedin_publica && !rp.linkedin_publica.detenida && rp.linkedin_publica.frenos_seguidos > 0), corto: rp && rp.linkedin_publica && rp.linkedin_publica.detenida ? 'desde ' + (fch(rp.linkedin_publica.detenida_desde) || fch(rp.linkedin_publica.ultima) || 'fecha sin dato') : rp && rp.linkedin_publica && rp.linkedin_publica.frenos_seguidos > 0 ? 'LinkedIn la frenó ' + fch(rp.linkedin_publica.ultima) : rp && rp.linkedin_publica && fch(rp.linkedin_publica.ultima) ? 'última lectura ' + fch(rp.linkedin_publica.ultima) : 'sin lectura del PC',
       origen: 'El radar consulta la búsqueda pública de empleos de LinkedIn, sin tu sesión, en pares de cargos',
-      detalle: rp && rp.linkedin_publica && rp.linkedin_publica.detenida ? 'En la última lectura del PC que se conoce' + (fch(rp.ultima_corrida) ? ' (' + fch(rp.ultima_corrida) + ')' : '') + ' el radar la tenía detenida: LinkedIn rechazó varias consultas seguidas. La toma de datos' + fotoTxt + ' no pudo leer tu PC para confirmar si sigue así.' : rp && rp.linkedin_publica && rp.linkedin_publica.frenos_seguidos > 0 ? 'En la última lectura del PC que se conoce' + (fch(rp.ultima_corrida) ? ' (' + fch(rp.ultima_corrida) + ')' : '') + ' LinkedIn había rechazado la última consulta (código 429). La toma de datos' + fotoTxt + ' no pudo leer tu PC para confirmar si sigue así.' : 'La toma de datos' + fotoTxt + ' no pudo leer tu PC: no se sabe cuándo fue la última consulta.'
+      detalle: rp && rp.linkedin_publica && rp.linkedin_publica.detenida ? 'En la última lectura del PC que se conoce' + (fch(rp.ultima_corrida) ? ' (' + fch(rp.ultima_corrida) + ')' : '') + ' el radar la tenía detenida: LinkedIn rechazó varias consultas seguidas. ' + motivoSinPc + ': no se puede confirmar si sigue así.' : rp && rp.linkedin_publica && rp.linkedin_publica.frenos_seguidos > 0 ? 'En la última lectura del PC que se conoce' + (fch(rp.ultima_corrida) ? ' (' + fch(rp.ultima_corrida) + ')' : '') + ' LinkedIn había rechazado la última consulta (código 429). ' + motivoSinPc + ': no se puede confirmar si sigue así.' : motivoSinPc + ': no se sabe cuándo fue la última consulta.'
     });
     (d.portales_detectados || []).forEach((x, i) => add({
       clave: 'detectado-' + String(x.portal || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''),
@@ -299,22 +305,22 @@ dash.loader('pc', {
       detalle: 'Ahí aparecieron ' + (x.ofertas ?? '?') + ' de ' + (x.total ?? '?') + ' ofertas que calzaban en la revisión del ' + (x.fecha ? x.fecha.slice(8, 10) + '/' + x.fecha.slice(5, 7) : '?') + '; pídele a Claude sumarlo'
     }));
     const n = d.notif_linkedin || {};
-    add({clave: 'notif-linkedin', grupo: 'fuente', orden: 30, tipo: 'notif', depende_pc: true, componente: 'Notificaciones de LinkedIn', origen: 'El radar lee las notificaciones de la app de LinkedIn en tu PC', chequeo: n.ultima || '', corto: sinPc ? 'sin lectura del PC' : '', detalle: sinPc ? 'La toma de datos' + fotoTxt + ' no pudo leer tu PC.' : pl(n.con_empleo_24h, 'notificación', 'notificaciones') + ' con avisos de empleo en 24 h'});
+    add({clave: 'notif-linkedin', grupo: 'fuente', orden: 30, tipo: 'notif', depende_pc: true, componente: 'Notificaciones de LinkedIn', origen: 'El radar lee las notificaciones de la app de LinkedIn en tu PC', chequeo: pcMudo ? '' : (n.ultima || ''), foto: fotoPc, corto: sinPc ? 'sin lectura del PC' : '', detalle: sinPc ? motivoSinPc + '.' : pl(n.con_empleo_24h, 'notificación', 'notificaciones') + ' con avisos de empleo en 24 h'});
     const s = r.salud || {};
-    add({clave: 'recolector', grupo: 'pc', orden: 0, tipo: 'recolector', componente: 'Toma de datos del PC y del correo', origen: 'Tarea «Panel — estado de fuentes», 08:35, 14:35 y 20:35', chequeo: foto, incompleta: sinPc, detalle: sinPc ? 'La última toma no pudo leer tu PC: faltan los datos del radar y de las notificaciones de LinkedIn.' : 'Junta los datos del radar, del correo y de las tareas para este panel.'});
+    add({clave: 'recolector', grupo: 'pc', orden: 0, tipo: 'recolector', componente: 'Toma de datos del PC y del correo', origen: 'Tarea «Panel — estado de fuentes», 08:35, 14:35 y 20:35', chequeo: foto, incompleta: sinPc && !vivo, detalle: vivo ? 'Junta los datos de los correos de alerta y de las tareas de Claude. Los datos del radar los manda tu PC cada 20 minutos.' : sinPc ? 'La última toma no pudo leer tu PC: faltan los datos del radar y de las notificaciones de LinkedIn.' : 'Junta los datos del radar, del correo y de las tareas para este panel.'});
     const faltan = sinPc ? 0 : Math.max(0, 72 - (r.corridas_24h ?? 72));
     const finLapso = Date.parse(d.radar_leido || foto) || Date.now();
     const explicadas = Math.round(psCorteMs(finLapso - 864e5, finLapso) / 1200e3);
     const motivoCorte = psCorteMotivo(finLapso - 864e5, finLapso);
     const sinMotivo = Math.max(0, faltan - explicadas);
-    add({clave: 'radar', grupo: 'pc', orden: 1, tipo: sinPc ? 'radar_sin_pc' : 'radar', componente: 'Radar de empleos', origen: 'Programa en tu PC, cada 20 minutos', chequeo: r.ultima_corrida || '', depende_pc: true, pocas: sinMotivo >= 18,
-      detalle: sinPc ? 'No se pudo leer tu PC en la toma de datos' + fotoTxt + ': no se sabe si el radar está corriendo.' + notaSinPc + ' Con el PC apagado o suspendido, el radar no corre.' : pl(r.corridas_24h, 'corrida', 'corridas') + ' en 24 h' + (faltan >= 18 ? ' de 72 esperadas' + (sinMotivo < 18 && motivoCorte ? ' (' + motivoCorte + ', informado por ti)' : '') : '') + ' · ' + pl(r.nuevos_24h, 'aviso nuevo', 'avisos nuevos') + ' · ' + pl(r.avisados_24h, 'enviado', 'enviados') + ' a Telegram'});
+    add({clave: 'radar', grupo: 'pc', orden: 1, tipo: pcMudo ? 'pc_mudo' : sinPc ? 'radar_sin_pc' : 'radar', componente: 'Radar de empleos', origen: 'Programa en tu PC, cada 20 minutos', chequeo: pcMudo ? vivo.generado : (r.ultima_corrida || ''), foto: fotoPc, depende_pc: true, pocas: sinMotivo >= 18,
+      detalle: sinPc ? (pcMudo ? motivoSinPc : 'No se pudo leer tu PC en la toma de datos' + fotoTxt) + ': no se sabe si el radar está corriendo.' + notaSinPc + ' Con el PC apagado, suspendido o sin internet, el radar no corre.' : pl(r.corridas_24h, 'corrida', 'corridas') + ' en 24 h' + (faltan >= 18 ? ' de 72 esperadas' + (sinMotivo < 18 && motivoCorte ? ' (' + motivoCorte + ', informado por ti)' : '') : '') + ' · ' + pl(r.nuevos_24h, 'aviso nuevo', 'avisos nuevos') + ' · ' + pl(r.avisados_24h, 'enviado', 'enviados') + ' a Telegram'});
     if (r.salud) {
-      add({clave: 'telegram', grupo: 'pc', orden: 2, tipo: 'telegram', componente: 'Envío a Telegram', origen: 'El radar manda los avisos a tu bot', chequeo: r.ultima_corrida || '', fallos: s.telegram_24h || 0, captura: s.telegram_ultimo || '', detalle: pl(s.telegram_24h, 'fallo', 'fallos') + ' en 24 h' + (s.telegram_ultimo ? ' (la «última llegada» es el último fallo)' : '')});
-      add({clave: 'ia', grupo: 'pc', orden: 3, tipo: 'ia', componente: 'Puntaje con IA', origen: 'El radar puntúa cada aviso con IA (Groq); si falla, el aviso igual llega', chequeo: r.ultima_corrida || '', fallos: s.ia_24h || 0, captura: s.ia_ultimo || '', detalle: pl(s.ia_24h, 'fallo o pausa', 'fallos o pausas') + ' por límite de uso en 24 h (la «última llegada» es el último fallo)'});
-      add({clave: 'lector-correo', grupo: 'pc', orden: 4, tipo: 'lector_correo', depende_pc: true, componente: 'Lector de correos del radar', origen: 'Completa con ficha y puntaje los avisos que llegan por correo', chequeo: s.correo_ok_ultimo || '', detalle: pl(s.correo_ok_24h, 'aviso de correo completado', 'avisos de correo completados') + ' en 24 h · ' + pl(s.puente_marca_24h, 'vez', 'veces') + ' el puente no los dejó marcados y el radar no los repitió'});
+      add({foto: fotoPc, clave: 'telegram', grupo: 'pc', orden: 2, tipo: 'telegram', componente: 'Envío a Telegram', origen: 'El radar manda los avisos a tu bot', chequeo: r.ultima_corrida || '', fallos: s.telegram_24h || 0, captura: s.telegram_ultimo || '', detalle: pl(s.telegram_24h, 'fallo', 'fallos') + ' en 24 h' + (s.telegram_ultimo ? ' (la «última llegada» es el último fallo)' : '')});
+      add({foto: fotoPc, clave: 'ia', grupo: 'pc', orden: 3, tipo: 'ia', componente: 'Puntaje con IA', origen: 'El radar puntúa cada aviso con IA (Groq); si falla, el aviso igual llega', chequeo: r.ultima_corrida || '', fallos: s.ia_24h || 0, captura: s.ia_ultimo || '', detalle: pl(s.ia_24h, 'fallo o pausa', 'fallos o pausas') + ' por límite de uso en 24 h (la «última llegada» es el último fallo)'});
+      add({foto: fotoPc, clave: 'lector-correo', grupo: 'pc', orden: 4, tipo: 'lector_correo', depende_pc: true, componente: 'Lector de correos del radar', origen: 'Completa con ficha y puntaje los avisos que llegan por correo', chequeo: s.correo_ok_ultimo || '', detalle: pl(s.correo_ok_24h, 'aviso de correo completado', 'avisos de correo completados') + ' en 24 h · ' + pl(s.puente_marca_24h, 'vez', 'veces') + ' el puente no los dejó marcados y el radar no los repitió'});
     }
-    add({clave: 'radar-errores', grupo: 'pc', orden: 5, tipo: 'info', componente: 'Errores del radar (24 h)', origen: 'Registro del radar', detalle: sinPc ? 'Sin datos: no se pudo leer tu PC en esta toma.' : pl(r.errores_24h, 'error', 'errores') + (r.ultimo_error ? ' · último: ' + String(r.ultimo_error).slice(0, 140) : '')});
+    add({clave: 'radar-errores', grupo: 'pc', orden: 5, tipo: 'info', componente: 'Errores del radar (24 h)', origen: 'Registro del radar', detalle: sinPc ? (pcMudo ? 'Sin datos: tu PC no está mandando su lectura.' : 'Sin datos: no se pudo leer tu PC en esta toma.') : pl(r.errores_24h, 'error', 'errores') + (r.ultimo_error ? ' · último: ' + String(r.ultimo_error).slice(0, 140) : '')});
     return filas;
   }
 });
@@ -348,6 +354,7 @@ const psEvaluar = (filas) => {
     else if (f.tipo === 'feed') e = porEdad(edad, 90 * MIN, 6 * H);
     else if (f.tipo === 'hook') e = peor(porEdad(edad, 30 * MIN, 3 * H), f.fallos >= 3 ? 'caido' : f.fallos >= 1 ? 'atencion' : 'ok');
     else if (f.tipo === 'radar_sin_pc') e = 'atencion';
+    else if (f.tipo === 'pc_mudo') e = porEdad(isNaN(ch) ? null : ahora - ch, 50 * MIN, 3 * H);
     else if (f.tipo === 'radar') e = peor(porEdad(edad, 45 * MIN, 3 * H), f.pocas ? 'atencion' : 'ok');
     else if (f.tipo === 'notif') e = porEdad(edad, 45 * MIN, 3 * H);
     else if (f.tipo === 'fuente_radar') e = peor(porEdad(edad, 45 * MIN, 3 * H), f.ceros >= 3 ? 'caido' : f.ceros >= 1 ? 'atencion' : 'ok', porEdad(edadCa, 48 * H, 96 * H));
@@ -745,7 +752,7 @@ dash.onData(() => {
   };
   const MOTOR = {
     'radar': ['El radar', 'Programa de tu PC que revisa Trabajando, Laborum y Chiletrabajos cada 20 minutos.'],
-    'recolector': ['Datos de este panel', 'Una tarea de Claude junta estos datos a las 08:35, 14:35 y 20:35.'],
+    'recolector': ['Datos de este panel', 'Una tarea de Claude junta los datos del correo y de las tareas a las 08:35, 14:35 y 20:35. Los del radar los manda tu PC cada 20 minutos.'],
     'telegram': ['Avisos a Telegram', 'El radar te manda a Telegram los avisos que pasan tus filtros.'],
     'ia': ['Puntaje automático', 'Le pone nota a cada aviso antes de mandártelo.'],
     'lector-correo': ['Lectura de correos', 'Completa la ficha de los avisos que llegan por correo.'],
@@ -854,6 +861,19 @@ dash.onData(() => {
       const efectoVia = P ? (otras > 0 ? 'No pierdes avisos: ' + P.nombre + ' te llega por ' + otras + (otras === 1 ? ' canal más.' : ' canales más.') : 'Puedes estar perdiendo avisos de ' + P.nombre + '.') : '';
       const k = f.clave, r = panel.radar || {};
 
+      if (k === 'radar' && f.tipo === 'pc_mudo') {
+        const pv = panel.pc_vivo || {};
+        return { quien: 'tu', titulo: 'Tu PC no está mandando datos', corto: 'El último resumen del PC llegó ' + cuando(pv.generado) + '.',
+          efecto: 'Mientras el PC no mande datos, lo más probable es que el radar tampoco esté corriendo: Trabajando, Laborum y Chiletrabajos por web quedan sin revisar. Lo que llega por correo y por el conector de Indeed sigue.',
+          rotulos: { alcanzo: 'Lo último que se supo', reintento: 'Cuándo vuelve' },
+          pasa: ['Tu PC manda un resumen del radar cada 20 minutos. El último llegó ' + cuando(pv.generado) + '.'],
+          porque: ['Pasa cuando el PC está apagado, suspendido o sin internet. Con el PC así, el radar tampoco corre.'],
+          alcanzo: r.ultima_corrida ? ['La última corrida del radar que se conoce terminó ' + cuando(r.ultima_corrida) + '.'] : [],
+          reintento: ['Solo: cuando el PC se enciende y entras a tu sesión de Windows, el radar y el resumen parten de nuevo.'],
+          soluciones: [{ q: 'tu', t: 'Revisar que el PC esté encendido, con tu sesión iniciada y con internet.' }, { q: 'claude', t: 'Si el PC está encendido y esto sigue igual, pedirle a Claude que revise la tarea de Windows «PanelPC» (carpeta C:\\radar-empleos\\panel_pc).' }] };
+      }
+      if (k === 'radar' && f.tipo === 'radar_sin_pc') return { quien: 'claude', titulo: 'No hay datos recientes del radar', corto: 'Este panel no tiene una lectura reciente de tu PC.', efecto: 'No se sabe si el radar está revisando Trabajando, Laborum y Chiletrabajos.', pasa: [String(f.detalle || '')], soluciones: [{ q: 'claude', t: 'Pedirle a Claude que revise por qué no llega la lectura del PC.' }] };
+
       if (k === 'radar') {
         const x = X.radar_x || null, n = x ? x.terminadas_24h : r.corridas_24h, o = { quien: 'claude', titulo: 'El radar de tu PC corrió menos de lo normal', rotulos: { reintento: 'Cómo va ahora' } };
         o.efecto = 'Cuando el radar corre menos, los avisos de Trabajando, Laborum y Chiletrabajos te llegan con atraso.';
@@ -887,6 +907,7 @@ dash.onData(() => {
         return o;
       }
 
+      if (k === 'recolector' && (panel.radar || panel.pc_vivo)) return { quien: 'claude', titulo: 'La toma de datos de Claude está atrasada', corto: 'La última toma de datos fue ' + cuando(panel.generado) + '.', efecto: 'Los datos de los correos de alerta y de las tareas de Claude pueden estar atrasados.' + (panel.pc_vivo ? ' Los del radar no: los manda tu PC.' : ''), pasa: ['La tarea «Panel — estado de fuentes» corre a las 08:35, 14:35 y 20:35. La última vez que dejó datos fue ' + cuando(panel.generado) + '.'], soluciones: [{ q: 'claude', t: 'Pedirle a Claude que revise la tarea «Panel — estado de fuentes».' }] };
       if (k === 'recolector') return { quien: 'tu', titulo: 'Este panel no pudo leer tu PC', corto: 'La toma de datos no pudo leer tu PC.', efecto: 'Los datos del radar que ves aquí pueden estar atrasados.', pasa: ['La tarea de Claude que junta estos datos no logró abrir la carpeta del radar en tu PC.'], porque: ['La tarea necesita permiso para leer la carpeta C:\\radar-empleos, y ese permiso se da en la app de Claude del PC.'], soluciones: [{ q: 'tu', t: 'En la app de Claude del PC, abre la tarea «Panel — estado de fuentes» y permite la carpeta C:\\radar-empleos.' }] };
 
       if (k === 'radar-linkedin') {
@@ -975,7 +996,8 @@ dash.onData(() => {
     }
 
     function conDiagnostico(f, o) {
-      const d = DG[f.clave];
+      // Las explicaciones escritas del radar hablan de cuando corre lento: no van en la ficha de «el PC no manda datos».
+      const d = (f.tipo === 'pc_mudo' || f.tipo === 'radar_sin_pc') ? null : DG[f.clave];
       o.hecho = []; o.clave = f.clave; o.f = f;
       if (!d) return o;
       if (d.porque && d.porque.txt) o.diag = { txt: d.porque.txt, nivel: d.porque.nivel, fecha: d.fecha };
@@ -1181,7 +1203,7 @@ dash.onData(() => {
       let panel = String(r.panel || '');
       if (!r.salud) throw new Error('El puente no pudo leer el archivo de salud de la planilla.');
       if (!panel) throw new Error('El puente no pudo leer los datos del panel.');
-      try { const p = JSON.parse(panel), e = r.extra ? JSON.parse(r.extra) : {}; if (e.x) p.x = e.x; if (e.diagnosticos) p.diagnosticos = e.diagnosticos; panel = JSON.stringify(p); } catch (e) { /* sin explicaciones */ }
+      try { const p = JSON.parse(panel), e = r.extra ? JSON.parse(r.extra) : {}; if (e.x) p.x = e.x; if (e.diagnosticos) p.diagnosticos = e.diagnosticos; if (r.pc) { try { const v = JSON.parse(r.pc); if (v && v.generado) p.pc_vivo = v; } catch (e2) { /* sin lectura del PC */ } } panel = JSON.stringify(p); } catch (e) { /* sin explicaciones */ }
       window.pintarEstado(r.salud, panel, { volver: './', alActualizar: cargar });
       ultima = Date.now();
     } catch (e) { error(String((e && e.message) || e)); }
